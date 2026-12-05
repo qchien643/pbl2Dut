@@ -1,0 +1,15 @@
+# screenings=2000,repetitions=1000
+# date=2026-11-29,film=1,room=1
+# load_id_and_secondary_ms=0.356,load_id_only_ms=0.148,secondary_logical_pointer_bytes=48000
+query,matches,index_candidates,scan_records,index_us,seq_scan_us,speedup
+date,60,60,2000,1.635,9.173,5.611
+film,2,2,2000,0.024,6.706,281.837
+room,100,100,2000,2.298,9.992,4.347
+date_film,1,2,2000,0.111,7.107,64.010
+date_room,3,60,2000,0.365,7.314,20.051
+film_room,2,2,2000,0.030,6.635,221.749
+date_film_room,1,2,2000,0.143,7.263,50.727
+missing_date,0,0,2000,0.094,7.139,75.786
+missing_film,0,0,2000,0.095,7.052,74.573
+missing_room,0,0,2000,0.091,7.172,78.981
+all,2000,2000,2000,50.269,50.483,1.004

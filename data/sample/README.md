@@ -1,10 +1,15 @@
 # Bộ dữ liệu mẫu lớn
 
+**Bộ cũ v1 — không dùng để đánh giá thống kê hoặc độ đa dạng tên.** Được giữ
+nguyên vì còn phiên ứng dụng đang mở. Dùng [bộ đã rà soát](../sample-reviewed/README.md):
+`./.build/gui/cinema data/sample-reviewed`.
+Các mô tả bên dưới chỉ ghi lại quy mô cũ, không phải bộ sinh hiện tại.
+
 Sinh bằng `tools/generate_sample_data.py`, dữ liệu giả lập, không chứa người thật.
 Giữ nguyên bộ nhỏ `data/demo`; bộ này được mở bằng:
 
 ```bash
-./build/cinema data/sample
+./.build/gui/cinema data/sample
 ```
 
 | Dữ liệu | Số lượng |
@@ -36,8 +41,8 @@ Tái tạo vào **thư mục mới**, script từ chối ghi đè thư mục đ�
 ```bash
 python3 tools/generate_sample_data.py /tmp/pbl2-sample-new
 python3 tests/check_sample_data.py
-./build/FilmSearchBenchmark data/sample 200
+./.build/gui/FilmSearchBenchmark data/sample 200
 ```
 
 Quy mô và nguồn sinh xem `manifest.json`; kết quả đo xem
-[benchmark](../../docs/testing/film-search-benchmark.md).
+[phụ lục benchmark](../../docs/appendix/README.md).

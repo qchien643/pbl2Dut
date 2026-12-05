@@ -2,7 +2,7 @@
 #undef NDEBUG
 #endif
 
-#include "DataStructures/LinkedList.h"
+#include "shared/data_structures/LinkedList.h"
 
 #include <cassert>
 #include <iostream>

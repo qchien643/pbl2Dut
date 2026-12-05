@@ -1,0 +1,7 @@
+auditorium_id|name|row_count|seats_per_row|is_deleted
+1|Phòng 01|6|10|0
+2|Phòng 02|8|10|0
+3|Phòng 03|8|12|0
+4|Phòng 04|10|12|0
+5|Phòng 05|10|14|0
+6|Phòng 06|12|14|0

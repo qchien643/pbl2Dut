@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Repository và service: kế thừa, DI, CRUD và index — PBL2</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+* { box-sizing:border-box; }
+body { margin:0; padding:32px; background:#f5f5f5; color:#2d3142; font-family:'Geist',system-ui,sans-serif; }
+.frame { width:100%; max-width:1360px; min-width:0; margin:auto; }
+h1 { font-family:'Instrument Serif','Noto Serif',serif; font-size:36px; font-weight:400; line-height:1.2; margin:12px 0 20px; }
+h2 { font-size:22px; line-height:1.4; margin:0 0 12px; }
+p,li,td,th { font-size:16px; line-height:1.7; overflow-wrap:anywhere; } p { max-width:1120px; }
+.eyebrow { color:#4f5d75; font:12px 'Geist Mono',ui-monospace,monospace; letter-spacing:.08em; }
+section { margin:40px 0; padding-top:24px; border-top:1px solid #bfc0c0; }
+.diagram-container { width:100%; overflow-x:auto; margin:20px 0; }
+svg { width:100%; min-width:1280px; display:block; }
+svg .step-title { font:600 16px 'Geist',system-ui,sans-serif; fill:#2d3142; }
+svg .step-body { font:400 16px 'Geist',system-ui,sans-serif; fill:#2d3142; }
+svg .step-code,svg .edge-label { font:400 12px 'Geist Mono',ui-monospace,monospace; fill:#4f5d75; }
+svg .name { font:600 14px 'Geist',system-ui,sans-serif; fill:#2d3142; }
+svg .code { font:400 12px 'Geist Mono',ui-monospace,monospace; fill:#4f5d75; }
+svg .label,svg .tag { font:400 8px 'Geist Mono',ui-monospace,monospace; fill:#5a6580; }
+code { font-family:'Geist Mono',ui-monospace,monospace; font-size:.88em; }
+a { color:#2e5aa8; text-underline-offset:3px; }
+nav { display:flex; flex-wrap:wrap; gap:12px 24px; margin:24px 0; }
+.explanation { margin:12px 0; }.source { color:#4f5d75; font-size:14px; }
+table { border-collapse:collapse; width:100%; max-width:1200px; margin:20px 0; }
+td,th { text-align:left; vertical-align:top; border-bottom:1px solid #bfc0c0; padding:12px; }
+footer { margin-top:32px; border-top:1px solid #bfc0c0; padding:20px 0; font-size:14px; line-height:1.7; color:#4f5d75; }
+@media(max-width:600px) { body { padding:16px; } h1 { font-size:28px; } }
+@media print { .diagram-container { overflow-x:visible; } svg { min-width:0; } }
+</style>
+</head>
+<body>
+<main class="frame">
+<p class="eyebrow">PBL2 · repository-service-uml · 05/12/2026 · đọc theo mã nguồn</p>
+<h1>Repository và service: kế thừa, DI, CRUD và index</h1>
+<p>UML giải thích cấu trúc; các phần sau giải thích lời gọi thực sự đổi dữ liệu, tra posting và kiểm lịch. Không dùng một mũi tên INJECT để thay cho việc mô tả dependency được truyền ở đâu.</p>
+<nav aria-label="Các phần trong trang">
+<a href="#contracts">1. Đọc một nhánh kế thừa</a>
+<a href="#update">2. Update giữ địa chỉ entity nhưng đổi giá trị</a>
+<a href="#screening-filter">3. Ba hash posting lọc suất hoạt động thế nào?</a>
+<a href="#schedule-validation">4. Lọc suất khác kiểm chồng lịch</a>
+</nav>
+<section id="contracts">
+<h2>1. Đường kế thừa và đường inject là hai quan hệ khác nhau</h2>
+<p>Hình lấy nhánh Film làm ví dụ. Repository chọn Contract làm lớp cha duy nhất; CatalogService giữ reference interface, không kế thừa repository.</p>
+<div class="diagram-container">
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="repository-service-uml-title repository-service-uml-desc">
+<title id="repository-service-uml-title">Kế thừa repository và DIP</title>
+<desc id="repository-service-uml-desc">CatalogService nhận IFilmRepository, Repository triển khai interface và FilmRepository kế thừa CRUD, sở hữu list qua lớp cha.</desc>
+<defs>
+<marker id="repository-service-uml-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#4f5d75"/>
+</marker>
+<marker id="repository-service-uml-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#bf4520"/>
+</marker>
+<marker id="repository-service-uml-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#2e5aa8"/>
+</marker>
+<marker id="repository-service-uml-triangle" markerWidth="14" markerHeight="12" refX="13" refY="6" orient="auto">
+<polygon points="1 1,13 6,1 11" fill="#f5f5f5" stroke="#4f5d75"/>
+</marker>
+<marker id="repository-service-uml-open" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+<path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#4f5d75"/>
+</marker>
+<marker id="repository-service-uml-compose" markerWidth="14" markerHeight="10" refX="13" refY="5" orient="auto">
+<polygon points="1 5,7 1,13 5,7 9" fill="#2d3142" stroke="#2d3142"/>
+</marker>
+<marker id="repository-service-uml-aggregate" markerWidth="14" markerHeight="10" refX="13" refY="5" orient="auto">
+<polygon points="1 5,7 1,13 5,7 9" fill="#f5f5f5" stroke="#2d3142"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1280" height="720" rx="6" fill="#f5f5f5" stroke="none"/>
+<path d="M 480 160 L 400 160" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#repository-service-uml-triangle)"/>
+<rect x="412" y="140" width="56" height="12" rx="2" fill="#f5f5f5" stroke="none"/>
+<text x="440" y="150" class="label" text-anchor="middle">EXTENDS</text>
+<path d="M 900 188 L 800 188" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#repository-service-uml-open)"/>
+<rect x="826" y="168" width="48" height="12" rx="2" fill="#f5f5f5" stroke="none"/>
+<text x="850" y="178" class="label" text-anchor="middle">INJECT</text>
+<path d="M 640 400 L 640 200" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#repository-service-uml-triangle)"/>
+<rect x="648" y="322" width="68" height="12" rx="2" fill="#f5f5f5" stroke="none"/>
+<text x="682" y="332" class="label" text-anchor="middle">IMPLEMENTS</text>
+<path d="M 900 480 L 800 480" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#repository-service-uml-triangle)"/>
+<rect x="822" y="460" width="56" height="12" rx="2" fill="#f5f5f5" stroke="none"/>
+<text x="850" y="470" class="label" text-anchor="middle">EXTENDS</text>
+<path d="M 400 520 L 480 520" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#repository-service-uml-compose)"/>
+<rect x="80" y="80" width="320" height="160" rx="6" fill="#fff" stroke="#2d3142"/>
+<text x="240" y="100" class="tag" text-anchor="middle">«interface»</text>
+<text x="240" y="122" class="name" text-anchor="middle">IRepository&lt;Film&gt;</text>
+<line x1="80" y1="140" x2="400" y2="140" stroke="#bfc0c0"/>
+<text x="96" y="166" class="code" text-anchor="start">+ findById(id): const Film*</text>
+<text x="96" y="186" class="code" text-anchor="start">+ insert/update/erase: bool</text>
+<text x="96" y="206" class="code" text-anchor="start">+ list(result): void</text>
+<text x="96" y="226" class="code" text-anchor="start">+ isDirty/markSaved</text>
+<rect x="480" y="80" width="320" height="120" rx="6" fill="#fff" stroke="#2d3142"/>
+<text x="640" y="100" class="tag" text-anchor="middle">«interface»</text>
+<text x="640" y="122" class="name" text-anchor="middle">IFilmRepository</text>
+<line x1="480" y1="140" x2="800" y2="140" stroke="#bfc0c0"/>
+<text x="496" y="166" class="code" text-anchor="start">+ searchTitle(query,result)</text>
+<text x="496" y="186" class="code" text-anchor="start">+ titleExistsExact(title,id)</text>
+<rect x="900" y="80" width="300" height="164" rx="6" fill="#fff" stroke="#2d3142"/>
+<text x="1050" y="108" class="name" text-anchor="middle">CatalogService</text>
+<line x1="900" y1="124" x2="1200" y2="124" stroke="#bfc0c0"/>
+<text x="916" y="150" class="code" text-anchor="start">- films_: IFilmRepository&amp;</text>
+<line x1="900" y1="164" x2="1200" y2="164" stroke="#bfc0c0"/>
+<text x="916" y="190" class="code" text-anchor="start">+ addFilm(title,duration)</text>
+<text x="916" y="210" class="code" text-anchor="start">+ updateFilm(id,title,duration)</text>
+<text x="916" y="230" class="code" text-anchor="start">+ films(query,result,deleted)</text>
+<rect x="80" y="400" width="320" height="144" rx="6" fill="#fff" stroke="#2d3142"/>
+<text x="240" y="428" class="name" text-anchor="middle">LinkedList&lt;Film&gt;</text>
+<line x1="80" y1="444" x2="400" y2="444" stroke="#bfc0c0"/>
+<text x="96" y="470" class="code" text-anchor="start">- node contains Film value</text>
+<line x1="80" y1="484" x2="400" y2="484" stroke="#bfc0c0"/>
+<text x="96" y="510" class="code" text-anchor="start">+ pushBack(value): Film&amp;</text>
+<text x="96" y="530" class="code" text-anchor="start">+ erase(record): bool</text>
+<rect x="480" y="400" width="320" height="184" rx="6" fill="#f7e8e3" stroke="#bf4520"/>
+<text x="640" y="428" class="name" text-anchor="middle">Repository&lt;Film, IFilmRepository&gt;</text>
+<line x1="480" y1="444" x2="800" y2="444" stroke="#bfc0c0"/>
+<text x="496" y="470" class="code" text-anchor="start">- records_: LinkedList&lt;Film&gt;</text>
+<text x="496" y="490" class="code" text-anchor="start">- index_: HashTable&lt;ID,Film*&gt;</text>
+<text x="496" y="510" class="code" text-anchor="start">- highestId_: EntityId</text>
+<text x="496" y="530" class="code" text-anchor="start">- dirty_: bool</text>
+<line x1="480" y1="544" x2="800" y2="544" stroke="#bfc0c0"/>
+<text x="496" y="570" class="code" text-anchor="start">+ insert/update/erase overrides</text>
+<rect x="900" y="400" width="300" height="164" rx="6" fill="#fff" stroke="#2d3142"/>
+<text x="1050" y="428" class="name" text-anchor="middle">FilmRepository</text>
+<line x1="900" y1="444" x2="1200" y2="444" stroke="#bfc0c0"/>
+<text x="916" y="470" class="code" text-anchor="start">- titleIndex_: TrigramIndex&lt;Film&gt;</text>
+<text x="916" y="490" class="code" text-anchor="start">- titleBloom_: BloomFilter</text>
+<line x1="900" y1="504" x2="1200" y2="504" stroke="#bfc0c0"/>
+<text x="916" y="530" class="code" text-anchor="start">+ insert/update/erase overrides</text>
+<text x="916" y="550" class="code" text-anchor="start">+ searchTitle/titleExistsExact</text>
+<line x1="40" y1="652" x2="1240" y2="652" stroke="#bfc0c0"/>
+<path d="M 40 680 L 80 680" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#repository-service-uml-triangle)"/>
+<text x="92" y="684" class="code" text-anchor="start">Kế thừa</text>
+<path d="M 240 680 L 280 680" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#repository-service-uml-triangle)"/>
+<text x="292" y="684" class="code" text-anchor="start">Hiện thực</text>
+<path d="M 440 680 L 480 680" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#repository-service-uml-compose)"/>
+<text x="492" y="684" class="code" text-anchor="start">Composition</text>
+<path d="M 640 680 L 680 680" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#repository-service-uml-aggregate)"/>
+<text x="692" y="684" class="code" text-anchor="start">Aggregation</text>
+<path d="M 840 680 L 880 680" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#repository-service-uml-open)"/>
+<text x="892" y="684" class="code" text-anchor="start">Association</text>
+<path d="M 1040 680 L 1080 680" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#repository-service-uml-open)"/>
+<text x="1092" y="684" class="code" text-anchor="start">Dependency</text>
+</svg>
+</div>
+<p class="explanation">Đọc từ trên xuống theo lớp cha: IRepository&lt;Film&gt; định nghĩa CRUD và trạng thái kho; IFilmRepository kế thừa nó và thêm searchTitle/titleExistsExact. Repository&lt;Film,IFilmRepository&gt; kế thừa IFilmRepository, triển khai CRUD bằng list/hash. FilmRepository kế thừa lớp này và bổ sung trigram/Bloom.</p>
+<p class="explanation">Đường service → IFilmRepository thể hiện sử dụng dependency, không tạo một kho mới và không phải đường kế thừa. Main truyền FilmRepository thật vào constructor; virtual dispatch chọn implementation khi service gọi method.</p>
+<p class="explanation">Chỉ có một nhánh qua IRepository&lt;Film&gt;, không diamond và không có một nhóm hàm forwarding để bọc storage riêng. Đánh đổi: repository dùng LinkedList/HashTable cụ thể của lớp cha, không inject storage độc lập.</p>
+<p class="explanation">ScreeningRepository chọn IScreeningRepository theo cùng cách; AuditoriumRepository/SeatRepository dùng Contract mặc định IRepository&lt;T&gt;. TicketRepository thêm relinkSeats nội bộ, không có một interface nghiệp vụ vé riêng; nghiệp vụ bán nằm ở TicketService.</p>
+<p class="explanation">
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Kiểu dependency thực sự nhận</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CatalogService</td>
+<td>IFilmRepository&amp;, IRepository&lt;Auditorium&gt;&amp;, IRepository&lt;Seat&gt;&amp;, const IScreeningRepository&amp;, IRoomStorage&amp;.</td>
+</tr>
+<tr>
+<td>ScreeningService</td>
+<td>const IFilmRepository&amp;, const IRepository&lt;Auditorium&gt;&amp;, IScreeningRepository&amp;, const IRepository&lt;Ticket&gt;&amp; và Clock.</td>
+</tr>
+<tr>
+<td>TicketService</td>
+<td>const IRepository&lt;Seat&gt;&amp;, const IScreeningRepository&amp;, IRepository&lt;Ticket&gt;&amp; và Clock.</td>
+</tr>
+</tbody>
+</table>
+</p>
+<p class="explanation">DI là truyền dependency; DIP là service phụ thuộc interface. RoomStorage/CinemaDatabase bên trong vẫn biết các kho cụ thể; không tuyên bố mọi lớp đều chỉ biết abstraction.</p>
+<p class="source">Đối chiếu mã: <a href="../../src/repositories/Repository.h">Template Repository</a> · <a href="../../src/repositories/IRepository.h">Interface CRUD</a> · <a href="../../src/repositories/IFilmRepository.h">Interface tìm phim</a> · <a href="../../src/main.cpp">Nơi inject</a>
+</p>
+</section>
+<section id="update">
+<h2>2. Update giữ địa chỉ entity nhưng đổi giá trị</h2>
+<p>Insert/node/hash đã được tách rõ trong <a href="txt-lifecycle.html#insert-index">luồng nạp</a>. Hình này lần phần CRUD update chung; kho có index phụ chuẩn bị index trước khi gọi đoạn này.</p>
+<div class="diagram-container">
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="repository-service-uml-update-title repository-service-uml-update-desc">
+<title id="repository-service-uml-update-title">2. Update giữ địa chỉ entity nhưng đổi giá trị</title>
+<desc id="repository-service-uml-update-desc">Insert/node/hash đã được tách rõ trong &lt;a href=&quot;txt-lifecycle.html#insert-index&quot;&gt;luồng nạp&lt;/a&gt;. Hình này lần phần CRUD update chung; kho có index phụ chuẩn bị index trước khi gọi đoạn này.</desc>
+<defs>
+<marker id="repository-service-uml-update-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#4f5d75"/>
+</marker>
+<marker id="repository-service-uml-update-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#bf4520"/>
+</marker>
+<marker id="repository-service-uml-update-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#2e5aa8"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1280" height="720" fill="#f5f5f5"/>
+<path d="M 380 152 V 184" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#repository-service-uml-update-arrow)"/>
+<path d="M 380 296 V 328" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#repository-service-uml-update-arrow)"/>
+<path d="M 380 440 V 472" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#repository-service-uml-update-arrow)"/>
+<path d="M 720 96 H 840" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#repository-service-uml-update-arrow)"/>
+<rect x="752" y="68" width="56" height="20" rx="2" fill="#f5f5f5"/>
+<text x="780" y="84" class="edge-label" text-anchor="middle">Thiếu</text>
+<path d="M 720 240 H 840" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#repository-service-uml-update-arrow)"/>
+<rect x="760" y="212" width="40" height="20" rx="2" fill="#f5f5f5"/>
+<text x="780" y="228" class="edge-label" text-anchor="middle">Lỗi</text>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="68" class="step-title" text-anchor="start">1. Cấm đổi ID rồi tìm entity đang nằm trong node</text>
+<text x="56" y="96" class="step-body" text-anchor="start">id phải bằng value.id; findMutableById tra hash ID.</text>
+<text x="56" y="120" class="step-body" text-anchor="start">Không tìm thấy trả false, không tạo node mới.</text>
+<text x="56" y="140" class="step-code" text-anchor="start">T* record = findMutableById(id)</text>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="212" class="step-title" text-anchor="start">2. Copy giá trị candidate vào biến replacement</text>
+<text x="56" y="240" class="step-body" text-anchor="start">Copy string và các member có thể ném exception.</text>
+<text x="56" y="264" class="step-body" text-anchor="start">Copy lỗi thì entity trong node chưa bị đụng tới.</text>
+<text x="56" y="284" class="step-code" text-anchor="start">T replacement(value)</text>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#f7e8e3" stroke="#bf4520"/>
+<text x="56" y="356" class="step-title" text-anchor="start">3. Swap nội dung tại cùng địa chỉ record</text>
+<text x="56" y="384" class="step-body" text-anchor="start">record vẫn trỏ tới cùng Node::value; cha không bị clone.</text>
+<text x="56" y="408" class="step-body" text-anchor="start">Con đang mượn địa chỉ này nhìn thấy nội dung mới.</text>
+<text x="56" y="428" class="step-code" text-anchor="start">swap(*record, replacement)</text>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="500" class="step-title" text-anchor="start">4. Đặt dirty rồi trả thành công</text>
+<text x="56" y="528" class="step-body" text-anchor="start">Biến replacement hủy dữ liệu cũ sau swap.</text>
+<text x="56" y="552" class="step-body" text-anchor="start">Kho chuyên biệt commit index phụ bằng pointer ổn định.</text>
+<text x="56" y="572" class="step-code" text-anchor="start">dirty_ = true; return true</text>
+<rect x="840" y="40" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="40" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="68" class="step-title" text-anchor="start">Không có ID trong kho</text>
+<text x="856" y="96" class="step-body" text-anchor="start">Trả false cho service.</text>
+<text x="856" y="120" class="step-body" text-anchor="start">Service có thể ném WriteFailed.</text>
+<rect x="840" y="184" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="184" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="212" class="step-title" text-anchor="start">Copy không thành công</text>
+<text x="856" y="240" class="step-body" text-anchor="start">Ném tiếp lỗi.</text>
+<text x="856" y="264" class="step-body" text-anchor="start">Không dirty hoặc đổi entity.</text>
+<line x1="40" y1="652" x2="1240" y2="652" stroke="#bfc0c0"/>
+<text x="40" y="682" class="step-code" text-anchor="start">Copy model có pointer chỉ copy địa chỉ cha; swap không nhân bản cha và không thay địa chỉ node.</text>
+</svg>
+</div>
+<p class="explanation">static_assert yêu cầu T swap không ném. Vì vậy sau khi copy thành công, commit dữ liệu không gặp lỗi cấp phát giữa chừng. Không thay Node nên hash và các association vẫn trỏ đúng địa chỉ.</p>
+<p class="explanation">insert/update/erase của Repository không kiểm phim có suất, phòng có vé hay trùng tên. Các quy tắc đó ở service; override Film/Screening chỉ bổ sung duy trì index, không chuyển nghiệp vụ vào kho.</p>
+<p class="explanation">erase gỡ hash rồi hủy node; service phải kiểm trước vì các pointer mượn có thể hết hiệu lực. replaceWith swap cả list/hash và giữ watermark ID lớn nhất. isDirty chỉ là cờ chưa lưu; markSaved không tự ghi file.</p>
+<p class="explanation">begin/end trả iterator của records_. Khi range-for một repository cụ thể, nó duyệt entity trong list đó; index hash không được tự chọn làm nơi duyệt.</p>
+<p class="source">Đối chiếu mã: <a href="../../src/repositories/Repository.h">Repository::update/erase/replaceWith</a>
+</p>
+</section>
+<section id="screening-filter">
+<h2>3. Ba hash posting lọc suất hoạt động thế nào?</h2>
+<p>Mỗi Screening có hash ID và đồng thời được đưa vào các posting ngày bắt đầu, phim và phòng. Posting chứa pointer tới cùng Screening trong node, không phải các bản sao suất.</p>
+<div class="diagram-container">
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="repository-service-uml-screening-filter-title repository-service-uml-screening-filter-desc">
+<title id="repository-service-uml-screening-filter-title">3. Ba hash posting lọc suất hoạt động thế nào?</title>
+<desc id="repository-service-uml-screening-filter-desc">Mỗi Screening có hash ID và đồng thời được đưa vào các posting ngày bắt đầu, phim và phòng. Posting chứa pointer tới cùng Screening trong node, không phải các bản sao suất.</desc>
+<defs>
+<marker id="repository-service-uml-screening-filter-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#4f5d75"/>
+</marker>
+<marker id="repository-service-uml-screening-filter-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#bf4520"/>
+</marker>
+<marker id="repository-service-uml-screening-filter-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#2e5aa8"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1280" height="720" fill="#f5f5f5"/>
+<path d="M 380 152 V 184" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#repository-service-uml-screening-filter-arrow)"/>
+<path d="M 380 296 V 328" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#repository-service-uml-screening-filter-arrow)"/>
+<path d="M 380 440 V 472" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#repository-service-uml-screening-filter-arrow)"/>
+<path d="M 720 240 H 840" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#repository-service-uml-screening-filter-arrow)"/>
+<rect x="752" y="212" width="56" height="20" rx="2" fill="#f5f5f5"/>
+<text x="780" y="228" class="edge-label" text-anchor="middle">Thiếu</text>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="68" class="step-title" text-anchor="start">1. Service kiểm bộ lọc và gọi repository.filter</text>
+<text x="56" y="96" class="step-body" text-anchor="start">Ngày rỗng, filmId=0, roomId=0 nghĩa là bỏ điều kiện.</text>
+<text x="56" y="120" class="step-body" text-anchor="start">Điều kiện bật kết hợp AND; ngày kiểm đúng định dạng.</text>
+<text x="56" y="140" class="step-code" text-anchor="start">ScreeningService::list(date, filmId, roomId, futureOnly, out)</text>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="212" class="step-title" text-anchor="start">2. Tra hash riêng cho các điều kiện đang bật</text>
+<text x="56" y="240" class="step-body" text-anchor="start">Ngày chuyển YYYY-MM-DD thành số YYYYMMDD.</text>
+<text x="56" y="264" class="step-body" text-anchor="start">byDate, byFilm, byRoom trả vector Screening*.</text>
+<text x="56" y="284" class="step-code" text-anchor="start">byDate_.find(dateKey); byFilm_.find(filmId); byRoom_.find(roomId)</text>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#f7e8e3" stroke="#bf4520"/>
+<text x="56" y="356" class="step-title" text-anchor="start">3. Chọn vector ngắn nhất rồi kiểm mọi điều kiện</text>
+<text x="56" y="384" class="step-body" text-anchor="start">Duyệt từng pointer của vector này, kiểm AND lại.</text>
+<text x="56" y="408" class="step-body" text-anchor="start">Không dựng đầy đủ giao ba vector; output rỗng nếu key thiếu.</text>
+<text x="56" y="428" class="step-code" text-anchor="start">shortest posting; screening matches date &amp;&amp; film &amp;&amp; room</text>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="500" class="step-title" text-anchor="start">4. Service lọc tương lai nếu cần rồi copy kết quả</text>
+<text x="56" y="528" class="step-body" text-anchor="start">Đọc clock một lần; bỏ startTime &lt;= now nếu futureOnly.</text>
+<text x="56" y="552" class="step-body" text-anchor="start">UI còn lọc mã suất; không tự bỏ các lọc khác.</text>
+<text x="56" y="572" class="step-code" text-anchor="start">matches.pushBack(*record); result.swap(matches)</text>
+<rect x="840" y="184" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="184" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="212" class="step-title" text-anchor="start">Một key bật không tồn tại</text>
+<text x="856" y="240" class="step-body" text-anchor="start">Trả danh sách rỗng ngay.</text>
+<text x="856" y="264" class="step-body" text-anchor="start">Không phải exception NotFound.</text>
+<rect x="840" y="328" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="328" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="356" class="step-title" text-anchor="start">Không điều kiện nào bật</text>
+<text x="856" y="384" class="step-body" text-anchor="start">Đi thẳng list toàn kho.</text>
+<text x="856" y="408" class="step-body" text-anchor="start">Không cần tra ba posting.</text>
+<line x1="40" y1="652" x2="1240" y2="652" stroke="#bfc0c0"/>
+<text x="40" y="682" class="step-code" text-anchor="start">Lọc nhanh bằng index không thay kiểm nghiệp vụ chồng lịch ở service.</text>
+</svg>
+</div>
+<p class="explanation">Ví dụ minh họa: ngày có 100 suất, phim có 20, phòng có 40. Duyệt 20 suất của posting phim rồi kiểm ngày và phòng; mọi kết quả AND bắt buộc phải thuộc tập 20 này. Số lượng là ví dụ, không phải thống kê snapshot.</p>
+<p class="explanation">Không loại suất có phim/phòng đã xóa mềm: lịch và lịch sử vẫn giữ. Đây là ngày bắt đầu, không phải ngày bán. Các key số dùng Identity; không hash chuỗi ngày bằng cách gọi polynomial.</p>
+<p class="explanation">Khi ghi suất, writeIndexed tạo/reserve slot và vector thay đổi trước CRUD. Ghi entity thành công mới gỡ/thêm pointer và dọn posting rỗng bằng thao tác không cấp phát. Erase gỡ posting trước hủy node; replaceWith chuyển kho và cả ba hash cùng nhau.</p>
+<p class="source">Đối chiếu mã: <a href="../../src/repositories/ScreeningRepository.cpp">ScreeningRepository::filter/writeIndexed</a> · <a href="../../src/services/ScreeningService.cpp">ScreeningService::list</a>
+</p>
+</section>
+<section id="schedule-validation">
+<h2>4. Vì sao kiểm chồng lịch vẫn phải duyệt suất?</h2>
+<p>Index ngày trả các suất bắt đầu ngày đó; một suất tối hôm trước có thể vẫn giữ phòng qua nửa đêm. Vì thế ScreeningService::validate không dùng riêng posting ngày để chứng minh không chồng.</p>
+<p class="explanation">Service đổi candidate.startTime ra phút tuyệt đối, tính candidateUntil = start + thời lượng phim + 15 phút nghỉ. Duyệt list các suất, bỏ cùng ID đang sửa và suất khác địa chỉ phòng; với mỗi suất còn lại, tính existingStart/existingUntil.</p>
+<p class="explanation">Hai khoảng nửa mở chồng khi <code>candidateStart &lt; existingUntil &amp;&amp; existingStart &lt; candidateUntil</code>. Ví dụ 10:00 + 120 phút + 15 phút nghỉ giữ phòng đến 12:15; suất 12:15 hợp lệ, 12:14 bị chặn. Khác phòng được trùng giờ.</p>
+<p class="explanation">Chỉ sau kiểm chồng, validate mới kiểm candidateStart &gt; clock(). Giờ kết thúc hiển thị không gồm 15 phút nghỉ. Đây là quy tắc ở service, không phải trách nhiệm của hash index.</p>
+<p class="source">Đối chiếu mã: <a href="../../src/services/ScreeningService.cpp">ScreeningService::validate</a>
+</p>
+</section>
+<footer>
+<a href="../03-oop-design.md">Chương giải thích và mã nguồn</a> · <a href="../README.md">Mục lục tài liệu</a>
+<br>Diagram Design · 1280×720 · hình chi tiết dùng chữ 16/12 px; kéo ngang từng hình trên màn hình nhỏ. Giữ phong cách đã duyệt, Google Fonts có font hệ thống dự phòng.</footer>
+</main>
+</body>
+</html>

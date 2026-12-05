@@ -1,8 +1,10 @@
-#include "database/CinemaDatabase.h"
+#include "persistence/CinemaDatabase.h"
 #include "services/CatalogService.h"
 #include "services/ScreeningService.h"
 #include "services/TicketService.h"
 #include "gui/CinemaWindow.h"
+#include "gui/ErrorMessages.h"
+#include "shared/errors/ApplicationError.h"
 
 #include <QAbstractItemView>
 #include <QCheckBox>
@@ -114,53 +116,6 @@ void reportError(QLabel* error, const QString& text, QWidget* focus) {
     focus->setFocus();
 }
 
-QString errorText(const std::exception& error) {
-    const std::string message = error.what();
-    if (message == "Enter at least 3 characters per search word") {
-        return QStringLiteral("Mỗi từ tìm tên phim cần ít nhất 3 ký tự. Để trống để xem tất cả.");
-    }
-    if (message == "Film title already exists") {
-        return QStringLiteral("Tên phim đã tồn tại. Hãy sửa phim hiện có hoặc chọn tên khác.");
-    }
-    if (message == "Room name already exists") {
-        return QStringLiteral("Tên phòng đã tồn tại. Hãy chọn tên khác.");
-    }
-    if (message == "Cannot change duration of a scheduled film") {
-        return QStringLiteral("Phim đã có suất chiếu: chỉ được sửa tên, không đổi thời lượng.");
-    }
-    if (message == "Film is referenced by screenings") {
-        return QStringLiteral("Không thể xóa phim đã có suất chiếu, kể cả suất đã qua. Hãy xóa hết suất của phim trước; suất đã bán vé không được xóa.");
-    }
-    if (message == "Room is referenced by screenings") {
-        return QStringLiteral("Không thể sửa hoặc xóa phòng đã có suất chiếu, kể cả suất đã qua. Hãy xóa hết suất của phòng trước; suất đã bán vé không được xóa.");
-    }
-    if (message == "Screening overlaps another room booking") {
-        return QStringLiteral("Khoảng chiếu và 15 phút nghỉ bị trùng với suất khác trong phòng.");
-    }
-    if (message == "Screening must start in the future") {
-        return QStringLiteral("Giờ bắt đầu phải ở tương lai.");
-    }
-    if (message == "Screening already has tickets") {
-        return QStringLiteral("Suất đã bán vé nên không thể sửa hoặc xóa, kể cả khi đã chiếu xong. Dữ liệu được giữ để tra cứu và tính doanh thu; không hỗ trợ hủy hoặc hoàn tiền.");
-    }
-    if (message == "Screening has already started") {
-        return QStringLiteral("Suất chiếu đã bắt đầu, không thể bán vé.");
-    }
-    if (message == "Seat is already sold") {
-        return QStringLiteral("Ghế này vừa được bán. Hãy chọn ghế khác.");
-    }
-    if (message == "Record not found") {
-        return QStringLiteral("Không tìm thấy bản ghi có mã đã nhập.");
-    }
-    if (message == "Name must not be empty") {
-        return QStringLiteral("Tên không được để trống.");
-    }
-    if (message == "Name contains a control character or delimiter") {
-        return QStringLiteral("Tên không được chứa dấu | hoặc ký tự điều khiển.");
-    }
-    return QStringLiteral("Không thực hiện được thao tác. Chi tiết: ") + fromUtf8(message);
-}
-
 bool confirm(QWidget* parent, const QString& title, const QString& text, const QString& accept) {
     QMessageBox box(QMessageBox::Question, title, text, QMessageBox::NoButton, parent);
     box.setObjectName("confirmation");
@@ -175,7 +130,7 @@ bool confirm(QWidget* parent, const QString& title, const QString& text, const Q
     return box.clickedButton() == yes;
 }
 
-void populateFilms(QComboBox* combo, CatalogService& catalog, bool includeAll) {
+void populateFilms(QComboBox* combo, CatalogService& catalog, bool includeAll, EntityId retainedId = 0) {
     const QSignalBlocker blocker(combo);
     const EntityId selected = comboId(combo);
     combo->clear();
@@ -183,16 +138,20 @@ void populateFilms(QComboBox* combo, CatalogService& catalog, bool includeAll) {
         combo->addItem(QStringLiteral("Tất cả phim"), QVariant::fromValue<qlonglong>(0));
     }
     LinkedList<Film> films;
-    catalog.films("", films);
+    catalog.films("", films, includeAll || retainedId != 0);
     for (const Film& film : films) {
-        combo->addItem(QStringLiteral("#%1 — %2").arg(film.id()).arg(fromUtf8(film.title())),
+        if (film.isDeleted() && !includeAll && film.id() != retainedId) {
+            continue;
+        }
+        const QString suffix = film.isDeleted() ? QStringLiteral(" [Đã xóa]") : QString();
+        combo->addItem(QStringLiteral("#%1 — %2").arg(film.id()).arg(fromUtf8(film.title()) + suffix),
                        QVariant::fromValue<qlonglong>(film.id()));
     }
     const int index = combo->findData(QVariant::fromValue<qlonglong>(selected));
     combo->setCurrentIndex(index >= 0 ? index : 0);
 }
 
-void populateRooms(QComboBox* combo, CatalogService& catalog, bool includeAll) {
+void populateRooms(QComboBox* combo, CatalogService& catalog, bool includeAll, EntityId retainedId = 0) {
     const QSignalBlocker blocker(combo);
     const EntityId selected = comboId(combo);
     combo->clear();
@@ -200,9 +159,13 @@ void populateRooms(QComboBox* combo, CatalogService& catalog, bool includeAll) {
         combo->addItem(QStringLiteral("Tất cả phòng"), QVariant::fromValue<qlonglong>(0));
     }
     LinkedList<Auditorium> rooms;
-    catalog.rooms(rooms);
+    catalog.rooms(rooms, includeAll || retainedId != 0);
     for (const Auditorium& room : rooms) {
-        combo->addItem(QStringLiteral("#%1 — %2").arg(room.id()).arg(fromUtf8(room.name())),
+        if (room.isDeleted() && !includeAll && room.id() != retainedId) {
+            continue;
+        }
+        const QString suffix = room.isDeleted() ? QStringLiteral(" [Đã xóa]") : QString();
+        combo->addItem(QStringLiteral("#%1 — %2").arg(room.id()).arg(fromUtf8(room.name()) + suffix),
                        QVariant::fromValue<qlonglong>(room.id()));
     }
     const int index = combo->findData(QVariant::fromValue<qlonglong>(selected));
@@ -239,7 +202,7 @@ public:
             duration->setText(QString::number(film.durationMinutes()));
         }
         connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
-        connect(buttons, &QDialogButtonBox::accepted, this, [&, id, title, duration, error] {
+        connect(buttons, &QDialogButtonBox::accepted, this, [this, &catalog, id, title, duration, error] {
             if (title->text().trimmed().isEmpty()) {
                 reportError(error, QStringLiteral("Tên phim không được để trống."), title);
                 return;
@@ -300,7 +263,7 @@ public:
             columns->setText(QString::number(room.seatsPerRow()));
         }
         connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
-        connect(buttons, &QDialogButtonBox::accepted, this, [&, id, name, rows, columns, error] {
+        connect(buttons, &QDialogButtonBox::accepted, this, [this, &catalog, id, name, rows, columns, error] {
             if (name->text().trimmed().isEmpty()) {
                 reportError(error, QStringLiteral("Tên phòng không được để trống."), name);
                 return;
@@ -347,8 +310,9 @@ public:
         film->setObjectName("screeningFilm");
         QComboBox* room = new QComboBox(this);
         room->setObjectName("screeningRoom");
-        populateFilms(film, catalog, false);
-        populateRooms(room, catalog, false);
+        const Screening* current = id == 0 ? nullptr : &screenings.find(id);
+        populateFilms(film, catalog, false, current == nullptr ? 0 : current->filmId());
+        populateRooms(room, catalog, false, current == nullptr ? 0 : current->auditoriumId());
         QDateTimeEdit* start = new QDateTimeEdit(this);
         start->setObjectName("screeningStart");
         start->setDisplayFormat("yyyy-MM-dd HH:mm");
@@ -371,15 +335,19 @@ public:
         buttons->button(QDialogButtonBox::Ok)->setObjectName("screeningSubmit");
         buttons->button(QDialogButtonBox::Cancel)->setText(QStringLiteral("Hủy"));
         layout->addWidget(buttons);
-        if (id != 0) {
-            const Screening& screening = screenings.find(id);
+        if (current != nullptr) {
+            const Screening& screening = *current;
             film->setCurrentIndex(film->findData(QVariant::fromValue<qlonglong>(screening.filmId())));
             room->setCurrentIndex(room->findData(QVariant::fromValue<qlonglong>(screening.auditoriumId())));
             start->setDateTime(QDateTime::fromString(fromUtf8(screening.startTime()), "yyyy-MM-dd HH:mm"));
             price->setText(QString::number(screening.ticketPrice()));
         }
+        if (film->count() == 0 || room->count() == 0) {
+            buttons->button(QDialogButtonBox::Ok)->setEnabled(false);
+            reportError(error, QStringLiteral("Cần thêm phim và phòng chưa bị xóa trước khi tạo suất."), error);
+        }
         connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
-        connect(buttons, &QDialogButtonBox::accepted, this, [&, id, film, room, start, price, error] {
+        connect(buttons, &QDialogButtonBox::accepted, this, [this, &screenings, id, film, room, start, price, error] {
             if (comboId(film) == 0 || comboId(room) == 0) {
                 reportError(error, QStringLiteral("Cần có ít nhất một phim và một phòng."), error);
                 return;
@@ -425,7 +393,7 @@ bool loadCinemaDatabase(CinemaDatabase& data, QWidget* parent) {
     } catch (const std::exception& error) {
         QMessageBox box(QMessageBox::Critical, QStringLiteral("Không thể mở dữ liệu"),
                         QStringLiteral("Chưa mở chế độ chỉnh sửa. Không có file nào bị ghi đè.\n\n")
-                            + fromUtf8(error.what()), QMessageBox::Ok, parent);
+                            + errorText(error, ErrorCode::StorageError), QMessageBox::Ok, parent);
         box.setTextFormat(Qt::PlainText);
         box.exec();
         return false;
@@ -603,24 +571,28 @@ void CinemaWindow::setupFilmTab() {
     filmRemove_->setObjectName("deleteFilm");
     filmActions->addWidget(filmAdd);
     filmActions->addWidget(filmEdit_);
+    filmIncludeDeleted_ = new QCheckBox(QStringLiteral("Hiện cả đã xóa"), filmTab);
+    filmIncludeDeleted_->setObjectName("filmIncludeDeleted");
+    filmActions->addWidget(filmIncludeDeleted_);
     filmActions->addStretch();
     filmActions->addWidget(filmRemove_);
     filmsLayout->addLayout(filmActions);
-    filmTable_ = new QTableWidget(0, 3, filmTab);
+    filmTable_ = new QTableWidget(0, 4, filmTab);
     filmTable_->setObjectName("filmTable");
     filmTable_->setAccessibleName(QStringLiteral("Danh sách phim"));
     configureTable(filmTable_, {QStringLiteral("Mã"), QStringLiteral("Tên phim"),
-                                QStringLiteral("Thời lượng (phút)")});
+                                QStringLiteral("Thời lượng (phút)"), QStringLiteral("Trạng thái")});
     filmTable_->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     filmTable_->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
     filmTable_->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
+    filmTable_->horizontalHeader()->setSectionResizeMode(3, QHeaderView::ResizeToContents);
     filmsLayout->addWidget(filmTable_, 1);
     filmResults_ = new QLabel(filmTab);
     filmResults_->setObjectName("filmResults");
     filmResults_->setTextFormat(Qt::PlainText);
     filmResults_->setWordWrap(true);
     filmsLayout->addWidget(filmResults_);
-    QLabel* filmRules = new QLabel(QStringLiteral("Phim đã có suất: chỉ sửa tên, không sửa thời lượng hoặc xóa."), filmTab);
+    QLabel* filmRules = new QLabel(QStringLiteral("Xóa phim chỉ đánh dấu và giữ lịch sử. Phim đã có suất không được sửa thời lượng."), filmTab);
     filmRules->setWordWrap(true);
     filmsLayout->addWidget(filmRules);
 
@@ -629,10 +601,13 @@ void CinemaWindow::setupFilmTab() {
     connect(filmRemove_, &QPushButton::clicked, this, &CinemaWindow::deleteFilm);
     connect(filmSearch_, &QLineEdit::textChanged, this, [this] { refreshFilms(); });
     connect(filmSearchMode_, &QComboBox::currentIndexChanged, this, [this] { refreshFilms(); });
+    connect(filmIncludeDeleted_, &QCheckBox::toggled, this, [this] { refreshFilms(); });
     connect(filmTable_, &QTableWidget::itemSelectionChanged, this, [this] {
-        const bool selected = selectedFilm() != 0;
+        const EntityId id = selectedFilm();
+        const bool selected = id != 0;
         filmEdit_->setEnabled(selected);
-        filmRemove_->setEnabled(selected);
+        const QTableWidgetItem* state = filmTable_->item(filmTable_->currentRow(), 3);
+        filmRemove_->setEnabled(selected && state && !state->data(Qt::UserRole).toBool());
     });
     connect(filmTable_, &QTableWidget::cellDoubleClicked, this, [this] { editFilm(false); });
 }
@@ -649,21 +624,26 @@ void CinemaWindow::setupRoomTab() {
     roomEdit_->setObjectName("editRoom");
     roomRemove_ = new QPushButton(QStringLiteral("&Xóa phòng"), roomTab);
     roomRemove_->setObjectName("deleteRoom");
-    roomRemove_->setToolTip(QStringLiteral("Chỉ xóa phòng không còn suất chiếu; toàn bộ ghế của phòng sẽ bị xóa kèm."));
+    roomRemove_->setToolTip(QStringLiteral("Đánh dấu đã xóa; giữ nguyên ghế, suất chiếu và vé đã có."));
     roomActions->addWidget(roomAdd);
     roomActions->addWidget(roomEdit_);
+    roomIncludeDeleted_ = new QCheckBox(QStringLiteral("Hiện cả đã xóa"), roomTab);
+    roomIncludeDeleted_->setObjectName("roomIncludeDeleted");
+    roomActions->addWidget(roomIncludeDeleted_);
     roomActions->addStretch();
     roomActions->addWidget(roomRemove_);
     roomLayout->addLayout(roomActions);
-    roomTable_ = new QTableWidget(0, 5, roomTab);
+    roomTable_ = new QTableWidget(0, 6, roomTab);
     roomTable_->setObjectName("roomTable");
     roomTable_->setAccessibleName(QStringLiteral("Danh sách phòng"));
     configureTable(roomTable_, {QStringLiteral("Mã"), QStringLiteral("Tên phòng"),
-        QStringLiteral("Số hàng"), QStringLiteral("Ghế / hàng"), QStringLiteral("Sức chứa")});
+        QStringLiteral("Số hàng"), QStringLiteral("Ghế / hàng"), QStringLiteral("Sức chứa"),
+        QStringLiteral("Trạng thái")});
     roomTable_->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
     roomTable_->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
     roomLayout->addWidget(roomTable_, 1);
     roomResults_ = new QLabel(roomTab);
+    roomResults_->setTextFormat(Qt::PlainText);
     roomResults_->setObjectName("roomResults");
     roomResults_->setWordWrap(true);
     roomLayout->addWidget(roomResults_);
@@ -680,10 +660,13 @@ void CinemaWindow::setupRoomTab() {
     connect(roomAdd, &QPushButton::clicked, this, [this] { editRoom(true); });
     connect(roomEdit_, &QPushButton::clicked, this, [this] { editRoom(false); });
     connect(roomRemove_, &QPushButton::clicked, this, &CinemaWindow::deleteRoom);
+    connect(roomIncludeDeleted_, &QCheckBox::toggled, this, [this] { refreshRooms(); });
     connect(roomTable_, &QTableWidget::itemSelectionChanged, this, [this] {
-        const bool selected = selectedRoom() != 0;
+        const EntityId id = selectedRoom();
+        const bool selected = id != 0;
         roomEdit_->setEnabled(selected);
-        roomRemove_->setEnabled(selected);
+        const QTableWidgetItem* state = roomTable_->item(roomTable_->currentRow(), 5);
+        roomRemove_->setEnabled(selected && state && !state->data(Qt::UserRole).toBool());
         refreshRoomSeats();
     });
     connect(roomTable_, &QTableWidget::cellDoubleClicked, this, [this] { editRoom(false); });
@@ -740,6 +723,7 @@ void CinemaWindow::setupScreeningTab() {
     screeningTable_->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
     screeningLayout->addWidget(screeningTable_, 1);
     screeningResults_ = new QLabel(screeningTab);
+    screeningResults_->setTextFormat(Qt::PlainText);
     screeningResults_->setObjectName("screeningResults");
     screeningResults_->setWordWrap(true);
     screeningLayout->addWidget(screeningResults_);
@@ -786,6 +770,7 @@ void CinemaWindow::setupReportTab() {
     reportCount_ = new QLabel(reportBox);
     reportCount_->setObjectName("reportCount");
     reportRevenue_ = new QLabel(reportBox);
+    reportRevenue_->setTextFormat(Qt::PlainText);
     reportRevenue_->setObjectName("reportRevenue");
     reportForm->addRow(QStringLiteral("Số vé"), reportCount_);
     reportForm->addRow(QStringLiteral("Doanh thu"), reportRevenue_);
@@ -822,6 +807,7 @@ void CinemaWindow::setupReportTab() {
     dailyTicketTable_->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
     dailyTicketsLayout->addWidget(dailyTicketTable_, 1);
     dailyTicketStatus_ = new QLabel(dailyTicketsBox);
+    dailyTicketStatus_->setTextFormat(Qt::PlainText);
     dailyTicketStatus_->setObjectName("dailyTicketStatus");
     dailyTicketStatus_->setWordWrap(true);
     dailyTicketsLayout->addWidget(dailyTicketStatus_);
@@ -892,10 +878,15 @@ EntityId CinemaWindow::selectedSaleScreening() const {
 }
 
 void CinemaWindow::refreshReferenceCombos() {
-    populateFilms(screeningFilmFilter_, catalog_, true);
-    populateRooms(screeningRoomFilter_, catalog_, true);
-    populateFilms(saleFilmFilter_, catalog_, true);
-    populateRooms(saleRoomFilter_, catalog_, true);
+    try {
+        populateFilms(screeningFilmFilter_, catalog_, true);
+        populateRooms(screeningRoomFilter_, catalog_, true);
+        populateFilms(saleFilmFilter_, catalog_, true);
+        populateRooms(saleRoomFilter_, catalog_, true);
+    } catch (const std::exception& error) {
+        screeningResults_->setText(errorText(error));
+        saleResults_->setText(errorText(error));
+    }
 }
 
 void CinemaWindow::refreshFilms(EntityId selectId) {
@@ -908,7 +899,7 @@ void CinemaWindow::refreshFilms(EntityId selectId) {
         LinkedList<Film> films;
         const QString query = filmSearch_->text().trimmed();
         if (query.isEmpty() || filmSearchMode_->currentIndex() == 0) {
-            catalog_.films(toUtf8(query), films);
+            catalog_.films(toUtf8(query), films, filmIncludeDeleted_->isChecked());
         } else {
             bool valid = false;
             const EntityId id = query.toLongLong(&valid);
@@ -917,7 +908,16 @@ void CinemaWindow::refreshFilms(EntityId selectId) {
                 filmResults_->setText(QStringLiteral("Mã phim phải là số nguyên dương trong miền int64."));
                 return;
             }
-            try { films.pushBack(catalog_.film(id)); } catch (const std::out_of_range&) {}
+            try {
+                const Film& film = catalog_.film(id);
+                if (filmIncludeDeleted_->isChecked() || !film.isDeleted()) {
+                    films.pushBack(film);
+                }
+            } catch (const ApplicationError& error) {
+                if (error.code() != ErrorCode::NotFound) {
+                    throw;
+                }
+            }
         }
         for (const Film& film : films) {
             const int row = filmTable_->rowCount();
@@ -927,20 +927,25 @@ void CinemaWindow::refreshFilms(EntityId selectId) {
             title->setToolTip(title->text());
             filmTable_->setItem(row, 1, title);
             setNumber(filmTable_, row, 2, film.durationMinutes());
+            QTableWidgetItem* state = new QTableWidgetItem(
+                film.isDeleted() ? QStringLiteral("Đã xóa") : QStringLiteral("Chưa xóa"));
+            state->setData(Qt::UserRole, film.isDeleted());
+            filmTable_->setItem(row, 3, state);
         }
         filmTable_->setSortingEnabled(true);
         for (int row = 0; row < filmTable_->rowCount(); ++row) {
             if (filmTable_->item(row, 0)->data(Qt::DisplayRole).toLongLong() == selectId) {
                 filmTable_->selectRow(row);
                 filmEdit_->setEnabled(true);
-                filmRemove_->setEnabled(true);
+                filmRemove_->setEnabled(!filmTable_->item(row, 3)->data(Qt::UserRole).toBool());
                 break;
             }
         }
         filmResults_->setText(filmTable_->rowCount() == 0
-            ? QStringLiteral("Không có phim phù hợp. Chọn Thêm phim để tạo bản ghi.")
+            ? QStringLiteral("Không có phim phù hợp với tìm kiếm và tùy chọn Hiện cả đã xóa.")
             : QStringLiteral("%1 phim").arg(filmTable_->rowCount()));
     } catch (const std::exception& error) {
+        filmTable_->setSortingEnabled(true);
         filmResults_->setText(errorText(error));
     }
 }
@@ -973,15 +978,16 @@ void CinemaWindow::deleteFilm() {
     try {
         const QString name = fromUtf8(catalog_.film(id).title());
         if (!confirm(this, QStringLiteral("Xác nhận xóa"),
-                     QStringLiteral("Xóa phim #%1 — %2?\nKhông xóa kèm suất chiếu hoặc vé.").arg(id).arg(name), QStringLiteral("Xóa phim"))) {
+                     QStringLiteral("Xóa phim #%1 — %2 khỏi danh mục?\nSuất chiếu và vé đã có vẫn được giữ. Không thể chọn phim này cho suất mới.").arg(id).arg(name), QStringLiteral("Xóa phim"))) {
             return;
         }
-        catalog_.eraseFilm(id);
+        catalog_.softDeleteFilm(id);
         refreshFilms();
         refreshReferenceCombos();
         refreshScreenings();
         refreshSaleScreenings();
         updateStatus();
+        statusBar()->showMessage(QStringLiteral("Đã đánh dấu xóa phim; chưa lưu."), 5000);
     } catch (const std::exception& error) {
         reportError(filmResults_, errorText(error), filmRemove_);
     }
@@ -995,7 +1001,7 @@ void CinemaWindow::refreshRooms(EntityId selectId) {
     roomRemove_->setEnabled(false);
     try {
         LinkedList<Auditorium> rooms;
-        catalog_.rooms(rooms);
+        catalog_.rooms(rooms, roomIncludeDeleted_->isChecked());
         for (const Auditorium& room : rooms) {
             const int row = roomTable_->rowCount();
             roomTable_->insertRow(row);
@@ -1004,21 +1010,26 @@ void CinemaWindow::refreshRooms(EntityId selectId) {
             setNumber(roomTable_, row, 2, room.rowCount());
             setNumber(roomTable_, row, 3, room.seatsPerRow());
             setNumber(roomTable_, row, 4, room.capacity());
+            QTableWidgetItem* state = new QTableWidgetItem(
+                room.isDeleted() ? QStringLiteral("Đã xóa") : QStringLiteral("Chưa xóa"));
+            state->setData(Qt::UserRole, room.isDeleted());
+            roomTable_->setItem(row, 5, state);
         }
         roomTable_->setSortingEnabled(true);
         for (int row = 0; row < roomTable_->rowCount(); ++row) {
             if (roomTable_->item(row, 0)->data(Qt::DisplayRole).toLongLong() == selectId) {
                 roomTable_->selectRow(row);
                 roomEdit_->setEnabled(true);
-                roomRemove_->setEnabled(true);
+                roomRemove_->setEnabled(!roomTable_->item(row, 5)->data(Qt::UserRole).toBool());
                 break;
             }
         }
         roomResults_->setText(roomTable_->rowCount() == 0
-            ? QStringLiteral("Chưa có phòng. Chọn Thêm phòng để tự sinh sơ đồ ghế.")
+            ? QStringLiteral("Không có phòng phù hợp với tùy chọn Hiện cả đã xóa.")
             : QStringLiteral("%1 phòng").arg(roomTable_->rowCount()));
         refreshRoomSeats();
     } catch (const std::exception& error) {
+        roomTable_->setSortingEnabled(true);
         roomResults_->setText(errorText(error));
     }
 }
@@ -1086,16 +1097,17 @@ void CinemaWindow::deleteRoom() {
         const Auditorium& room = catalog_.room(id);
         const QString name = fromUtf8(room.name());
         if (!confirm(this, QStringLiteral("Xác nhận xóa"),
-                     QStringLiteral("Xóa phòng #%1 — %2 và toàn bộ %3 ghế của phòng?\nGhế và vé của phòng khác không bị ảnh hưởng.").arg(id).arg(name).arg(room.capacity()),
+                     QStringLiteral("Xóa phòng #%1 — %2 khỏi danh mục?\nGhế, suất chiếu và vé đã có vẫn được giữ. Không thể chọn phòng này cho suất mới.").arg(id).arg(name),
                      QStringLiteral("Xóa phòng"))) {
             return;
         }
-        catalog_.eraseRoom(id);
+        catalog_.softDeleteRoom(id);
         refreshRooms();
         refreshReferenceCombos();
         refreshScreenings();
         refreshSaleScreenings();
         updateStatus();
+        statusBar()->showMessage(QStringLiteral("Đã đánh dấu xóa phòng; chưa lưu."), 5000);
     } catch (const std::exception& error) {
         reportError(roomResults_, errorText(error), roomRemove_);
     }
@@ -1130,8 +1142,8 @@ void CinemaWindow::refreshScreenings(EntityId selectId) {
             const int row = screeningTable_->rowCount();
             screeningTable_->insertRow(row);
             setNumber(screeningTable_, row, 0, screening.id());
-            screeningTable_->setItem(row, 1, new QTableWidgetItem(fromUtf8(catalog_.film(screening.filmId()).title())));
-            screeningTable_->setItem(row, 2, new QTableWidgetItem(fromUtf8(catalog_.room(screening.auditoriumId()).name())));
+            screeningTable_->setItem(row, 1, new QTableWidgetItem(fromUtf8(screening.film().title())));
+            screeningTable_->setItem(row, 2, new QTableWidgetItem(fromUtf8(screening.auditorium().name())));
             screeningTable_->setItem(row, 3, new QTableWidgetItem(fromUtf8(screening.startTime())));
             screeningTable_->setItem(row, 4, new QTableWidgetItem(fromUtf8(screenings_.endTime(screening.id()))));
             screeningTable_->setItem(row, 5, new MoneyItem(screening.ticketPrice()));
@@ -1149,6 +1161,7 @@ void CinemaWindow::refreshScreenings(EntityId selectId) {
             ? QStringLiteral("Không có suất phù hợp. Có thể bỏ bộ lọc hoặc thêm suất mới.")
             : QStringLiteral("%1 suất chiếu").arg(screeningTable_->rowCount()));
     } catch (const std::exception& error) {
+        screeningTable_->setSortingEnabled(true);
         screeningResults_->setText(errorText(error));
     }
 }
@@ -1179,7 +1192,7 @@ void CinemaWindow::deleteScreening() {
     }
     try {
         if (!confirm(this, QStringLiteral("Xác nhận xóa"),
-                     QStringLiteral("Xóa suất chiếu #%1?\nChỉ xóa suất chưa bán vé; phim, phòng và ghế vẫn được giữ.").arg(id), QStringLiteral("Xóa suất"))) {
+                     QStringLiteral("Xóa vĩnh viễn suất chiếu #%1?\nChỉ xóa suất chưa bán vé; phim, phòng và ghế vẫn được giữ.").arg(id), QStringLiteral("Xóa suất"))) {
             return;
         }
         screenings_.erase(id);
@@ -1211,8 +1224,8 @@ void CinemaWindow::refreshSaleScreenings(EntityId selectId) {
             const int row = saleScreeningTable_->rowCount();
             saleScreeningTable_->insertRow(row);
             setNumber(saleScreeningTable_, row, 0, screening.id());
-            saleScreeningTable_->setItem(row, 1, new QTableWidgetItem(fromUtf8(catalog_.film(screening.filmId()).title())));
-            saleScreeningTable_->setItem(row, 2, new QTableWidgetItem(fromUtf8(catalog_.room(screening.auditoriumId()).name())));
+            saleScreeningTable_->setItem(row, 1, new QTableWidgetItem(fromUtf8(screening.film().title())));
+            saleScreeningTable_->setItem(row, 2, new QTableWidgetItem(fromUtf8(screening.auditorium().name())));
             saleScreeningTable_->setItem(row, 3, new QTableWidgetItem(fromUtf8(screening.startTime())));
             saleScreeningTable_->setItem(row, 4, new QTableWidgetItem(fromUtf8(screenings_.endTime(screening.id()))));
             saleScreeningTable_->setItem(row, 5, new MoneyItem(screening.ticketPrice()));
@@ -1229,6 +1242,7 @@ void CinemaWindow::refreshSaleScreenings(EntityId selectId) {
             saleResults_->setText(QStringLiteral("Không có suất chưa bắt đầu phù hợp với bộ lọc."));
         }
     } catch (const std::exception& error) {
+        saleScreeningTable_->setSortingEnabled(true);
         saleResults_->setText(errorText(error));
     }
 }
@@ -1246,8 +1260,8 @@ void CinemaWindow::refreshSaleSeats() {
     }
     try {
         const Screening& screening = screenings_.find(screeningId);
-        const Film& film = catalog_.film(screening.filmId());
-        const Auditorium& room = catalog_.room(screening.auditoriumId());
+        const Film& film = screening.film();
+        const Auditorium& room = screening.auditorium();
         saleDetails_->setText(QStringLiteral("Phim: %1\nPhòng: %2\nChiếu: %3 — %4\nGiá: %5\n\nChọn một ghế trống.")
             .arg(fromUtf8(film.title()), fromUtf8(room.name()), fromUtf8(screening.startTime()),
                  fromUtf8(screenings_.endTime(screeningId)), money(screening.ticketPrice())));
@@ -1416,11 +1430,13 @@ void CinemaWindow::refreshRevenue(EntityId selectTicketId) {
                 break;
             }
         }
-        dailyTicketStatus_->setText(dailyTicketTable_->rowCount() == 0
-            ? QStringLiteral("Không có vé bán trong ngày này.")
-            : selectTicketId == 0
-                ? QStringLiteral("Chọn một vé trong bảng để xem đầy đủ thông tin.")
-                : QStringLiteral("Đã mở vé #%1 trong ngày bán tương ứng.").arg(selectTicketId));
+        if (dailyTicketTable_->rowCount() == 0) {
+            dailyTicketStatus_->setText(QStringLiteral("Không có vé bán trong ngày này."));
+        } else if (selectTicketId == 0) {
+            dailyTicketStatus_->setText(QStringLiteral("Chọn một vé trong bảng để xem đầy đủ thông tin."));
+        } else {
+            dailyTicketStatus_->setText(QStringLiteral("Đã mở vé #%1 trong ngày bán tương ứng.").arg(selectTicketId));
+        }
     } catch (const std::exception& error) {
         reportCount_->setText(QStringLiteral("—"));
         reportRevenue_->setText(errorText(error));
@@ -1455,7 +1471,7 @@ void CinemaWindow::closeEvent(QCloseEvent* event) {
         QMessageBox box(QMessageBox::Critical, QStringLiteral("Lưu thất bại"),
                         QStringLiteral("Ứng dụng vẫn mở và giữ dữ liệu trên RAM. "
                                        "Sửa nguyên nhân rồi chọn Lưu và thoát để thử lại.\n\n")
-                            + fromUtf8(error.what()), QMessageBox::Ok, this);
+                            + errorText(error, ErrorCode::StorageError), QMessageBox::Ok, this);
         box.setTextFormat(Qt::PlainText);
         box.exec();
     }

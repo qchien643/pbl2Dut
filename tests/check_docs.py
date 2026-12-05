@@ -44,7 +44,20 @@ class Diagram(HTMLParser):
 
 
 def main():
-    markdown = [ROOT / "README.md"] + sorted((ROOT / "docs").rglob("*.md"))
+    docs = ROOT / "docs"
+    chapters = sorted(docs.glob("[0-9][0-9]-*.md"))
+    assert len(chapters) == 6, "Expected six sequential documentation chapters"
+    index = (docs / "README.md").read_text(encoding="utf-8")
+    for number, chapter in enumerate(chapters, start=1):
+        assert chapter.name.startswith(f"{number:02}-"), chapter
+        assert f"]({chapter.name})" in index, f"Index does not link to {chapter.name}"
+        assert "](README.md)" in chapter.read_text(encoding="utf-8"), chapter
+    assert set(docs.glob("*.md")) == set(chapters + [docs / "README.md"]), (
+        "Unexpected standalone document"
+    )
+
+    markdown = [ROOT / "README.md"] + sorted(docs.rglob("*.md"))
+    markdown += sorted((ROOT / "data").rglob("README.md"))
     count = 0
     for path in markdown:
         if {"slides", "ref"} & set(path.relative_to(ROOT).parts):
@@ -53,15 +66,17 @@ def main():
         for target in re.findall(r"!?\[[^\]]*\]\(([^\s)]+)\)", content):
             check_link(path, target)
         count += 1
-    diagrams = sorted((ROOT / "docs/diagrams").rglob("*.html"))
+    diagrams = sorted((docs / "diagrams").rglob("*.html"))
     assert diagrams, "No current diagrams found"
     for path in diagrams:
-        description = path.parent / "README.md"
-        assert path.parent.name == path.stem, f"{path}: expected a same-name folder"
-        assert description.is_file(), f"{path}: missing Markdown description"
-        assert f"]({path.name})" in description.read_text(encoding="utf-8"), description
+        assert path.parent == docs / "diagrams", f"{path}: expected a flat diagram folder"
+        owners = [chapter for chapter in chapters
+                  if f"](diagrams/{path.name})" in chapter.read_text(encoding="utf-8")]
+        assert owners, f"{path}: no chapter explains this diagram"
+        html = path.read_text(encoding="utf-8")
+        assert any(f'href="../{chapter.name}"' in html for chapter in owners), path
         parser = Diagram(path)
-        parser.feed(path.read_text(encoding="utf-8"))
+        parser.feed(html)
         assert parser.svg, f"{path}: expected at least one SVG"
         for svg in parser.svg:
             attrs, labels = svg["attrs"], svg["labels"]

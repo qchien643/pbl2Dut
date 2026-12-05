@@ -1,61 +1,42 @@
-# Tài liệu đồ án PBL2
+# Tài liệu PBL2
 
-Cập nhật ngày **28/11/2026**. Mỗi chủ đề có một tài liệu chịu trách nhiệm chính;
-tài liệu khác dẫn liên kết hoặc mã FR/NFR/BR, không chép lại toàn bộ nội dung.
+Đọc từ câu hỏi **sản phẩm làm gì** đến **code thực hiện và kiểm chứng ra sao**.
+Đối chiếu mã nguồn và rà soát sơ đồ ngày 05/12/2026. Cài đặt/build/chạy nằm ở
+[README dự án](../README.md); không lặp lại trong từng chương.
 
-## 1. Cấu trúc
+## Luồng đọc chính
 
-```text
-docs/
-├── README.md                     Điểm bắt đầu và trách nhiệm tài liệu
-├── requirements/                 Sản phẩm cần làm gì; chính sách rạp
-├── design/                       Dữ liệu, OOP, service và đọc/ghi TXT
-├── diagrams/                     Mỗi sơ đồ: README.md + HTML cùng thư mục
-├── guides/                       Sử dụng, vấn đáp và ảnh Qt trong images/
-└── testing/                      Kiểm thử và giới hạn bằng chứng
-```
-
-## 2. Trách nhiệm từng tài liệu
-
-| Tài liệu | Chịu trách nhiệm | Không chứa |
+| Thứ tự | Chương | Đọc xong cần hiểu |
 |---|---|---|
-| [README dự án](../README.md) | Cài đặt, build, chạy, cấu trúc thư mục | Đặc tả chi tiết, giảng từng hàm |
-| [SRS](requirements/srs.md) | Phạm vi, chức năng FR và chất lượng NFR cần đáp ứng | Thuật toán, bảng cột TXT, danh sách hàm |
-| [Business Rules Catalog](requirements/business-rules.md) | Chính sách của rạp, điều kiện cho phép/cấm, mã BR | Dependency, repository, rollback, test |
-| [Thiết kế dữ liệu](design/data-design.md) | Lược đồ, thuộc tính, PK/FK, lực lượng quan hệ, chuẩn hóa | Cách parse/lưu file, luồng gọi hàm |
-| [Thiết kế lớp](design/class-design.md) | Phân tầng, sở hữu, association, kế thừa, DI/DIP | Danh mục chính sách hoặc từng hàm service |
-| [Thiết kế service](design/service-design.md) | Hành vi hàm, luồng phối hợp và ánh xạ BR sang code | Định nghĩa lại chính sách của rạp |
-| [Thiết kế TXT](design/txt-format.md) | Định dạng file, đọc/ghi, kiểm tra nạp/lưu, phục hồi | Quy trình thao tác giao diện |
-| [Feature map giao diện](design/ui-feature-map.md) | Từng tính năng theo tab, đầu vào, cách tìm/lọc, kết quả, giới hạn và điểm thảo luận | Tự đặt chính sách rạp hoặc coi đề xuất là chức năng đã có |
-| [Thiết kế index tên phim](design/film-name-search.md) | Xây và đồng bộ index trigram trên RAM, cách phục vụ tìm tên và ghép vào code | Định nghĩa thay SRS hoặc chứa số đo hiệu năng |
-| [Hướng dẫn sử dụng](guides/user-guide.md) | Các bước vận hành năm tab, lưu/thoát và lỗi thường gặp | Giải thích OOP hoặc implementation |
-| [Kiểm thử](testing/verification.md) | Lệnh chạy, đối chiếu FR/NFR/BR với test, giới hạn bằng chứng | Tự đặt yêu cầu/nghiệp vụ mới |
-| [Benchmark tìm tên](testing/film-search-benchmark.md) | Dữ liệu, cách đo, kết quả index so với scan, CSV và giới hạn | Khẳng định index luôn nhanh hơn hoặc thay thế SRS |
-| [Bộ bảy sơ đồ](diagrams/README.md) | Minh họa kiến trúc, OOP, ERD và ba luồng chính; ghi nguồn/phạm vi | Bản sao toàn bộ yêu cầu và BR |
-| [Hướng dẫn vấn đáp](guides/study-guide.md) | Lộ trình học, câu hỏi và bài tập lần theo code | Bản sao đầy đủ của các tài liệu thiết kế |
+| 1 | [Sản phẩm và quy tắc nghiệp vụ](01-product.md) | Năm tab, điều kiện thêm/sửa/bán, nút nào xóa mềm hoặc xóa thật. |
+| 2 | [Dữ liệu](02-data.md) | Năm bảng/PK/FK; TXT → Row → entity trong node → con trỏ; lưu/rollback. |
+| 3 | [Thiết kế OOP](03-oop-design.md) | Quyền sở hữu, association, template/kế thừa, CRUD và DI/DIP thực tế. |
+| 4 | [Luồng xử lý](04-workflows.md) | Widget gọi hàm nào, kiểm tra theo thứ tự nào, đổi RAM ở đâu; contract và mã lỗi. |
+| 5 | [Cấu trúc dữ liệu và thuật toán](05-algorithms.md) | Hash, trigram, Bloom/exact, index lọc và cách giữ đồng bộ khi ghi. |
+| 6 | [Kiểm chứng và vấn đáp](06-verification.md) | Test nào chứng minh điều gì; lệnh chạy và bài tập lần code để vấn đáp. |
 
-## 3. Cách đọc
+Mỗi chương có liên kết trước/tiếp và đặt sơ đồ cạnh nội dung cần giải thích.
+Mở HTML để xem hình; khi xem repository trên GitHub, cần tải/mở file HTML
+bằng trình duyệt. Không cần đọc riêng một mục lục sơ đồ rồi quay lại đoán ngữ cảnh.
 
-- Hiểu sản phẩm: SRS → Business Rules → feature map → hướng dẫn sử dụng.
-- Hiểu cài đặt: thiết kế dữ liệu → lớp → service → TXT.
-- Tìm tên phim: feature map tab Phim → [thiết kế index](design/film-name-search.md) → [benchmark](testing/film-search-benchmark.md).
-- Kiểm chứng: kiểm thử; ôn môn học: hướng dẫn vấn đáp.
+[Phụ lục số liệu](appendix/README.md) giữ phương pháp đo, snapshot dữ liệu và
+CSV/JSON lịch sử; không dùng số đo cũ làm cam kết hiệu năng bản hiện tại.
 
-Ví dụ: quy tắc không trùng tên ở BR-C04/C05; cách hàm kiểm tra ở thiết kế
-service; ca kiểm chứng ở tài liệu kiểm thử. Chỉ sửa định nghĩa chính sách tại BR.
+## Quy tắc duy trì tài liệu
 
-## 4. Quy tắc cập nhật
+- Nội dung mới vào chương đúng trách nhiệm; không tạo một file .md cho mỗi
+  tính năng, lần thảo luận hay phương án đã bỏ.
+- Quy tắc nghiệp vụ chỉ định nghĩa ở chương 1; chương 4 mô tả cách code thi
+  hành. Chương 2 giữ schema/lưu trữ; chương 3 giữ cấu trúc lớp; chương 5 giữ
+  thuật toán. Dẫn liên kết thay vì chép lại cùng chính sách ở nhiều nơi.
+- Sơ đồ trong `diagrams/`, số liệu trong `appendix/`; không thêm README riêng
+  bên cạnh từng hình. Mỗi hình phải được dẫn từ chương giải thích nó.
+- Sơ đồ phải giải thích cơ chế, không chỉ nối tên hàm: chỉ rõ input, biến/kho
+  nhận dữ liệu, cách truy vấn, thay đổi trạng thái và đường lỗi. Luồng dài
+  tách thành các hình nối tiếp trong cùng trang; không lược mất bước kỹ thuật
+  để vừa một khung. Dùng câu đầy đủ và ví dụ bản ghi cụ thể, kèm tên hàm/source.
+- Đổi nghiệp vụ/schema phải review tài liệu trước code. Sau khi đổi, cập
+  nhật chương/hình/test liên quan và chạy `python3 tests/check_docs.py`.
 
-- FR/NFR chỉ định nghĩa ở SRS; BR chỉ định nghĩa ở Business Rules. Tài liệu
-  thiết kế giải thích cách thực hiện và dẫn mã, không đặt lại chính sách.
-- Khi code đổi, cập nhật tài liệu chủ đề và cặp mô tả/hình liên quan. Mỗi mô tả
-  sơ đồ ghi mục đích, cách đọc, nguồn code, giới hạn và ngày đối chiếu.
-- Không giữ nhiều bản thiết kế mâu thuẫn trong docs. Sơ đồ Archify cũ, file
-  sinh kèm và wireframe dữ liệu giả đã bỏ; lịch sử vẫn nằm trong Git.
-- Kiểm tra trước khi bàn giao: `python3 tests/check_docs.py`. Script không
-  thay thế đối chiếu ý nghĩa với source hoặc review hình trên trình duyệt.
-
-Các tài liệu hiện trạng phản ánh source; index tên
-được triển khai và kiểm thử ngày 28/11/2026. Sơ đồ đối chiếu
-ngày 27/11/2026. `slides/` và `ref/oop/` là tài liệu môn học ở máy phát triển,
-đang được Git bỏ qua, không thuộc bộ tài liệu sản phẩm bàn giao.
+`docs/slides` và `docs/ref` là tài liệu môn học được giữ nguyên, không thuộc
+bộ tài liệu bàn giao. Bắt đầu tại [chương 1](01-product.md).

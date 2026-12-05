@@ -1,0 +1,14 @@
+# dataset=data/sample-reviewed,batches=9,shuffle_seed=20261201,murmur_seed=0,polynomial=prime31_byte_plus_one,modulus=1000000007,size_t_bits=64,integer_encoding=u64le
+# min_lookups_per_batch=100000,warmup_batches=1,comparison_stats=exact_uniform_mean
+column,hash,source_entries,distinct_keys,miss_keys,buckets,load_factor,build_ms,hit_ns,miss_ns,max_bucket,collisions,hit_comparisons,miss_comparisons
+film_title_trigram,polynomial31_prime_h1,7588,2048,2048,2048,1.0000,0.4617,23.2920,18.1425,6,725,1.4756,0.9258
+film_title_trigram,murmur3_h1,7588,2048,2048,2048,1.0000,0.4250,23.3983,17.1898,5,755,1.4922,1.0176
+ticket_id,polynomial31_prime_h1,136463,136463,136463,262144,0.5206,140.0849,151.9091,91.6463,10,116018,4.5278,2.1049
+ticket_id,murmur3_h1,136463,136463,136463,262144,0.5206,73.6910,75.7656,62.6029,6,30098,1.2613,0.5229
+ticket_id,identity,136463,136463,136463,262144,0.5206,41.1021,16.3868,8.1833,1,0,1.0000,0.0790
+screening_date,polynomial31_prime_h1,2790,105,105,128,0.8203,0.1178,28.8119,28.1153,2,19,1.1810,0.6476
+screening_date,murmur3_h1,2790,105,105,128,0.8203,0.0518,9.5448,8.6622,4,34,1.4095,0.6381
+screening_date,identity,2790,105,105,128,0.8203,0.0308,2.6943,2.3884,2,5,1.0476,0.7810
+screening_film_id,polynomial31_prime_h1,2790,114,114,128,0.8906,0.1412,28.4479,29.0935,2,37,1.3246,0.2281
+screening_film_id,murmur3_h1,2790,114,114,128,0.8906,0.0746,9.1168,8.5303,4,42,1.5000,0.8509
+screening_film_id,identity,2790,114,114,128,0.8906,0.0301,2.4319,2.3932,1,0,1.0000,0.8772

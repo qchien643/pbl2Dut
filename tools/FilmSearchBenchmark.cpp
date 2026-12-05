@@ -1,5 +1,5 @@
-#include "database/CinemaDatabase.h"
-#include "helper/DateTimeHelper.h"
+#include "persistence/CinemaDatabase.h"
+#include "shared/helpers/DateTimeHelper.h"
 
 #include <algorithm>
 #include <chrono>
@@ -49,11 +49,14 @@ void require(bool valid, const char* message)
 
 void validateSample(const CinemaDatabase& data)
 {
-    require(data.films.size() >= 1000 && data.rooms.size() == 20 && data.seats.size() == 2000
-        && data.screenings.size() == 2000 && data.tickets.size() == 5000, "Wrong sample counts");
+    require(data.films.size() >= 1000 && !data.rooms.empty() && !data.seats.empty()
+        && !data.screenings.empty() && !data.tickets.empty(), "Incomplete search dataset");
     std::vector<std::pair<EntityId, std::pair<std::int64_t, std::int64_t>>> intervals;
-    for (const Screening& screening : data.screenings)
+    LinkedList<const Screening*> records;
+    data.screenings.list(records);
+    for (const Screening* record : records)
     {
+        const Screening& screening = *record;
         const auto start = date_time::toMinutes(screening.startTime());
         intervals.push_back({screening.auditoriumId(),
                             {start, start + screening.film().durationMinutes() + 15}});
@@ -84,14 +87,16 @@ int main(int argc, char** argv)
         data.validate();
         validateSample(data);
 
-        // Index build cost measured separately from full database load/validation.
+        LinkedList<const Film*> films;
+        data.films.list(films);
+        // Snapshot preparation excluded from both build timings.
         const auto indexStart = Clock::now();
         FilmRepository rebuilt;
-        for (const Film& film : data.films) rebuilt.insert(film);
+        for (const Film* film : films) rebuilt.insert(*film);
         const double buildMs = std::chrono::duration<double, std::milli>(Clock::now() - indexStart).count();
         const auto plainStart = Clock::now();
         Repository<Film> plain;
-        for (const Film& film : data.films) plain.insert(film);
+        for (const Film* film : films) plain.insert(*film);
         const double plainMs = std::chrono::duration<double, std::milli>(Clock::now() - plainStart).count();
         std::cout << "# films=" << data.films.size() << ",rooms=" << data.rooms.size()
                   << ",seats=" << data.seats.size() << ",screenings=" << data.screenings.size()

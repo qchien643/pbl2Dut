@@ -1,0 +1,1001 @@
+film_id|title|duration_minutes|is_deleted
+1|Nguyễn Trãi|90|0
+2|Người Nhện|120|0
+3|Mắt Biếc|90|0
+4|Chuyến Tàu Hoàng Hôn|140|0
+5|Tháng Năm Còn Ở Lại|145|0
+6|Tiệm Bánh Bên Sông|90|0
+7|Ngôi Nhà Có Hai Cửa Sổ|85|0
+8|Mùa Gió Qua Thành Phố|135|0
+9|Đi Qua Những Ngày Mưa|115|0
+10|Bức Thư Chưa Gửi|115|0
+11|Chuyến Xe Về Biển|110|0
+12|Người Giữ Đèn Hải Đăng|125|0
+13|Ngày Bố Trở Về|150|0
+14|Lời Hẹn Dưới Tán Bàng|140|0
+15|Điều Ước Của Bà|85|0
+16|Con Hẻm Không Ngủ|100|0
+17|Mật Mã Trên Tường Đá|140|0
+18|Một Nửa Bản Đồ|110|0
+19|Những Vì Sao Lạc Lối|90|0
+20|Thành Phố Sau Lớp Sương|135|0
+21|Cửa Tiệm Sửa Giấc Mơ|120|0
+22|Chúng Ta Của Ngày Mai|100|0
+23|Người Khách Ở Phòng Bảy|120|0
+24|Đường Đua Cuối Mùa|105|0
+25|Gửi Em Từ Đảo Xa|110|0
+26|Mùa Hè Của Cậu Bé Cá Heo|140|0
+27|Cuộc Phiêu Lưu Của Sóc Nâu|130|0
+28|Bên Kia Rặng Núi|150|0
+29|Bữa Cơm Cuối Tuần|85|0
+30|Lần Hẹn Thứ Hai|125|0
+31|Người Đưa Thư Mùa Đông|90|0
+32|Bí Mật Của Cây Đa|100|0
+33|Tín Hiệu Từ Hành Tinh Lạ|135|0
+34|Một Ngày Làm Siêu Nhân|115|0
+35|Ga Cuối Của Thanh Xuân|115|0
+36|Đêm Trực Cuối Cùng|115|0
+37|Vụ Án Ở Bến Cảng|130|0
+38|Người Vẽ Bình Minh|110|0
+39|Lời Thì Thầm Của Biển|95|0
+40|Dưới Bầu Trời Đà Nẵng|145|0
+41|The Paper Astronaut|90|0
+42|A Train Called Tomorrow|135|0
+43|Letters from the Lighthouse|110|0
+44|Before the Rain Returns|130|0
+45|The Boy Who Saved Summer|100|0
+46|A Map of Small Miracles|100|0
+47|Dinner with the Moon|115|0
+48|The Clockmaker's Daughter|85|0
+49|Ever After: A Cinderella Story|122|0
+50|Half Baked|84|0
+51|SpongeBob SquarePants|90|0
+52|Spy Kids|88|0
+53|Malibu's Most Wanted|86|0
+54|Premonition|97|0
+55|Jeepers Creepers II|104|0
+56|Joe Somebody|98|0
+57|Wild Wild West|107|0
+58|The Twilight Saga: Eclipse|124|0
+59|Miami Vice|132|0
+60|The Object of my Affection|112|0
+61|Sphere|132|0
+62|Identity|90|0
+63|Black Knight|96|0
+64|Head of State|95|0
+65|Joy Ride|97|0
+66|Charlie and the Chocolate Factory|115|0
+67|Bowfinger|96|0
+68|Charlie's Angels: Full Throttle|106|0
+69|Coach Carter|136|0
+70|Sleepers|105|0
+71|Der Baader Meinhof Komplex|149|0
+72|54|92|0
+73|Swimfan|86|0
+74|Where the Heart Is|120|0
+75|Old School|91|0
+76|The Alamo|137|0
+77|Soul Food|114|0
+78|Reindeer Games|104|0
+79|Frida|123|0
+80|Baby Mama|99|0
+81|Jackass: The Movie|92|0
+82|Cradle 2 the Grave|101|0
+83|Ice Age: Dawn of the Dinosaurs|93|0
+84|Iron Man|126|0
+85|Spy Kids 2: The Island of Lost Dreams|100|0
+86|Waiting...|93|0
+87|The Chronicles of Riddick|119|0
+88|Ten Things I Hate About You|97|0
+89|The Punisher|124|0
+90|Bangkok Dangerous|98|0
+91|What Dreams May Come|113|0
+92|Welcome Home Roscoe Jenkins|114|0
+93|W.|131|0
+94|The 6th Day|123|0
+95|The Fountain|96|0
+96|The Man in the Iron Mask|132|0
+97|Big Fat Liar|88|0
+98|Are We There Yet?|94|0
+99|Van Helsing|132|0
+100|The Ninth Gate|133|0
+101|Hannibal Rising|121|0
+102|Black Snake Moan|115|0
+103|The A-Team|119|0
+104|The Scorpion King|91|0
+105|Bienvenue chez les Ch'tis|109|0
+106|Paycheck|119|0
+107|Medicine Man|87|0
+108|The Bourne Ultimatum|114|0
+109|Dreamgirls|130|0
+110|Rendition|121|0
+111|The Ring Two|111|0
+112|At First Sight|128|0
+113|Arthur et les Minimoys|122|0
+114|Chicago|113|0
+115|Executive Decision|132|0
+116|The Great Debaters|130|0
+117|D-War|90|0
+118|Anacondas: The Hunt for the Blood Orchid|97|0
+119|Bless the Child|108|0
+120|Ice Age|81|0
+121|Ocean's Twelve|125|0
+122|Selena|127|0
+123|The Relic|110|0
+124|Secondhand Lions|111|0
+125|Finding Forrester|137|0
+126|Catwoman|104|0
+127|Shooter|125|0
+128|That Thing You Do!|110|0
+129|Kiss the Girls|120|0
+130|The Kingdom|110|0
+131|The Art of War|117|0
+132|A Good Year|118|0
+133|Brooklyn Rules|99|0
+134|The Hunted|94|0
+135|Flubber|93|0
+136|The Soloist|117|0
+137|Brokeback Mountain|134|0
+138|Rumble in the Bronx|100|0
+139|Blood Diamond|143|0
+140|Gory Gory Hallelujah|100|0
+141|Bounce|106|0
+142|Unfaithful|123|0
+143|Blade|121|0
+144|The Miracle|92|0
+145|The Reader|123|0
+146|Thirteen Ghosts|91|0
+147|The Talented Mr. Ripley|139|0
+148|The Matrix Reloaded|138|0
+149|The School of Rock|108|0
+150|Collateral Damage|109|0
+151|Zathura|113|0
+152|Finding Nemo|100|0
+153|In & Out|92|0
+154|Employee of the Month|103|0
+155|Lakeview Terrace|106|0
+156|The General's Daughter|116|0
+157|Jingle All the Way|89|0
+158|The Incredible Hulk|112|0
+159|Dragonheart|108|0
+160|Rules of Engagement|127|0
+161|One Hour Photo|96|0
+162|I Know What You Did Last Summer|101|0
+163|I Am Sam|132|0
+164|Mission: Impossible|110|0
+165|Boys and Girls|94|0
+166|Along Came Polly|90|0
+167|Spy Game|126|0
+168|My Big Fat Greek Wedding|95|0
+169|Inception|147|0
+170|Jack Frost|95|0
+171|Diary of a Mad Black Woman|116|0
+172|The Negotiator|138|0
+173|Message in a Bottle|132|0
+174|Elf|95|0
+175|My Best Friend's Girl|103|0
+176|Once Upon a Time in Mexico|102|0
+177|Extreme Measures|117|0
+178|The Terminal|128|0
+179|The Lizzie McGuire Movie|94|0
+180|First Morning|90|0
+181|Bruce Almighty|101|0
+182|Pitch Black|110|0
+183|Miss Potter|92|0
+184|One Night with the King|124|0
+185|Driven|117|0
+186|Spirit: Stallion of the Cimarron|84|0
+187|Ghost Ship|91|0
+188|Scooby-Doo|86|0
+189|Bee Movie|90|0
+190|Cloudy with a Chance of Meatballs|90|0
+191|I Spy|97|0
+192|Where the Wild Things Are|100|0
+193|Year One|97|0
+194|Blow|123|0
+195|Final Fantasy: The Spirits Within|120|0
+196|Cinderella Man|144|0
+197|The Adventures of Rocky & Bullwinkle|91|0
+198|Lost In Space|131|0
+199|Master and Commander: The Far Side of the World|138|0
+200|Spanglish|103|0
+201|Fight Club|139|0
+202|Miss Congeniality|110|0
+203|Barbershop 2: Back in Business|106|0
+204|Million Dollar Baby|132|0
+205|The Family Man|126|0
+206|Enchanted|108|0
+207|Couples Retreat|113|0
+208|The Proposal|107|0
+209|Jeepers Creepers|91|0
+210|Righteous Kill|100|0
+211|Swordfish|99|0
+212|Away We Go|98|0
+213|Bulworth|107|0
+214|Ghost Rider|110|0
+215|15 Minutes|120|0
+216|Kill Bill: Volume 1|111|0
+217|Star Trek: Nemesis|117|0
+218|Crank|88|0
+219|Elizabeth|124|0
+220|The Day After Tomorrow|124|0
+221|Enemy of the State|127|0
+222|Being John Malkovich|112|0
+223|The White Countess|135|0
+224|Fly Me To the Moon|89|0
+225|Traitor|113|0
+226|Election|103|0
+227|Night at the Museum|108|0
+228|Shall We Dance?|106|0
+229|The Forbidden Kingdom|105|0
+230|The X-Files: I Want to Believe|104|0
+231|Eternal Sunshine of the Spotless Mind|108|0
+232|Two Can Play That Game|91|0
+233|Primer|80|0
+234|This Christmas|118|0
+235|Radio|109|0
+236|Outlander|115|0
+237|Corky Romano|86|0
+238|Sideways|125|0
+239|Mercury Rising|112|0
+240|License to Wed|90|0
+241|Mona Lisa Smile|117|0
+242|Tears of the Sun|121|0
+243|Knight and Day|109|0
+244|I Still Know What You Did Last Summer|101|0
+245|Nanny McPhee|91|0
+246|Ella Enchanted|96|0
+247|Waking Ned Devine|91|0
+248|The Taking of Pelham 123|106|0
+249|Good Luck Chuck|96|0
+250|Law Abiding Citizen|108|0
+251|The Good German|104|0
+252|The Perfect Storm|130|0
+253|Spider-Man|121|0
+254|The Wizard of Oz|103|0
+255|Doctor Dolittle 2|87|0
+256|An American Carol|84|0
+257|28 Weeks Later|91|0
+258|You Kill Me|92|0
+259|A Walk to Remember|102|0
+260|King Arthur|126|0
+261|Bringing Out The Dead|120|0
+262|Dumb and Dumberer: When Harry Met Lloyd|85|0
+263|Flushed Away|85|0
+264|The Watcher|97|0
+265|Holes|117|0
+266|Catch a Fire|101|0
+267|Enough|115|0
+268|Father's Day|98|0
+269|The World is Not Enough|125|0
+270|The Women|114|0
+271|Starsky & Hutch|101|0
+272|You've Got Mail|119|0
+273|Pay it Forward|123|0
+274|The X Files: Fight the Future|120|0
+275|The Rise and Fall of Miss Thang|87|0
+276|Ocean's Thirteen|122|0
+277|From Dusk Till Dawn|107|0
+278|The Village|108|0
+279|American Pie 2|105|0
+280|L.A. Confidential|137|0
+281|Freedom Writers|122|0
+282|Black Hawk Down|144|0
+283|Zack and Miri Make a Porno|101|0
+284|Captain Corelli's Mandolin|129|0
+285|Underworld|121|0
+286|Courage Under Fire|115|0
+287|12 Rounds|108|0
+288|The One|87|0
+289|Brown Sugar|109|0
+290|The Mummy: Tomb of the Dragon Emperor|111|0
+291|Collateral|120|0
+292|Disaster Movie|88|0
+293|Lethal Weapon 4|127|0
+294|In the Valley of Elah|120|0
+295|Gladiator|150|0
+296|Lemony Snicket's A Series of Unfortunate Events|108|0
+297|The Matrix|136|0
+298|The Ring|115|0
+299|U-571|116|0
+300|Evolution|102|0
+301|102 Dalmatians|100|0
+302|Hide and Seek|105|0
+303|I, Robot|115|0
+304|What's the Worst That Could Happen?|98|0
+305|Bridget Jones: The Edge Of Reason|108|0
+306|The First Wives Club|90|0
+307|U2 3D|85|0
+308|Down to Earth|87|0
+309|The Wood|106|0
+310|The Wedding Planner|103|0
+311|Lonesome Jim|91|0
+312|Up|96|0
+313|Devil's Advocate|144|0
+314|Confessions of a Teenage Drama Queen|89|0
+315|The Road to El Dorado|90|0
+316|Stick It|103|0
+317|Muppets From Space|88|0
+318|Anaconda|89|0
+319|2 For the Money|123|0
+320|Despicable Me|95|0
+321|Prince of Persia: Sands of Time|103|0
+322|Night at the Museum: Battle of the Smithsonian|104|0
+323|Shrek|90|0
+324|The Waterboy|86|0
+325|Austin Powers in Goldmember|94|0
+326|College|94|0
+327|City of Ember|94|0
+328|The Family Stone|103|0
+329|Boynton Beach Club|104|0
+330|The Time Machine|96|0
+331|EDtv|122|0
+332|The Express|129|0
+333|Bedazzled|93|0
+334|The Grudge 2|102|0
+335|Erin Brockovich|133|0
+336|Reign Over Me|128|0
+337|The Siege|116|0
+338|Mean Girls|97|0
+339|Nutty Professor II: The Klumps|107|0
+340|28 Days|103|0
+341|Terminator 3: Rise of the Machines|109|0
+342|Kate and Leopold|118|0
+343|Legally Blonde 2: Red, White & Blonde|95|0
+344|The Bone Collector|118|0
+345|Heartbreakers|124|0
+346|The Dukes of Hazzard|105|0
+347|City Hall|111|0
+348|Hitman|93|0
+349|Bandits|123|0
+350|An Ideal Husband|97|0
+351|Down to You|92|0
+352|The Prestige|131|0
+353|We Own the Night|117|0
+354|Knowing|121|0
+355|Hope Floats|114|0
+356|Coyote Ugly|101|0
+357|In Good Company|109|0
+358|For Love of the Game|137|0
+359|The Marine|91|0
+360|Infamous|118|0
+361|Kingdom Come|94|0
+362|Surrogates|104|0
+363|The Mist|127|0
+364|Die Another Day|133|0
+365|The Cell|109|0
+366|The Wrestler|109|0
+367|The Namesake|122|0
+368|Drag Me To Hell|99|0
+369|Johnny English|87|0
+370|The Juror|120|0
+371|Flammen og Citronen|132|0
+372|Robots|89|0
+373|The Back-up Plan|106|0
+374|Blue Crush|105|0
+375|The Informant|108|0
+376|A Cinderella Story|95|0
+377|Crocodile Dundee in Los Angeles|95|0
+378|Multiplicity|117|0
+379|Blue Streak|95|0
+380|Monsters, Inc.|95|0
+381|Rushmore|89|0
+382|Mr. And Mrs. Smith|112|0
+383|Deep Blue Sea|105|0
+384|Rescue Dawn|125|0
+385|Ronin|121|0
+386|Live Free or Die Hard|128|0
+387|300|117|0
+388|Fahrenheit 9/11|122|0
+389|Sunshine|108|0
+390|The Craft|100|0
+391|The Full Monty|90|0
+392|Random Hearts|133|0
+393|Venus|95|0
+394|The Happening|89|0
+395|Antz|83|0
+396|The Transporter|92|0
+397|Life Before Her Eyes|90|0
+398|Shanghai Noon|110|0
+399|Shrek 2|92|0
+400|The Peacemaker|123|0
+401|88 Minutes|106|0
+402|Gone in 60 Seconds|118|0
+403|Saw II|91|0
+404|The Animal|83|0
+405|Battlefield Earth: A Saga of the Year 3000|121|0
+406|Push|111|0
+407|Big Daddy|95|0
+408|Seabiscuit|141|0
+409|Wonder Boys|111|0
+410|Dinosaur|82|0
+411|Aeon Flux|88|0
+412|September Dawn|110|0
+413|Ong-Bak 2|97|0
+414|Bad Santa|91|0
+415|Jurassic Park 3|92|0
+416|Independence Day|145|0
+417|Madagascar|83|0
+418|District 9|111|0
+419|Herbie: Fully Loaded|95|0
+420|Star Wars: The Clone Wars|98|0
+421|Payback|110|0
+422|Hulk|138|0
+423|Air Bud|97|0
+424|Out of Sight|129|0
+425|The Pianist|149|0
+426|Apocalypto|136|0
+427|The Manchurian Candidate|129|0
+428|Black Christmas|90|0
+429|Walking Tall|87|0
+430|Bridget Jones's Diary|97|0
+431|The Rookie|128|0
+432|The Ladykillers|104|0
+433|The Mexican|124|0
+434|8MM|119|0
+435|George Of The Jungle|91|0
+436|G.I.Jane|124|0
+437|Analyze That|96|0
+438|Fong juk|100|0
+439|Vertical Limit|124|0
+440|Eye for an Eye|101|0
+441|Lara Croft: Tomb Raider|101|0
+442|The Texas Chainsaw Massacre|98|0
+443|The Adventures of Pinocchio|94|0
+444|The Master of Disguise|80|0
+445|Men of Honor|128|0
+446|Emma|111|0
+447|Alvin and the Chipmunks|92|0
+448|Factory Girl|90|0
+449|Rush Hour|98|0
+450|Doctor Dolittle|85|0
+451|Stuck On You|118|0
+452|Stomp the Yard|113|0
+453|Fantastic Four|123|0
+454|Bewitched|100|0
+455|The Mystery Men|120|0
+456|Sky Captain and the World of Tomorrow|106|0
+457|The Good Night|93|0
+458|Small Soldiers|110|0
+459|Best in Show|90|0
+460|Hot Fuzz|121|0
+461|The Glimmer Man|92|0
+462|Casino Royale|144|0
+463|The Island|138|0
+464|Fur|121|0
+465|Can't Hardly Wait|98|0
+466|Scream 3|118|0
+467|Like Mike|99|0
+468|Surf's Up|86|0
+469|Con Air|115|0
+470|My Best Friend's Wedding|105|0
+471|Starship Troopers|129|0
+472|The Fog|101|0
+473|Secret Window|96|0
+474|Batman & Robin|130|0
+475|Cats & Dogs|91|0
+476|Double Take|88|0
+477|Astro Boy|94|0
+478|Mars Attacks!|110|0
+479|The Reaping|100|0
+480|The Long Kiss Goodnight|120|0
+481|Hairspray|117|0
+482|Alone in the Dark|96|0
+483|Harsh Times|120|0
+484|Chocolat|122|0
+485|Runaway Bride|116|0
+486|Panic Room|112|0
+487|Basic|98|0
+488|Cellular|94|0
+489|No Reservations|103|0
+490|She's All That|91|0
+491|Sweet November|120|0
+492|Babylon A.D.|100|0
+493|Sgt. Bilko|93|0
+494|Unbreakable|107|0
+495|The Last Legion|101|0
+496|The Expendables|103|0
+497|Bicentennial Man|132|0
+498|Turistas|89|0
+499|Vampires|108|0
+500|Godzilla|139|0
+501|Saw III|107|0
+502|Lucky You|122|0
+503|Memoirs of a Geisha|145|0
+504|Terminator Salvation: The Future Begins|116|0
+505|The Out-of-Towners|92|0
+506|Intolerable Cruelty|100|0
+507|Trainspotting|94|0
+508|Tom yum goong|82|0
+509|Agent Cody Banks|102|0
+510|For Your Consideration|86|0
+511|Three Kings|115|0
+512|Artificial Intelligence: AI|146|0
+513|Christmas with the Kranks|98|0
+514|X-Men|104|0
+515|Scream|110|0
+516|Snake Eyes|99|0
+517|Tin Cup|105|0
+518|Analyze This|103|0
+519|In the Shadow of the Moon|100|0
+520|Happy Feet|108|0
+521|Saw|100|0
+522|Mission: Impossible 2|124|0
+523|The Work and the Glory: American Zion|100|0
+524|Tomorrow Never Dies|119|0
+525|Happy Gilmore|92|0
+526|Slumdog Millionaire|116|0
+527|Ransom|121|0
+528|Driving Lessons|98|0
+529|Racing Stripes|110|0
+530|Sky High|102|0
+531|The Boat That Rocked|134|0
+532|Finding Neverland|106|0
+533|How the Grinch Stole Christmas|104|0
+534|Stigmata|103|0
+535|Grosse Point Blank|106|0
+536|Hearts in Atlantis|101|0
+537|How to Lose Friends & Alienate People|109|0
+538|Minority Report|145|0
+539|Domestic Disturbance|89|0
+540|Pride and Glory|129|0
+541|The Score|124|0
+542|Shine|105|0
+543|The Princess Diaries|115|0
+544|Ladder 49|105|0
+545|The Fifth Element|105|0
+546|Scott Pilgrim vs. The World|112|0
+547|The Sorcerer's Apprentice|110|0
+548|Quest for Camelot|85|0
+549|The Wedding Crashers|113|0
+550|Constantine|122|0
+551|Meet the Fockers|115|0
+552|The Covenant|95|0
+553|The Big Lebowski|127|0
+554|Dodgeball: A True Underdog Story|92|0
+555|Double Jeopardy|105|0
+556|Just Married|95|0
+557|The Mask of Zorro|136|0
+558|The Sixth Sense|107|0
+559|Sin City|126|0
+560|The Cable Guy|95|0
+561|The Whole Nine Yards|99|0
+562|Wag the Dog|120|0
+563|From Hell|123|0
+564|Jerry Maguire|138|0
+565|Lions for Lambs|90|0
+566|The Wild Thornberrys|85|0
+567|Pirates of the Caribbean: The Curse of the Black Pearl|143|0
+568|Urban Legends: Final Cut|98|0
+569|The Lucky Ones|104|0
+570|Next Friday|98|0
+571|How High|93|0
+572|Honey|94|0
+573|In the Land of Women|98|0
+574|Set It Off|120|0
+575|Into the Blue|109|0
+576|All About the Benjamins|95|0
+577|Disturbia|104|0
+578|Chicken Run|84|0
+579|Tarzan|88|0
+580|Hot Rod|83|0
+581|A Man Apart|110|0
+582|Napoleon Dynamite|82|0
+583|Garfield|80|0
+584|The Life Aquatic with Steve Zissou|118|0
+585|Anastasia|94|0
+586|The Divine Secrets of the Ya-Ya Sisterhood|116|0
+587|Mr. Bean's Holiday|88|0
+588|Lake Placid|82|0
+589|Kangaroo Jack|89|0
+590|The Prince & Me|111|0
+591|Transformers: Revenge of the Fallen|149|0
+592|The Martian Child|107|0
+593|The Lost World: Jurassic Park|134|0
+594|The Strangers|85|0
+595|Freddy vs. Jason|97|0
+596|K-19: The Widowmaker|138|0
+597|The Brothers|102|0
+598|What Women Want|127|0
+599|Crash|107|0
+600|Space Cowboys|130|0
+601|Crouching Tiger, Hidden Dragon|120|0
+602|Maid in Manhattan|105|0
+603|The Banger Sisters|98|0
+604|About Schmidt|125|0
+605|Man on Fire|146|0
+606|The Last Airbender|103|0
+607|Dude, Where's My Car?|83|0
+608|Thirteen Days|145|0
+609|Reign of Fire|102|0
+610|2 Fast 2 Furious|107|0
+611|The Notebook|123|0
+612|Team America: World Police|98|0
+613|The Bourne Identity|110|0
+614|One True Thing|127|0
+615|Me, Myself & Irene|116|0
+616|Autumn in New York|106|0
+617|Fargo|87|0
+618|You Got Served|95|0
+619|Gone, Baby, Gone|114|0
+620|WALL-E|97|0
+621|Don't Say a Word|113|0
+622|Rugrats Go Wild|84|0
+623|Bringing Down the House|105|0
+624|The Apostle|148|0
+625|Sydney White|107|0
+626|Along Came a Spider|103|0
+627|The Princess Diaries 2: Royal Engagement|115|0
+628|The Hitchhiker's Guide to the Galaxy|103|0
+629|Slow Burn|93|0
+630|Breakdown|93|0
+631|Love Actually|135|0
+632|Rachel Getting Married|111|0
+633|The Interpreter|118|0
+634|Atonement|130|0
+635|The Blair Witch Project|87|0
+636|The Hours|115|0
+637|Miss Congeniality 2: Armed and Fabulous|115|0
+638|Redacted|90|0
+639|Shrek Forever After|93|0
+640|Religulous|101|0
+641|The Flintstones in Viva Rock Vegas|90|0
+642|Agora|141|0
+643|I am Legend|100|0
+644|Girl, Interrupted|127|0
+645|Zombieland|87|0
+646|Blood Work|110|0
+647|Mouse Hunt|95|0
+648|Seven Years in Tibet|139|0
+649|Imagine That|107|0
+650|A Civil Action|112|0
+651|End of Days|120|0
+652|The Sisterhood of the Traveling Pants 2|111|0
+653|Kingpin|113|0
+654|Bride of Chucky|89|0
+655|Saw VI|91|0
+656|Winter's Bone|100|0
+657|Queen of the Damned|101|0
+658|Four Brothers|109|0
+659|Idlewild|121|0
+660|Be Cool|115|0
+661|Reno 911!: Miami|81|0
+662|Epic Movie|86|0
+663|Toy Story 3|102|0
+664|Star Wars Ep. III: Revenge of the Sith|140|0
+665|Romeo Must Die|114|0
+666|Jonah: A VeggieTales Movie|82|0
+667|Stuart Little|92|0
+668|Meet the Parents|108|0
+669|Armageddon|150|0
+670|Monster's Ball|111|0
+671|Scary Movie 2|82|0
+672|Daredevil|105|0
+673|Dawn of the Dead|100|0
+674|Clockstoppers|94|0
+675|The Hurricane|125|0
+676|A Bug's Life|96|0
+677|Liar Liar|87|0
+678|Lost in Translation|102|0
+679|The Bourne Supremacy|108|0
+680|The Royal Tenenbaums|110|0
+681|The Game Plan|110|0
+682|Life|108|0
+683|Dogma|135|0
+684|Contact|150|0
+685|Rat Race|112|0
+686|The Descent|99|0
+687|Grown Ups|102|0
+688|Raising Helen|119|0
+689|Bridge to Terabithia|95|0
+690|Brazil|136|0
+691|Phenomenon|124|0
+692|TMNT|88|0
+693|Friday Night Lights|117|0
+694|Anna and the King|147|0
+695|Predators|109|0
+696|Spider-Man 3|139|0
+697|Orange County|82|0
+698|Dante's Peak|108|0
+699|Good Boy!|87|0
+700|3:10 to Yuma|117|0
+701|O Brother, Where Art Thou|102|0
+702|Hard Rain|96|0
+703|Eve's Bayou|109|0
+704|Hitch|113|0
+705|Hidalgo|136|0
+706|Serenity|119|0
+707|Frost/Nixon|122|0
+708|Man cheng jin dai huang jin jia|113|0
+709|The Rundown|104|0
+710|The Rocker|102|0
+711|Big Momma's House|98|0
+712|Charlie's Angels|98|0
+713|Mighty Joe Young|114|0
+714|Joe Dirt|91|0
+715|Rounders|120|0
+716|King Kong (1933)|100|0
+717|Bend it Like Beckham|112|0
+718|Nurse Betty|110|0
+719|Last Man Standing|100|0
+720|The Prince of Egypt|97|0
+721|Hellboy|122|0
+722|Stepmom|127|0
+723|A Beautiful Mind|135|0
+724|The Tuxedo|99|0
+725|Halloween: H2O|85|0
+726|Shaft|99|0
+727|The Queen|103|0
+728|The Nativity Story|102|0
+729|I Now Pronounce You Chuck and Larry|115|0
+730|Dead Man on Campus|93|0
+731|Daylight|115|0
+732|Jonah Hex|81|0
+733|Star Wars Ep. I: The Phantom Menace|133|0
+734|Lilo & Stitch|85|0
+735|Home on the Range|94|0
+736|Twister|117|0
+737|Twisted|97|0
+738|Chicken Little|80|0
+739|Love Ranch|117|0
+740|Love and Basketball|125|0
+741|The Goods: Live Hard, Sell Hard|89|0
+742|Kids|90|0
+743|Striptease|115|0
+744|Inkheart|105|0
+745|Flyboys|139|0
+746|The Simpsons Movie|86|0
+747|The Fast and the Furious|107|0
+748|Open Season|87|0
+749|The Men Who Stare at Goats|93|0
+750|The Cat in the Hat|82|0
+751|Kiss of the Dragon|98|0
+752|City of Angels|117|0
+753|Eat Pray Love|143|0
+754|Undercover Brother|86|0
+755|Love in the Time of Cholera|139|0
+756|Entrapment|112|0
+757|A Stir of Echoes|110|0
+758|Moulin Rouge|123|0
+759|Changing Lanes|99|0
+760|Notting Hill|123|0
+761|Dreamcatcher|136|0
+762|Agent Cody Banks 2: Destination London|100|0
+763|Big Fish|125|0
+764|My Favorite Martian|93|0
+765|Riding in Cars with Boys|131|0
+766|Wu ji|97|0
+767|The Road to Perdition|117|0
+768|Air Force One|124|0
+769|Bad Boys II|147|0
+770|The Damned United|97|0
+771|Red-Eye|85|0
+772|Friday After Next|85|0
+773|Spy Hard|81|0
+774|Johnson Family Vacation|97|0
+775|Red Dragon|125|0
+776|The New Guy|88|0
+777|The Missing|137|0
+778|Simon Birch|110|0
+779|Def Jam's How To Be a Player|93|0
+780|Domino|133|0
+781|Fat Albert|93|0
+782|Scary Movie|88|0
+783|Spiceworld|92|0
+784|Becoming Jane|120|0
+785|Valentine|96|0
+786|The Matrix Revolutions|129|0
+787|Insomnia|118|0
+788|Letters from Iwo Jima|141|0
+789|The Thomas Crown Affair|111|0
+790|Mickey Blue Eyes|103|0
+791|Memento|113|0
+792|Banlieue 13|85|0
+793|The Hangover|99|0
+794|Kicking and Screaming|90|0
+795|The House Bunny|98|0
+796|The Losers|97|0
+797|Summer of Sam|142|0
+798|The Truman Show|102|0
+799|Speed II: Cruise Control|125|0
+800|Training Day|122|0
+801|Shanghai Knights|114|0
+802|Cop Land|105|0
+803|Goal!|121|0
+804|Jarhead|115|0
+805|Gosford Park|137|0
+806|White Chicks|109|0
+807|Igor|86|0
+808|Stay Alive|91|0
+809|The City of Your Final Destination|114|0
+810|The Kite Runner|122|0
+811|Instinct|123|0
+812|DÈj‡ Vu|126|0
+813|Hannibal|131|0
+814|We Were Soldiers|138|0
+815|Tropic Thunder|106|0
+816|In the Bedroom|130|0
+817|The Hills Have Eyes II|88|0
+818|Men in Black|98|0
+819|The Game|128|0
+820|The Phantom of the Opera|143|0
+821|Shrek the Third|92|0
+822|Transformers|140|0
+823|A Night at the Roxbury|81|0
+824|The Legend of Zorro|129|0
+825|X2|133|0
+826|Jay and Silent Bob Strike Back|104|0
+827|Copying Beethoven|104|0
+828|Frequency|118|0
+829|S.W.A.T.|117|0
+830|The Ghost and the Darkness|109|0
+831|Elizabethtown|133|0
+832|The Pacifier|97|0
+833|The Saint|116|0
+834|AVP: Alien Vs. Predator|101|0
+835|The Astronaut Farmer|109|0
+836|Blast from the Past|111|0
+837|Robin Hood|140|0
+838|Valkyrie|120|0
+839|Rocky Balboa|102|0
+840|Someone Like You|97|0
+841|Toy Story 2|92|0
+842|American Pie|95|0
+843|Crossroads|93|0
+844|The Invasion|99|0
+845|Resident Evil: Apocalypse|94|0
+846|Star Wars Ep. II: Attack of the Clones|142|0
+847|Juno|95|0
+848|A Knight's Tale|132|0
+849|Treasure Planet|96|0
+850|The International|118|0
+851|Daddy Day Care|92|0
+852|Something's Gotta Give|128|0
+853|All the King's Men|128|0
+854|Bad Company|117|0
+855|Urban Legend|100|0
+856|The Chronicles of Narnia: The Lion, the Witch and the Wardrobe|140|0
+857|Borat|83|0
+858|My Sister's Keeper|108|0
+859|Drumline|118|0
+860|Spawn|97|0
+861|Broken Arrow|108|0
+862|Return to Me|116|0
+863|High Crimes|115|0
+864|My Dog Skip|95|0
+865|The Black Dahlia|121|0
+866|13 Going On 30|98|0
+867|Rush Hour 2|90|0
+868|Snow Day|89|0
+869|Space Jam|87|0
+870|Windtalkers|134|0
+871|Eagle Eye|117|0
+872|Delgo|88|0
+873|Darkness Falls|86|0
+874|The Number 23|95|0
+875|Little Children|136|0
+876|Ratatouille|111|0
+877|The Karate Kid|140|0
+878|American Wedding|96|0
+879|Hollow Man|112|0
+880|Planet of the Apes|120|0
+881|Children of Men|114|0
+882|Star Trek: First Contact|111|0
+883|Jet Li's Hero|96|0
+884|The Count of Monte Cristo|131|0
+885|The Last King of Scotland|121|0
+886|Me and Orson Welles|107|0
+887|The Mummy Returns|129|0
+888|Mystic River|137|0
+889|Flicka|94|0
+890|Spy Kids 3-D: Game Over|84|0
+891|The Iron Giant|86|0
+892|Jersey Girl|102|0
+893|None|85|0
+894|Resident Evil: Extinction|95|0
+895|Sahara|123|0
+896|The Texas Chainsaw Massacre: The Beginning|90|0
+897|Death at a Funeral|90|0
+898|Cadillac Records|108|0
+899|Harry Potter and the Prisoner of Azkaban|141|0
+900|Blade: Trinity|113|0
+901|Paranormal Activity|85|0
+902|The Santa Clause 2|104|0
+903|Halloween: Resurrection|89|0
+904|Eraser|115|0
+905|Billy Elliot|110|0
+906|Jack|113|0
+907|Six Days, Seven Nights|101|0
+908|Monster|109|0
+909|Barnyard: The Original Party Animals|90|0
+910|Paul Blart: Mall Cop|91|0
+911|Face/Off|138|0
+912|Code Name: The Cleaner|91|0
+913|He Got Game|134|0
+914|The Polar Express|99|0
+915|Peter Pan|113|0
+916|Zoolander|89|0
+917|Enemy at the Gates|131|0
+918|Mulan|88|0
+919|The Kid|104|0
+920|Ghost Town|102|0
+921|National Treasure|131|0
+922|Body of Lies|129|0
+923|The Amityville Horror|89|0
+924|Bobby|120|0
+925|The Borrowers|83|0
+926|The Rainmaker|135|0
+927|Final Destination|98|0
+928|Lars and the Real Girl|106|0
+929|The Last Song|108|0
+930|Twilight|120|0
+931|Freaky Friday|97|0
+932|Le Fabuleux destin d'AmÈlie Poulain|122|0
+933|The Avengers|91|0
+934|The Legend of Bagger Vance|126|0
+935|Legally Blonde|97|0
+936|See Spot Run|97|0
+937|Flightplan|93|0
+938|Mr. Deeds|96|0
+939|Vanilla Sky|136|0
+940|A Mighty Heart|100|0
+941|Shakespeare in Love|122|0
+942|The Fan|117|0
+943|G.I. Joe: The Rise of Cobra|118|0
+944|The Hunchback of Notre Dame|86|0
+945|Not Another Teen Movie|89|0
+946|Death Race|105|0
+947|Hanging Up|95|0
+948|Tea with Mussolini|116|0
+949|Deuce Bigalow: Male Gigolo|88|0
+950|Exorcist: The Beginning|114|0
+951|Barbershop|103|0
+952|The Jackal|124|0
+953|Bring it On|99|0
+954|Heist|109|0
+955|Blades of Glory|94|0
+956|Jimmy Neutron: Boy Genius|83|0
+957|Guess Who|103|0
+958|The Faculty|102|0
+959|Kill Bill: Volume 2|136|0
+960|White Noise|101|0
+961|Anywhere But Here|114|0
+962|Showtime|95|0
+963|The Incredibles|121|0
+964|The Beach|119|0
+965|My Fellow Americans|102|0
+966|Anchorman: The Legend of Ron Burgundy|104|0
+967|Baby Boy|130|0
+968|The Longest Yard|113|0
+969|Cruel Intentions|95|0
+970|Lara Croft: Tomb Raider: The Cradle of Life|117|0
+971|Disturbing Behavior|83|0
+972|School for Scoundrels|101|0
+973|Fun With Dick And Jane|90|0
+974|Remember the Titans|113|0
+975|The Core|133|0
+976|Daddy Day Camp|85|0
+977|Harry Potter and the Order of the Phoenix|138|0
+978|Keeping the Faith|129|0
+979|Austin Powers: International Man of Mystery|89|0
+980|Road Trip|94|0
+981|The Players Club|104|0
+982|War|99|0
+983|There's Something About Mary|119|0
+984|Fled|98|0
+985|Snatch|103|0
+986|American Beauty|118|0
+987|Dance Flick|83|0
+988|The Island of Dr. Moreau|95|0
+989|Evita|134|0
+990|Punisher: War Zone|101|0
+991|Two Weeks Notice|110|0
+992|8 Mile|110|0
+993|House on Haunted Hill|96|0
+994|Mission to Mars|116|0
+995|Charlotte's Web|98|0
+996|Clash of the Titans|108|0
+997|The Replacement Killers|86|0
+998|Cheaper by the Dozen|98|0
+999|Saints and Soldiers|90|0
+1000|The Mothman Prophecies|119|0

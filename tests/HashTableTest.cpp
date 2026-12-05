@@ -2,8 +2,8 @@
 #undef NDEBUG
 #endif
 
-#include "DataStructures/HashTable.h"
-#include "DataStructures/Matrix2D.h"
+#include "shared/data_structures/HashTable.h"
+#include "shared/data_structures/Matrix2D.h"
 
 #include <cassert>
 #include <iostream>
@@ -63,6 +63,32 @@ void expectThrow(Function function) {
         threw = true;
     }
     assert(threw);
+}
+
+void testSharedHash() {
+    assert(DefaultHash<std::string>{}("abc") == 97347);
+    const std::string keys[] = {"", "abc", "Phim Việt", std::string("a\0b", 3), std::string(1000, 'x')};
+    HashTable<std::string, int> table(1);
+    for (int i = 0; i < 5; ++i) {
+        assert(DefaultHash<std::string>{}(keys[i]) ==
+               static_cast<std::size_t>(HashFunction::hash(keys[i]).h1));
+        assert(table.insert(keys[i], i));
+        assert(!table.insert(keys[i], -1));
+    }
+    table.rehash(64);
+    for (int i = 0; i < 5; ++i) {
+        assert(*table.find(keys[i]) == i);
+        assert(table.erase(keys[i]));
+        assert(table.find(keys[i]) == nullptr);
+    }
+    assert(DefaultHash<int>{}(42) == 42);
+    assert(DefaultHash<int>{}(-1) == static_cast<std::size_t>(-1));
+    // Different strings with the same polynomial h1 must remain separate keys.
+    assert(DefaultHash<std::string>{}("Aa") == DefaultHash<std::string>{}("BB"));
+    assert(table.insert("Aa", 10) && table.insert("BB", 20));
+    table.rehash(128);
+    assert(*table.find("Aa") == 10 && *table.find("BB") == 20);
+    assert(table.erase("Aa") && table.find("Aa") == nullptr && *table.find("BB") == 20);
 }
 
 void testBasicOperationsAndCollisions() {
@@ -279,6 +305,7 @@ int main() {
     static_assert(!std::is_move_constructible_v<HashTable<int, int>>);
     static_assert(!std::is_move_assignable_v<HashTable<int, int>>);
     static_assert(std::is_same_v<decltype(std::declval<const HashTable<int, int>&>().find(1)), const int*>);
+    testSharedHash();
     testBasicOperationsAndCollisions();
     testStringKeysAndPointerValues();
     testFailures();

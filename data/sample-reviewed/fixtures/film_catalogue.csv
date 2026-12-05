@@ -1,0 +1,1001 @@
+film_id,name_source,source_release_date,genre
+1,handwritten,,Fictional sample
+2,handwritten,,Fictional sample
+3,handwritten,,Fictional sample
+4,handwritten,,Fictional sample
+5,handwritten,,Fictional sample
+6,handwritten,,Fictional sample
+7,handwritten,,Fictional sample
+8,handwritten,,Fictional sample
+9,handwritten,,Fictional sample
+10,handwritten,,Fictional sample
+11,handwritten,,Fictional sample
+12,handwritten,,Fictional sample
+13,handwritten,,Fictional sample
+14,handwritten,,Fictional sample
+15,handwritten,,Fictional sample
+16,handwritten,,Fictional sample
+17,handwritten,,Fictional sample
+18,handwritten,,Fictional sample
+19,handwritten,,Fictional sample
+20,handwritten,,Fictional sample
+21,handwritten,,Fictional sample
+22,handwritten,,Fictional sample
+23,handwritten,,Fictional sample
+24,handwritten,,Fictional sample
+25,handwritten,,Fictional sample
+26,handwritten,,Fictional sample
+27,handwritten,,Fictional sample
+28,handwritten,,Fictional sample
+29,handwritten,,Fictional sample
+30,handwritten,,Fictional sample
+31,handwritten,,Fictional sample
+32,handwritten,,Fictional sample
+33,handwritten,,Fictional sample
+34,handwritten,,Fictional sample
+35,handwritten,,Fictional sample
+36,handwritten,,Fictional sample
+37,handwritten,,Fictional sample
+38,handwritten,,Fictional sample
+39,handwritten,,Fictional sample
+40,handwritten,,Fictional sample
+41,handwritten,,Fictional sample
+42,handwritten,,Fictional sample
+43,handwritten,,Fictional sample
+44,handwritten,,Fictional sample
+45,handwritten,,Fictional sample
+46,handwritten,,Fictional sample
+47,handwritten,,Fictional sample
+48,handwritten,,Fictional sample
+49,vega-datasets/movies,1998-07-31,Drama
+50,vega-datasets/movies,1998-01-16,Comedy
+51,vega-datasets/movies,2004-11-19,Adventure
+52,vega-datasets/movies,2001-03-30,Adventure
+53,vega-datasets/movies,2003-04-18,Comedy
+54,vega-datasets/movies,2007-03-16,Thriller/Suspense
+55,vega-datasets/movies,2003-08-29,Horror
+56,vega-datasets/movies,2001-12-21,Comedy
+57,vega-datasets/movies,1999-06-30,Adventure
+58,vega-datasets/movies,2010-06-30,Drama
+59,vega-datasets/movies,2006-07-28,Action
+60,vega-datasets/movies,1998-04-17,Romantic Comedy
+61,vega-datasets/movies,1998-02-13,Horror
+62,vega-datasets/movies,2003-04-25,Thriller/Suspense
+63,vega-datasets/movies,2001-11-21,Comedy
+64,vega-datasets/movies,2003-03-28,Comedy
+65,vega-datasets/movies,2001-10-05,Thriller/Suspense
+66,vega-datasets/movies,2005-07-15,Comedy
+67,vega-datasets/movies,1999-08-13,Comedy
+68,vega-datasets/movies,2003-06-27,Action
+69,vega-datasets/movies,2005-01-14,Drama
+70,vega-datasets/movies,1996-10-18,Drama
+71,vega-datasets/movies,2009-08-21,Unknown
+72,vega-datasets/movies,1998-08-28,Drama
+73,vega-datasets/movies,2002-09-06,Drama
+74,vega-datasets/movies,2000-04-28,Drama
+75,vega-datasets/movies,2003-02-21,Comedy
+76,vega-datasets/movies,2004-04-09,Western
+77,vega-datasets/movies,1997-09-26,Comedy
+78,vega-datasets/movies,2000-02-25,Action
+79,vega-datasets/movies,2002-10-25,Drama
+80,vega-datasets/movies,2008-04-25,Comedy
+81,vega-datasets/movies,2002-10-25,Comedy
+82,vega-datasets/movies,2003-02-28,Horror
+83,vega-datasets/movies,2009-07-01,Adventure
+84,vega-datasets/movies,2008-05-02,Action
+85,vega-datasets/movies,2002-08-07,Adventure
+86,vega-datasets/movies,2005-10-07,Comedy
+87,vega-datasets/movies,2004-06-11,Adventure
+88,vega-datasets/movies,1999-03-31,Romantic Comedy
+89,vega-datasets/movies,2004-04-16,Action
+90,vega-datasets/movies,2008-09-05,Action
+91,vega-datasets/movies,1998-10-02,Drama
+92,vega-datasets/movies,2008-02-08,Comedy
+93,vega-datasets/movies,2008-10-17,Drama
+94,vega-datasets/movies,2000-11-17,Action
+95,vega-datasets/movies,2006-11-22,Drama
+96,vega-datasets/movies,1998-03-13,Adventure
+97,vega-datasets/movies,2002-02-08,Comedy
+98,vega-datasets/movies,2005-01-21,Romantic Comedy
+99,vega-datasets/movies,2004-05-07,Action
+100,vega-datasets/movies,2000-03-10,Thriller/Suspense
+101,vega-datasets/movies,2007-02-09,Thriller/Suspense
+102,vega-datasets/movies,2007-03-02,Drama
+103,vega-datasets/movies,2010-06-11,Action
+104,vega-datasets/movies,2002-04-19,Action
+105,vega-datasets/movies,2008-07-25,Comedy
+106,vega-datasets/movies,2003-12-25,Thriller/Suspense
+107,vega-datasets/movies,1992-02-07,Drama
+108,vega-datasets/movies,2007-08-03,Action
+109,vega-datasets/movies,2006-12-15,Musical
+110,vega-datasets/movies,2007-10-19,Thriller/Suspense
+111,vega-datasets/movies,2005-03-18,Horror
+112,vega-datasets/movies,1999-01-15,Drama
+113,vega-datasets/movies,2006-12-15,Adventure
+114,vega-datasets/movies,2002-12-27,Musical
+115,vega-datasets/movies,1996-03-15,Thriller/Suspense
+116,vega-datasets/movies,2007-12-25,Drama
+117,vega-datasets/movies,2007-09-14,Action
+118,vega-datasets/movies,2004-08-27,Horror
+119,vega-datasets/movies,2000-08-11,Thriller/Suspense
+120,vega-datasets/movies,2002-03-15,Adventure
+121,vega-datasets/movies,2004-12-10,Adventure
+122,vega-datasets/movies,1997-03-21,Drama
+123,vega-datasets/movies,1997-01-10,Horror
+124,vega-datasets/movies,2003-09-19,Drama
+125,vega-datasets/movies,2000-12-19,Drama
+126,vega-datasets/movies,2004-07-23,Action
+127,vega-datasets/movies,2007-03-23,Thriller/Suspense
+128,vega-datasets/movies,1996-10-04,Drama
+129,vega-datasets/movies,1997-10-03,Thriller/Suspense
+130,vega-datasets/movies,2007-09-28,Action
+131,vega-datasets/movies,2000-08-25,Thriller/Suspense
+132,vega-datasets/movies,2006-11-10,Drama
+133,vega-datasets/movies,2007-05-18,Drama
+134,vega-datasets/movies,2003-03-14,Action
+135,vega-datasets/movies,1997-11-26,Comedy
+136,vega-datasets/movies,2009-04-24,Drama
+137,vega-datasets/movies,2005-12-09,Drama
+138,vega-datasets/movies,1996-02-23,Action
+139,vega-datasets/movies,2006-12-08,Action
+140,vega-datasets/movies,2005-01-21,Musical
+141,vega-datasets/movies,2000-11-17,Drama
+142,vega-datasets/movies,2002-05-08,Drama
+143,vega-datasets/movies,1998-08-21,Action
+144,vega-datasets/movies,2004-02-06,Drama
+145,vega-datasets/movies,2008-12-10,Drama
+146,vega-datasets/movies,2001-10-26,Horror
+147,vega-datasets/movies,1999-12-25,Drama
+148,vega-datasets/movies,2003-05-15,Action
+149,vega-datasets/movies,2003-10-03,Comedy
+150,vega-datasets/movies,2002-02-08,Action
+151,vega-datasets/movies,2005-11-11,Adventure
+152,vega-datasets/movies,2003-05-30,Adventure
+153,vega-datasets/movies,1997-09-19,Comedy
+154,vega-datasets/movies,2006-10-06,Comedy
+155,vega-datasets/movies,2008-09-19,Thriller/Suspense
+156,vega-datasets/movies,1999-06-18,Drama
+157,vega-datasets/movies,1996-11-22,Comedy
+158,vega-datasets/movies,2008-06-13,Adventure
+159,vega-datasets/movies,1996-05-31,Adventure
+160,vega-datasets/movies,2000-04-07,Thriller/Suspense
+161,vega-datasets/movies,2002-08-21,Drama
+162,vega-datasets/movies,1997-10-17,Horror
+163,vega-datasets/movies,2001-12-28,Drama
+164,vega-datasets/movies,1996-05-21,Action
+165,vega-datasets/movies,2000-06-16,Romantic Comedy
+166,vega-datasets/movies,2004-01-16,Romantic Comedy
+167,vega-datasets/movies,2001-11-21,Action
+168,vega-datasets/movies,2002-04-19,Romantic Comedy
+169,vega-datasets/movies,2010-07-16,Thriller/Suspense
+170,vega-datasets/movies,1998-12-11,Comedy
+171,vega-datasets/movies,2005-02-25,Drama
+172,vega-datasets/movies,1998-07-29,Action
+173,vega-datasets/movies,1999-02-12,Drama
+174,vega-datasets/movies,2003-11-07,Comedy
+175,vega-datasets/movies,2008-09-19,Comedy
+176,vega-datasets/movies,2003-09-12,Action
+177,vega-datasets/movies,1996-09-27,Drama
+178,vega-datasets/movies,2004-06-18,Drama
+179,vega-datasets/movies,2003-05-02,Comedy
+180,vega-datasets/movies,2005-07-15,Drama
+181,vega-datasets/movies,2003-05-23,Comedy
+182,vega-datasets/movies,2000-02-18,Horror
+183,vega-datasets/movies,2006-12-29,Drama
+184,vega-datasets/movies,2006-10-13,Drama
+185,vega-datasets/movies,2001-04-27,Action
+186,vega-datasets/movies,2002-05-24,Adventure
+187,vega-datasets/movies,2002-10-25,Horror
+188,vega-datasets/movies,2002-06-14,Comedy
+189,vega-datasets/movies,2007-11-02,Comedy
+190,vega-datasets/movies,2009-09-18,Comedy
+191,vega-datasets/movies,2002-11-01,Action
+192,vega-datasets/movies,2009-10-16,Adventure
+193,vega-datasets/movies,2009-06-19,Comedy
+194,vega-datasets/movies,2001-04-06,Drama
+195,vega-datasets/movies,2001-07-11,Adventure
+196,vega-datasets/movies,2005-06-03,Drama
+197,vega-datasets/movies,2000-06-30,Comedy
+198,vega-datasets/movies,1998-04-03,Adventure
+199,vega-datasets/movies,2003-11-14,Adventure
+200,vega-datasets/movies,2004-12-17,Comedy
+201,vega-datasets/movies,1999-10-15,Drama
+202,vega-datasets/movies,2000-12-22,Comedy
+203,vega-datasets/movies,2004-02-06,Comedy
+204,vega-datasets/movies,2004-12-15,Drama
+205,vega-datasets/movies,2000-12-22,Comedy
+206,vega-datasets/movies,2007-11-21,Romantic Comedy
+207,vega-datasets/movies,2009-10-09,Comedy
+208,vega-datasets/movies,2009-06-19,Romantic Comedy
+209,vega-datasets/movies,2001-08-31,Horror
+210,vega-datasets/movies,2008-09-12,Thriller/Suspense
+211,vega-datasets/movies,2001-06-08,Action
+212,vega-datasets/movies,2009-06-05,Comedy
+213,vega-datasets/movies,1998-05-15,Comedy
+214,vega-datasets/movies,2007-02-16,Action
+215,vega-datasets/movies,2001-03-09,Thriller/Suspense
+216,vega-datasets/movies,2003-10-10,Action
+217,vega-datasets/movies,2002-12-13,Adventure
+218,vega-datasets/movies,2006-09-01,Action
+219,vega-datasets/movies,1998-11-06,Drama
+220,vega-datasets/movies,2004-05-28,Adventure
+221,vega-datasets/movies,1998-11-20,Action
+222,vega-datasets/movies,1999-10-29,Black Comedy
+223,vega-datasets/movies,2005-12-21,Drama
+224,vega-datasets/movies,2008-08-15,Adventure
+225,vega-datasets/movies,2008-08-27,Thriller/Suspense
+226,vega-datasets/movies,1999-04-23,Black Comedy
+227,vega-datasets/movies,2006-12-22,Comedy
+228,vega-datasets/movies,2004-10-15,Romantic Comedy
+229,vega-datasets/movies,2008-04-18,Action
+230,vega-datasets/movies,2008-07-25,Action
+231,vega-datasets/movies,2004-03-19,Comedy
+232,vega-datasets/movies,2001-09-07,Romantic Comedy
+233,vega-datasets/movies,2004-10-08,Drama
+234,vega-datasets/movies,2007-11-21,Drama
+235,vega-datasets/movies,2003-10-24,Drama
+236,vega-datasets/movies,2009-01-23,Adventure
+237,vega-datasets/movies,2001-10-12,Comedy
+238,vega-datasets/movies,2004-10-22,Drama
+239,vega-datasets/movies,1998-04-03,Thriller/Suspense
+240,vega-datasets/movies,2007-07-03,Romantic Comedy
+241,vega-datasets/movies,2003-12-19,Drama
+242,vega-datasets/movies,2003-03-07,Action
+243,vega-datasets/movies,2010-06-23,Action
+244,vega-datasets/movies,1998-11-13,Horror
+245,vega-datasets/movies,2006-01-27,Comedy
+246,vega-datasets/movies,2004-04-09,Comedy
+247,vega-datasets/movies,1998-11-20,Comedy
+248,vega-datasets/movies,2009-06-12,Action
+249,vega-datasets/movies,2007-09-21,Romantic Comedy
+250,vega-datasets/movies,2009-10-16,Thriller/Suspense
+251,vega-datasets/movies,2006-12-15,Drama
+252,vega-datasets/movies,2000-06-30,Drama
+253,vega-datasets/movies,2002-05-03,Adventure
+254,vega-datasets/movies,2039-08-25,Musical
+255,vega-datasets/movies,2001-06-22,Comedy
+256,vega-datasets/movies,2008-10-03,Comedy
+257,vega-datasets/movies,2007-05-11,Horror
+258,vega-datasets/movies,2007-06-22,Black Comedy
+259,vega-datasets/movies,2002-01-25,Drama
+260,vega-datasets/movies,2004-07-07,Adventure
+261,vega-datasets/movies,1999-10-22,Black Comedy
+262,vega-datasets/movies,2003-06-13,Comedy
+263,vega-datasets/movies,2006-11-03,Comedy
+264,vega-datasets/movies,2000-09-08,Thriller/Suspense
+265,vega-datasets/movies,2003-04-18,Drama
+266,vega-datasets/movies,2006-10-27,Thriller/Suspense
+267,vega-datasets/movies,2002-05-24,Thriller/Suspense
+268,vega-datasets/movies,1997-05-09,Comedy
+269,vega-datasets/movies,1999-11-19,Action
+270,vega-datasets/movies,2008-09-12,Comedy
+271,vega-datasets/movies,2004-03-05,Comedy
+272,vega-datasets/movies,1998-12-18,Drama
+273,vega-datasets/movies,2000-10-20,Drama
+274,vega-datasets/movies,1998-06-19,Action
+275,vega-datasets/movies,2008-08-14,Drama
+276,vega-datasets/movies,2007-06-08,Adventure
+277,vega-datasets/movies,1996-01-19,Horror
+278,vega-datasets/movies,2004-07-30,Thriller/Suspense
+279,vega-datasets/movies,2001-08-10,Comedy
+280,vega-datasets/movies,1997-09-19,Drama
+281,vega-datasets/movies,2007-01-05,Drama
+282,vega-datasets/movies,2001-12-28,Action
+283,vega-datasets/movies,2008-10-31,Comedy
+284,vega-datasets/movies,2001-08-17,Drama
+285,vega-datasets/movies,2003-09-19,Action
+286,vega-datasets/movies,1996-07-12,Drama
+287,vega-datasets/movies,2009-03-27,Action
+288,vega-datasets/movies,2001-11-02,Action
+289,vega-datasets/movies,2002-10-11,Romantic Comedy
+290,vega-datasets/movies,2008-08-01,Adventure
+291,vega-datasets/movies,2004-08-06,Action
+292,vega-datasets/movies,2008-08-29,Comedy
+293,vega-datasets/movies,1998-07-10,Action
+294,vega-datasets/movies,2007-09-14,Drama
+295,vega-datasets/movies,2000-05-05,Action
+296,vega-datasets/movies,2004-12-17,Comedy
+297,vega-datasets/movies,1999-03-31,Action
+298,vega-datasets/movies,2002-10-18,Horror
+299,vega-datasets/movies,2000-04-21,Action
+300,vega-datasets/movies,2001-06-08,Comedy
+301,vega-datasets/movies,2000-11-22,Comedy
+302,vega-datasets/movies,2005-01-28,Thriller/Suspense
+303,vega-datasets/movies,2004-07-16,Action
+304,vega-datasets/movies,2001-06-01,Comedy
+305,vega-datasets/movies,2004-11-12,Romantic Comedy
+306,vega-datasets/movies,1996-09-20,Comedy
+307,vega-datasets/movies,2008-01-23,Concert/Performance
+308,vega-datasets/movies,2001-02-16,Comedy
+309,vega-datasets/movies,1999-07-16,Comedy
+310,vega-datasets/movies,2001-01-26,Romantic Comedy
+311,vega-datasets/movies,2006-03-24,Comedy
+312,vega-datasets/movies,2009-05-29,Adventure
+313,vega-datasets/movies,1997-10-17,Drama
+314,vega-datasets/movies,2004-02-20,Comedy
+315,vega-datasets/movies,2000-03-31,Adventure
+316,vega-datasets/movies,2006-04-28,Comedy
+317,vega-datasets/movies,1999-07-14,Comedy
+318,vega-datasets/movies,1997-04-11,Horror
+319,vega-datasets/movies,2005-10-07,Drama
+320,vega-datasets/movies,2010-07-09,Comedy
+321,vega-datasets/movies,2010-05-28,Action
+322,vega-datasets/movies,2009-05-22,Comedy
+323,vega-datasets/movies,2001-05-18,Adventure
+324,vega-datasets/movies,1998-11-06,Comedy
+325,vega-datasets/movies,2002-07-25,Comedy
+326,vega-datasets/movies,2008-08-29,Comedy
+327,vega-datasets/movies,2008-10-10,Adventure
+328,vega-datasets/movies,2005-12-16,Comedy
+329,vega-datasets/movies,2006-03-24,Romantic Comedy
+330,vega-datasets/movies,2002-03-08,Adventure
+331,vega-datasets/movies,1999-03-26,Comedy
+332,vega-datasets/movies,2008-10-04,Drama
+333,vega-datasets/movies,2000-10-20,Comedy
+334,vega-datasets/movies,2006-10-13,Horror
+335,vega-datasets/movies,2000-03-17,Drama
+336,vega-datasets/movies,2007-03-23,Drama
+337,vega-datasets/movies,1998-11-06,Action
+338,vega-datasets/movies,2004-04-30,Comedy
+339,vega-datasets/movies,2000-07-28,Comedy
+340,vega-datasets/movies,2000-04-14,Comedy
+341,vega-datasets/movies,2003-07-01,Action
+342,vega-datasets/movies,2001-12-25,Romantic Comedy
+343,vega-datasets/movies,2003-07-02,Comedy
+344,vega-datasets/movies,1999-11-05,Thriller/Suspense
+345,vega-datasets/movies,2001-03-23,Comedy
+346,vega-datasets/movies,2005-08-05,Comedy
+347,vega-datasets/movies,1996-02-16,Drama
+348,vega-datasets/movies,2007-11-21,Action
+349,vega-datasets/movies,2001-10-12,Comedy
+350,vega-datasets/movies,1999-06-18,Comedy
+351,vega-datasets/movies,2000-01-21,Romantic Comedy
+352,vega-datasets/movies,2006-10-20,Thriller/Suspense
+353,vega-datasets/movies,2007-10-12,Drama
+354,vega-datasets/movies,2009-03-20,Thriller/Suspense
+355,vega-datasets/movies,1998-05-29,Drama
+356,vega-datasets/movies,2000-08-04,Drama
+357,vega-datasets/movies,2004-12-29,Comedy
+358,vega-datasets/movies,1999-09-17,Drama
+359,vega-datasets/movies,2006-10-13,Action
+360,vega-datasets/movies,2006-10-13,Drama
+361,vega-datasets/movies,2001-04-11,Comedy
+362,vega-datasets/movies,2009-09-25,Action
+363,vega-datasets/movies,2007-11-21,Horror
+364,vega-datasets/movies,2002-11-22,Action
+365,vega-datasets/movies,2000-08-18,Thriller/Suspense
+366,vega-datasets/movies,2008-12-17,Drama
+367,vega-datasets/movies,2007-03-09,Drama
+368,vega-datasets/movies,2009-05-29,Horror
+369,vega-datasets/movies,2003-07-18,Comedy
+370,vega-datasets/movies,1996-02-02,Thriller/Suspense
+371,vega-datasets/movies,2009-07-31,Thriller/Suspense
+372,vega-datasets/movies,2005-03-11,Adventure
+373,vega-datasets/movies,2010-04-23,Romantic Comedy
+374,vega-datasets/movies,2002-08-16,Drama
+375,vega-datasets/movies,2009-09-18,Thriller/Suspense
+376,vega-datasets/movies,2004-07-16,Romantic Comedy
+377,vega-datasets/movies,2001-04-20,Adventure
+378,vega-datasets/movies,1996-07-17,Comedy
+379,vega-datasets/movies,1999-09-17,Action
+380,vega-datasets/movies,2001-11-02,Adventure
+381,vega-datasets/movies,1998-12-11,Black Comedy
+382,vega-datasets/movies,2005-06-10,Action
+383,vega-datasets/movies,1999-07-28,Action
+384,vega-datasets/movies,2007-07-04,Action
+385,vega-datasets/movies,1998-09-25,Action
+386,vega-datasets/movies,2007-06-27,Action
+387,vega-datasets/movies,2007-03-09,Action
+388,vega-datasets/movies,2004-06-23,Documentary
+389,vega-datasets/movies,2007-07-20,Thriller/Suspense
+390,vega-datasets/movies,1996-05-03,Thriller/Suspense
+391,vega-datasets/movies,1997-08-13,Comedy
+392,vega-datasets/movies,1999-10-08,Drama
+393,vega-datasets/movies,2006-12-21,Drama
+394,vega-datasets/movies,2008-06-13,Thriller/Suspense
+395,vega-datasets/movies,1998-10-02,Adventure
+396,vega-datasets/movies,2002-10-11,Action
+397,vega-datasets/movies,2008-04-18,Drama
+398,vega-datasets/movies,2000-05-26,Western
+399,vega-datasets/movies,2004-05-19,Adventure
+400,vega-datasets/movies,1997-09-26,Action
+401,vega-datasets/movies,2008-04-18,Thriller/Suspense
+402,vega-datasets/movies,2000-06-09,Unknown
+403,vega-datasets/movies,2005-10-28,Horror
+404,vega-datasets/movies,2001-06-01,Comedy
+405,vega-datasets/movies,2000-05-12,Action
+406,vega-datasets/movies,2009-02-06,Thriller/Suspense
+407,vega-datasets/movies,1999-06-25,Comedy
+408,vega-datasets/movies,2003-07-25,Drama
+409,vega-datasets/movies,2000-02-23,Comedy
+410,vega-datasets/movies,2000-05-19,Adventure
+411,vega-datasets/movies,2005-12-02,Action
+412,vega-datasets/movies,2007-08-24,Western
+413,vega-datasets/movies,2009-09-25,Action
+414,vega-datasets/movies,2003-11-26,Comedy
+415,vega-datasets/movies,2001-07-18,Action
+416,vega-datasets/movies,1996-07-02,Adventure
+417,vega-datasets/movies,2005-05-27,Adventure
+418,vega-datasets/movies,2009-08-14,Thriller/Suspense
+419,vega-datasets/movies,2005-06-22,Comedy
+420,vega-datasets/movies,2008-08-15,Adventure
+421,vega-datasets/movies,1999-02-05,Action
+422,vega-datasets/movies,2003-06-20,Action
+423,vega-datasets/movies,1997-08-01,Comedy
+424,vega-datasets/movies,1998-06-26,Drama
+425,vega-datasets/movies,2002-12-27,Drama
+426,vega-datasets/movies,2006-12-08,Adventure
+427,vega-datasets/movies,2004-07-30,Thriller/Suspense
+428,vega-datasets/movies,2006-12-25,Horror
+429,vega-datasets/movies,2004-04-02,Action
+430,vega-datasets/movies,2001-04-13,Romantic Comedy
+431,vega-datasets/movies,2002-03-29,Drama
+432,vega-datasets/movies,2004-03-26,Comedy
+433,vega-datasets/movies,2001-03-02,Action
+434,vega-datasets/movies,1999-02-26,Thriller/Suspense
+435,vega-datasets/movies,1997-07-16,Comedy
+436,vega-datasets/movies,1997-08-22,Drama
+437,vega-datasets/movies,2002-12-06,Comedy
+438,vega-datasets/movies,2007-08-31,Action
+439,vega-datasets/movies,2000-12-08,Action
+440,vega-datasets/movies,1996-01-12,Drama
+441,vega-datasets/movies,2001-06-15,Adventure
+442,vega-datasets/movies,2003-10-17,Horror
+443,vega-datasets/movies,1996-07-26,Adventure
+444,vega-datasets/movies,2002-08-02,Comedy
+445,vega-datasets/movies,2000-11-10,Drama
+446,vega-datasets/movies,1996-08-02,Romantic Comedy
+447,vega-datasets/movies,2007-12-14,Comedy
+448,vega-datasets/movies,2006-12-29,Drama
+449,vega-datasets/movies,1998-09-18,Action
+450,vega-datasets/movies,1998-06-26,Comedy
+451,vega-datasets/movies,2003-12-12,Comedy
+452,vega-datasets/movies,2007-01-12,Drama
+453,vega-datasets/movies,2005-07-08,Action
+454,vega-datasets/movies,2005-06-24,Comedy
+455,vega-datasets/movies,1999-08-06,Comedy
+456,vega-datasets/movies,2004-09-17,Adventure
+457,vega-datasets/movies,2007-10-05,Romantic Comedy
+458,vega-datasets/movies,1998-07-10,Comedy
+459,vega-datasets/movies,2000-09-27,Comedy
+460,vega-datasets/movies,2007-04-20,Comedy
+461,vega-datasets/movies,1996-10-04,Action
+462,vega-datasets/movies,2006-11-17,Action
+463,vega-datasets/movies,1980-06-13,Adventure
+464,vega-datasets/movies,2006-11-10,Drama
+465,vega-datasets/movies,1998-06-12,Comedy
+466,vega-datasets/movies,2000-02-04,Horror
+467,vega-datasets/movies,2002-07-03,Comedy
+468,vega-datasets/movies,2007-06-08,Adventure
+469,vega-datasets/movies,1997-06-06,Action
+470,vega-datasets/movies,1997-06-20,Comedy
+471,vega-datasets/movies,1997-11-07,Action
+472,vega-datasets/movies,2005-10-14,Horror
+473,vega-datasets/movies,2004-03-12,Thriller/Suspense
+474,vega-datasets/movies,1997-06-20,Action
+475,vega-datasets/movies,2001-07-04,Comedy
+476,vega-datasets/movies,2001-01-12,Action
+477,vega-datasets/movies,2009-10-23,Adventure
+478,vega-datasets/movies,1996-12-13,Comedy
+479,vega-datasets/movies,2007-04-05,Horror
+480,vega-datasets/movies,1996-10-11,Action
+481,vega-datasets/movies,2007-07-20,Musical
+482,vega-datasets/movies,2005-01-28,Horror
+483,vega-datasets/movies,2006-11-10,Drama
+484,vega-datasets/movies,2000-12-15,Drama
+485,vega-datasets/movies,1999-07-30,Romantic Comedy
+486,vega-datasets/movies,2002-03-29,Thriller/Suspense
+487,vega-datasets/movies,2003-03-28,Thriller/Suspense
+488,vega-datasets/movies,2004-09-10,Thriller/Suspense
+489,vega-datasets/movies,2007-07-27,Romantic Comedy
+490,vega-datasets/movies,1999-01-29,Romantic Comedy
+491,vega-datasets/movies,2001-02-16,Drama
+492,vega-datasets/movies,2008-08-29,Action
+493,vega-datasets/movies,1996-03-29,Comedy
+494,vega-datasets/movies,2000-11-22,Thriller/Suspense
+495,vega-datasets/movies,2007-08-17,Action
+496,vega-datasets/movies,2010-08-13,Action
+497,vega-datasets/movies,1999-12-17,Drama
+498,vega-datasets/movies,2006-12-01,Thriller/Suspense
+499,vega-datasets/movies,1998-10-30,Horror
+500,vega-datasets/movies,1998-05-19,Action
+501,vega-datasets/movies,2006-10-27,Horror
+502,vega-datasets/movies,2007-05-04,Drama
+503,vega-datasets/movies,2005-12-09,Drama
+504,vega-datasets/movies,2009-05-21,Action
+505,vega-datasets/movies,1999-04-02,Comedy
+506,vega-datasets/movies,2003-10-10,Romantic Comedy
+507,vega-datasets/movies,1996-07-19,Drama
+508,vega-datasets/movies,2006-09-08,Action
+509,vega-datasets/movies,2003-03-14,Comedy
+510,vega-datasets/movies,2006-11-17,Comedy
+511,vega-datasets/movies,1999-10-01,Action
+512,vega-datasets/movies,2001-06-29,Drama
+513,vega-datasets/movies,2004-11-24,Comedy
+514,vega-datasets/movies,2000-07-14,Action
+515,vega-datasets/movies,1996-12-20,Horror
+516,vega-datasets/movies,1998-08-07,Thriller/Suspense
+517,vega-datasets/movies,1996-08-16,Romantic Comedy
+518,vega-datasets/movies,1999-03-05,Comedy
+519,vega-datasets/movies,2007-09-07,Documentary
+520,vega-datasets/movies,2006-11-17,Adventure
+521,vega-datasets/movies,2004-10-29,Horror
+522,vega-datasets/movies,2000-05-24,Action
+523,vega-datasets/movies,2005-10-21,Drama
+524,vega-datasets/movies,1997-12-19,Action
+525,vega-datasets/movies,1996-02-16,Comedy
+526,vega-datasets/movies,2008-11-12,Drama
+527,vega-datasets/movies,1996-11-08,Action
+528,vega-datasets/movies,2006-10-13,Unknown
+529,vega-datasets/movies,2005-01-14,Comedy
+530,vega-datasets/movies,2005-07-29,Adventure
+531,vega-datasets/movies,2009-11-13,Comedy
+532,vega-datasets/movies,2004-11-12,Drama
+533,vega-datasets/movies,2000-11-17,Comedy
+534,vega-datasets/movies,1999-09-10,Horror
+535,vega-datasets/movies,1997-04-11,Black Comedy
+536,vega-datasets/movies,2001-09-28,Drama
+537,vega-datasets/movies,2008-10-03,Comedy
+538,vega-datasets/movies,2002-06-21,Action
+539,vega-datasets/movies,2001-11-02,Thriller/Suspense
+540,vega-datasets/movies,2008-10-24,Drama
+541,vega-datasets/movies,2001-07-13,Thriller/Suspense
+542,vega-datasets/movies,1996-11-22,Drama
+543,vega-datasets/movies,2001-08-03,Comedy
+544,vega-datasets/movies,2004-10-01,Action
+545,vega-datasets/movies,1997-05-09,Action
+546,vega-datasets/movies,2010-08-13,Comedy
+547,vega-datasets/movies,2010-07-14,Adventure
+548,vega-datasets/movies,1998-05-15,Adventure
+549,vega-datasets/movies,2005-07-15,Comedy
+550,vega-datasets/movies,2005-02-18,Action
+551,vega-datasets/movies,2004-12-22,Comedy
+552,vega-datasets/movies,2006-09-08,Thriller/Suspense
+553,vega-datasets/movies,1998-03-06,Comedy
+554,vega-datasets/movies,2004-06-18,Comedy
+555,vega-datasets/movies,1999-09-24,Action
+556,vega-datasets/movies,2003-01-10,Romantic Comedy
+557,vega-datasets/movies,1998-07-17,Adventure
+558,vega-datasets/movies,1999-08-06,Thriller/Suspense
+559,vega-datasets/movies,2005-04-01,Action
+560,vega-datasets/movies,1996-06-14,Comedy
+561,vega-datasets/movies,2000-02-18,Comedy
+562,vega-datasets/movies,1997-12-25,Drama
+563,vega-datasets/movies,2001-10-19,Thriller/Suspense
+564,vega-datasets/movies,1996-12-13,Romantic Comedy
+565,vega-datasets/movies,2007-11-09,Drama
+566,vega-datasets/movies,2002-12-20,Adventure
+567,vega-datasets/movies,2003-07-09,Adventure
+568,vega-datasets/movies,2000-09-22,Horror
+569,vega-datasets/movies,2008-09-26,Drama
+570,vega-datasets/movies,2000-01-12,Comedy
+571,vega-datasets/movies,2001-12-21,Comedy
+572,vega-datasets/movies,2003-12-05,Drama
+573,vega-datasets/movies,2007-04-20,Comedy
+574,vega-datasets/movies,1996-11-06,Drama
+575,vega-datasets/movies,2005-09-30,Adventure
+576,vega-datasets/movies,2002-03-08,Comedy
+577,vega-datasets/movies,2007-04-13,Thriller/Suspense
+578,vega-datasets/movies,2000-06-21,Adventure
+579,vega-datasets/movies,1999-06-16,Adventure
+580,vega-datasets/movies,2007-08-03,Comedy
+581,vega-datasets/movies,2003-04-04,Action
+582,vega-datasets/movies,2004-06-11,Comedy
+583,vega-datasets/movies,2004-06-11,Comedy
+584,vega-datasets/movies,2004-12-10,Comedy
+585,vega-datasets/movies,1997-11-14,Musical
+586,vega-datasets/movies,2002-06-07,Comedy
+587,vega-datasets/movies,2007-08-24,Comedy
+588,vega-datasets/movies,1999-07-16,Thriller/Suspense
+589,vega-datasets/movies,2003-01-17,Comedy
+590,vega-datasets/movies,2004-04-02,Romantic Comedy
+591,vega-datasets/movies,2009-06-24,Action
+592,vega-datasets/movies,2007-11-02,Drama
+593,vega-datasets/movies,1997-05-22,Action
+594,vega-datasets/movies,2008-05-30,Thriller/Suspense
+595,vega-datasets/movies,2003-08-15,Horror
+596,vega-datasets/movies,2002-07-19,Action
+597,vega-datasets/movies,2001-03-23,Comedy
+598,vega-datasets/movies,2000-12-15,Romantic Comedy
+599,vega-datasets/movies,2005-05-06,Drama
+600,vega-datasets/movies,2000-08-04,Adventure
+601,vega-datasets/movies,2000-12-08,Drama
+602,vega-datasets/movies,2002-12-13,Romantic Comedy
+603,vega-datasets/movies,2002-09-20,Comedy
+604,vega-datasets/movies,2002-12-13,Drama
+605,vega-datasets/movies,2004-04-23,Thriller/Suspense
+606,vega-datasets/movies,2010-07-01,Adventure
+607,vega-datasets/movies,2000-12-15,Comedy
+608,vega-datasets/movies,2000-12-25,Drama
+609,vega-datasets/movies,2002-02-19,Action
+610,vega-datasets/movies,2003-06-06,Action
+611,vega-datasets/movies,2004-06-25,Drama
+612,vega-datasets/movies,2004-10-15,Comedy
+613,vega-datasets/movies,2002-06-14,Action
+614,vega-datasets/movies,1998-09-18,Drama
+615,vega-datasets/movies,2000-06-23,Romantic Comedy
+616,vega-datasets/movies,2000-08-11,Drama
+617,vega-datasets/movies,1996-03-08,Thriller/Suspense
+618,vega-datasets/movies,2004-01-30,Drama
+619,vega-datasets/movies,2007-10-19,Drama
+620,vega-datasets/movies,2008-06-27,Comedy
+621,vega-datasets/movies,2001-09-28,Thriller/Suspense
+622,vega-datasets/movies,2003-06-13,Adventure
+623,vega-datasets/movies,2003-03-07,Comedy
+624,vega-datasets/movies,1997-12-17,Drama
+625,vega-datasets/movies,2007-09-21,Comedy
+626,vega-datasets/movies,2001-04-06,Thriller/Suspense
+627,vega-datasets/movies,2004-08-11,Romantic Comedy
+628,vega-datasets/movies,2005-04-29,Comedy
+629,vega-datasets/movies,2007-04-13,Thriller/Suspense
+630,vega-datasets/movies,1997-05-02,Thriller/Suspense
+631,vega-datasets/movies,2003-11-07,Romantic Comedy
+632,vega-datasets/movies,2008-10-03,Drama
+633,vega-datasets/movies,2005-04-22,Thriller/Suspense
+634,vega-datasets/movies,2007-12-07,Drama
+635,vega-datasets/movies,1999-07-14,Horror
+636,vega-datasets/movies,2002-12-27,Drama
+637,vega-datasets/movies,2005-03-24,Comedy
+638,vega-datasets/movies,2007-11-16,Drama
+639,vega-datasets/movies,2010-05-21,Adventure
+640,vega-datasets/movies,2008-10-01,Documentary
+641,vega-datasets/movies,2000-04-28,Comedy
+642,vega-datasets/movies,2010-05-28,Drama
+643,vega-datasets/movies,2007-12-14,Horror
+644,vega-datasets/movies,1999-12-21,Drama
+645,vega-datasets/movies,2009-10-02,Comedy
+646,vega-datasets/movies,2002-08-09,Thriller/Suspense
+647,vega-datasets/movies,1997-12-19,Comedy
+648,vega-datasets/movies,1997-10-10,Drama
+649,vega-datasets/movies,2009-06-12,Comedy
+650,vega-datasets/movies,1998-12-25,Drama
+651,vega-datasets/movies,1999-11-24,Action
+652,vega-datasets/movies,2008-08-06,Adventure
+653,vega-datasets/movies,1996-07-26,Comedy
+654,vega-datasets/movies,1998-10-16,Horror
+655,vega-datasets/movies,2009-10-23,Horror
+656,vega-datasets/movies,2010-06-11,Drama
+657,vega-datasets/movies,2002-02-22,Horror
+658,vega-datasets/movies,2005-08-12,Drama
+659,vega-datasets/movies,2006-08-25,Musical
+660,vega-datasets/movies,2005-03-04,Comedy
+661,vega-datasets/movies,2007-02-23,Comedy
+662,vega-datasets/movies,2007-01-26,Comedy
+663,vega-datasets/movies,2010-06-18,Adventure
+664,vega-datasets/movies,2005-05-19,Adventure
+665,vega-datasets/movies,2000-03-22,Action
+666,vega-datasets/movies,2002-10-04,Adventure
+667,vega-datasets/movies,1999-12-17,Comedy
+668,vega-datasets/movies,2000-10-06,Comedy
+669,vega-datasets/movies,1998-07-01,Adventure
+670,vega-datasets/movies,2001-12-26,Drama
+671,vega-datasets/movies,2001-07-04,Comedy
+672,vega-datasets/movies,2003-02-14,Action
+673,vega-datasets/movies,2004-03-19,Horror
+674,vega-datasets/movies,2002-03-29,Adventure
+675,vega-datasets/movies,1999-12-29,Drama
+676,vega-datasets/movies,1998-11-20,Adventure
+677,vega-datasets/movies,1997-03-21,Comedy
+678,vega-datasets/movies,2003-09-12,Drama
+679,vega-datasets/movies,2004-07-23,Action
+680,vega-datasets/movies,2001-12-14,Black Comedy
+681,vega-datasets/movies,2007-09-22,Comedy
+682,vega-datasets/movies,1999-04-16,Comedy
+683,vega-datasets/movies,1999-11-12,Comedy
+684,vega-datasets/movies,1997-07-11,Drama
+685,vega-datasets/movies,2001-08-17,Comedy
+686,vega-datasets/movies,2006-08-04,Thriller/Suspense
+687,vega-datasets/movies,2010-06-25,Comedy
+688,vega-datasets/movies,2004-05-28,Comedy
+689,vega-datasets/movies,2007-02-16,Drama
+690,vega-datasets/movies,1985-12-18,Black Comedy
+691,vega-datasets/movies,1996-07-05,Drama
+692,vega-datasets/movies,2007-03-23,Action
+693,vega-datasets/movies,2004-10-08,Drama
+694,vega-datasets/movies,1999-12-17,Drama
+695,vega-datasets/movies,2010-07-09,Action
+696,vega-datasets/movies,2007-05-04,Adventure
+697,vega-datasets/movies,2002-01-11,Comedy
+698,vega-datasets/movies,1997-02-07,Drama
+699,vega-datasets/movies,2003-10-10,Comedy
+700,vega-datasets/movies,2007-09-02,Western
+701,vega-datasets/movies,2000-12-22,Comedy
+702,vega-datasets/movies,1998-01-16,Action
+703,vega-datasets/movies,1997-11-07,Drama
+704,vega-datasets/movies,2005-02-11,Romantic Comedy
+705,vega-datasets/movies,2004-03-05,Western
+706,vega-datasets/movies,2005-09-30,Action
+707,vega-datasets/movies,2008-12-05,Drama
+708,vega-datasets/movies,2006-12-21,Action
+709,vega-datasets/movies,2003-09-26,Action
+710,vega-datasets/movies,2008-08-20,Comedy
+711,vega-datasets/movies,2000-06-02,Comedy
+712,vega-datasets/movies,2000-11-03,Adventure
+713,vega-datasets/movies,1998-12-25,Adventure
+714,vega-datasets/movies,2001-04-11,Comedy
+715,vega-datasets/movies,1998-09-11,Drama
+716,vega-datasets/movies,2033-04-07,Unknown
+717,vega-datasets/movies,2003-03-12,Drama
+718,vega-datasets/movies,2000-09-08,Black Comedy
+719,vega-datasets/movies,1996-09-20,Action
+720,vega-datasets/movies,1998-12-18,Adventure
+721,vega-datasets/movies,2004-04-02,Action
+722,vega-datasets/movies,1998-12-25,Drama
+723,vega-datasets/movies,2001-12-21,Drama
+724,vega-datasets/movies,2002-09-27,Action
+725,vega-datasets/movies,1998-08-05,Horror
+726,vega-datasets/movies,2000-06-16,Action
+727,vega-datasets/movies,2006-09-30,Drama
+728,vega-datasets/movies,2006-12-01,Drama
+729,vega-datasets/movies,2007-07-20,Comedy
+730,vega-datasets/movies,1998-08-21,Black Comedy
+731,vega-datasets/movies,1996-12-06,Action
+732,vega-datasets/movies,2010-06-18,Action
+733,vega-datasets/movies,1999-05-19,Adventure
+734,vega-datasets/movies,2002-06-21,Adventure
+735,vega-datasets/movies,2004-04-02,Comedy
+736,vega-datasets/movies,1996-05-10,Action
+737,vega-datasets/movies,2004-02-27,Thriller/Suspense
+738,vega-datasets/movies,2005-11-04,Adventure
+739,vega-datasets/movies,2010-06-30,Drama
+740,vega-datasets/movies,2000-04-21,Drama
+741,vega-datasets/movies,2009-08-14,Comedy
+742,vega-datasets/movies,1995-07-21,Drama
+743,vega-datasets/movies,1996-06-28,Comedy
+744,vega-datasets/movies,2009-01-23,Adventure
+745,vega-datasets/movies,2006-09-22,Drama
+746,vega-datasets/movies,2007-07-27,Comedy
+747,vega-datasets/movies,2001-06-22,Action
+748,vega-datasets/movies,2006-09-29,Adventure
+749,vega-datasets/movies,2009-11-06,Black Comedy
+750,vega-datasets/movies,2003-11-21,Comedy
+751,vega-datasets/movies,2001-07-06,Action
+752,vega-datasets/movies,1998-04-10,Drama
+753,vega-datasets/movies,2010-08-13,Drama
+754,vega-datasets/movies,2002-05-31,Comedy
+755,vega-datasets/movies,2007-11-16,Drama
+756,vega-datasets/movies,1999-04-30,Thriller/Suspense
+757,vega-datasets/movies,1999-09-10,Thriller/Suspense
+758,vega-datasets/movies,2001-05-18,Musical
+759,vega-datasets/movies,2002-04-12,Thriller/Suspense
+760,vega-datasets/movies,1999-05-28,Romantic Comedy
+761,vega-datasets/movies,2003-03-21,Drama
+762,vega-datasets/movies,2004-03-12,Comedy
+763,vega-datasets/movies,2003-12-10,Drama
+764,vega-datasets/movies,1999-02-12,Comedy
+765,vega-datasets/movies,2001-10-19,Drama
+766,vega-datasets/movies,2006-05-05,Action
+767,vega-datasets/movies,2002-07-12,Drama
+768,vega-datasets/movies,1997-07-25,Action
+769,vega-datasets/movies,2003-07-18,Action
+770,vega-datasets/movies,2009-10-09,Drama
+771,vega-datasets/movies,2005-08-19,Thriller/Suspense
+772,vega-datasets/movies,2002-11-22,Comedy
+773,vega-datasets/movies,1996-05-24,Comedy
+774,vega-datasets/movies,2004-04-07,Comedy
+775,vega-datasets/movies,2002-10-04,Thriller/Suspense
+776,vega-datasets/movies,2002-05-10,Comedy
+777,vega-datasets/movies,2003-11-26,Western
+778,vega-datasets/movies,1998-09-11,Drama
+779,vega-datasets/movies,1997-08-06,Comedy
+780,vega-datasets/movies,2005-10-14,Action
+781,vega-datasets/movies,2004-12-25,Comedy
+782,vega-datasets/movies,2000-07-07,Comedy
+783,vega-datasets/movies,1998-01-23,Comedy
+784,vega-datasets/movies,2007-08-03,Romantic Comedy
+785,vega-datasets/movies,2001-02-02,Horror
+786,vega-datasets/movies,2003-11-05,Action
+787,vega-datasets/movies,2002-05-24,Thriller/Suspense
+788,vega-datasets/movies,2006-12-20,Drama
+789,vega-datasets/movies,1999-08-06,Drama
+790,vega-datasets/movies,1999-08-20,Comedy
+791,vega-datasets/movies,2001-03-16,Drama
+792,vega-datasets/movies,2006-06-02,Action
+793,vega-datasets/movies,2009-06-05,Comedy
+794,vega-datasets/movies,2005-05-13,Comedy
+795,vega-datasets/movies,2008-08-22,Comedy
+796,vega-datasets/movies,2010-04-23,Action
+797,vega-datasets/movies,1999-07-02,Drama
+798,vega-datasets/movies,1998-06-05,Drama
+799,vega-datasets/movies,1997-06-13,Action
+800,vega-datasets/movies,2001-10-05,Drama
+801,vega-datasets/movies,2003-02-07,Adventure
+802,vega-datasets/movies,1997-08-15,Drama
+803,vega-datasets/movies,2006-05-12,Drama
+804,vega-datasets/movies,2005-11-04,Drama
+805,vega-datasets/movies,2001-12-26,Comedy
+806,vega-datasets/movies,2004-06-23,Comedy
+807,vega-datasets/movies,2008-09-19,Comedy
+808,vega-datasets/movies,2006-03-24,Horror
+809,vega-datasets/movies,2010-04-16,Drama
+810,vega-datasets/movies,2007-12-14,Drama
+811,vega-datasets/movies,1999-06-04,Drama
+812,vega-datasets/movies,2006-11-22,Thriller/Suspense
+813,vega-datasets/movies,2001-02-09,Horror
+814,vega-datasets/movies,2002-03-01,Drama
+815,vega-datasets/movies,2008-08-13,Comedy
+816,vega-datasets/movies,2001-11-23,Drama
+817,vega-datasets/movies,2007-03-23,Horror
+818,vega-datasets/movies,1997-07-01,Adventure
+819,vega-datasets/movies,1997-09-12,Thriller/Suspense
+820,vega-datasets/movies,2004-12-22,Musical
+821,vega-datasets/movies,2007-05-18,Adventure
+822,vega-datasets/movies,2007-07-03,Action
+823,vega-datasets/movies,1998-10-02,Comedy
+824,vega-datasets/movies,2005-10-28,Adventure
+825,vega-datasets/movies,2003-05-02,Action
+826,vega-datasets/movies,2001-08-24,Comedy
+827,vega-datasets/movies,2006-11-10,Drama
+828,vega-datasets/movies,2000-04-28,Drama
+829,vega-datasets/movies,2003-08-08,Action
+830,vega-datasets/movies,1996-10-11,Action
+831,vega-datasets/movies,2005-10-14,Drama
+832,vega-datasets/movies,2005-03-04,Comedy
+833,vega-datasets/movies,1997-04-04,Action
+834,vega-datasets/movies,2004-08-13,Horror
+835,vega-datasets/movies,2007-02-23,Drama
+836,vega-datasets/movies,1999-02-12,Comedy
+837,vega-datasets/movies,2010-05-14,Action
+838,vega-datasets/movies,2008-12-25,Thriller/Suspense
+839,vega-datasets/movies,2006-12-20,Drama
+840,vega-datasets/movies,2001-03-30,Romantic Comedy
+841,vega-datasets/movies,1999-11-19,Adventure
+842,vega-datasets/movies,1999-07-09,Comedy
+843,vega-datasets/movies,2002-02-15,Drama
+844,vega-datasets/movies,2007-08-17,Thriller/Suspense
+845,vega-datasets/movies,2004-09-10,Horror
+846,vega-datasets/movies,2002-05-16,Adventure
+847,vega-datasets/movies,2007-12-05,Comedy
+848,vega-datasets/movies,2001-05-11,Adventure
+849,vega-datasets/movies,2002-11-27,Adventure
+850,vega-datasets/movies,2009-02-13,Thriller/Suspense
+851,vega-datasets/movies,2003-05-09,Comedy
+852,vega-datasets/movies,2003-12-12,Romantic Comedy
+853,vega-datasets/movies,2006-09-22,Drama
+854,vega-datasets/movies,2002-06-07,Action
+855,vega-datasets/movies,1998-09-25,Horror
+856,vega-datasets/movies,2005-12-09,Adventure
+857,vega-datasets/movies,2006-11-03,Comedy
+858,vega-datasets/movies,2009-06-26,Drama
+859,vega-datasets/movies,2002-12-13,Comedy
+860,vega-datasets/movies,1997-07-31,Action
+861,vega-datasets/movies,1996-02-09,Action
+862,vega-datasets/movies,2000-04-07,Romantic Comedy
+863,vega-datasets/movies,2002-04-05,Thriller/Suspense
+864,vega-datasets/movies,2000-01-12,Drama
+865,vega-datasets/movies,2006-09-15,Thriller/Suspense
+866,vega-datasets/movies,2004-04-23,Comedy
+867,vega-datasets/movies,2001-08-03,Action
+868,vega-datasets/movies,2000-02-11,Comedy
+869,vega-datasets/movies,1996-11-15,Comedy
+870,vega-datasets/movies,2002-06-14,Action
+871,vega-datasets/movies,2008-09-26,Thriller/Suspense
+872,vega-datasets/movies,2008-12-12,Adventure
+873,vega-datasets/movies,2003-01-24,Horror
+874,vega-datasets/movies,2007-02-23,Thriller/Suspense
+875,vega-datasets/movies,2006-10-06,Drama
+876,vega-datasets/movies,2007-06-29,Comedy
+877,vega-datasets/movies,2010-06-11,Adventure
+878,vega-datasets/movies,2003-08-01,Comedy
+879,vega-datasets/movies,2000-08-04,Horror
+880,vega-datasets/movies,2001-07-27,Adventure
+881,vega-datasets/movies,2006-12-25,Thriller/Suspense
+882,vega-datasets/movies,1996-11-22,Adventure
+883,vega-datasets/movies,2004-08-27,Action
+884,vega-datasets/movies,2002-01-25,Drama
+885,vega-datasets/movies,2006-09-27,Drama
+886,vega-datasets/movies,2009-11-25,Drama
+887,vega-datasets/movies,2001-05-04,Adventure
+888,vega-datasets/movies,2003-10-08,Drama
+889,vega-datasets/movies,2006-10-20,Drama
+890,vega-datasets/movies,2003-07-25,Adventure
+891,vega-datasets/movies,1999-08-04,Adventure
+892,vega-datasets/movies,2004-03-26,Comedy
+893,vega-datasets/movies,2006-11-03,Thriller/Suspense
+894,vega-datasets/movies,2007-09-21,Action
+895,vega-datasets/movies,2005-04-08,Adventure
+896,vega-datasets/movies,2006-10-06,Horror
+897,vega-datasets/movies,2007-08-17,Comedy
+898,vega-datasets/movies,2008-12-05,Drama
+899,vega-datasets/movies,2004-06-04,Adventure
+900,vega-datasets/movies,2004-12-08,Action
+901,vega-datasets/movies,2009-09-25,Horror
+902,vega-datasets/movies,2002-11-01,Comedy
+903,vega-datasets/movies,2002-07-12,Horror
+904,vega-datasets/movies,1996-06-21,Action
+905,vega-datasets/movies,2000-10-13,Drama
+906,vega-datasets/movies,1996-08-09,Drama
+907,vega-datasets/movies,1998-06-12,Romantic Comedy
+908,vega-datasets/movies,2003-12-24,Drama
+909,vega-datasets/movies,2006-08-04,Comedy
+910,vega-datasets/movies,2009-01-16,Comedy
+911,vega-datasets/movies,1997-06-27,Action
+912,vega-datasets/movies,2007-01-05,Comedy
+913,vega-datasets/movies,1998-05-01,Drama
+914,vega-datasets/movies,2004-11-10,Adventure
+915,vega-datasets/movies,2003-12-25,Adventure
+916,vega-datasets/movies,2001-09-28,Comedy
+917,vega-datasets/movies,2001-03-16,Drama
+918,vega-datasets/movies,1998-06-19,Adventure
+919,vega-datasets/movies,2000-07-07,Comedy
+920,vega-datasets/movies,2008-09-19,Romantic Comedy
+921,vega-datasets/movies,2004-11-19,Adventure
+922,vega-datasets/movies,2008-10-10,Thriller/Suspense
+923,vega-datasets/movies,2005-04-15,Horror
+924,vega-datasets/movies,2006-11-17,Drama
+925,vega-datasets/movies,1998-02-13,Comedy
+926,vega-datasets/movies,1997-11-21,Drama
+927,vega-datasets/movies,2000-03-17,Horror
+928,vega-datasets/movies,2007-10-12,Comedy
+929,vega-datasets/movies,2010-03-31,Drama
+930,vega-datasets/movies,2008-11-21,Drama
+931,vega-datasets/movies,2003-08-06,Comedy
+932,vega-datasets/movies,2001-11-02,Comedy
+933,vega-datasets/movies,1998-08-14,Action
+934,vega-datasets/movies,2000-11-03,Drama
+935,vega-datasets/movies,2001-07-13,Comedy
+936,vega-datasets/movies,2001-03-02,Comedy
+937,vega-datasets/movies,2005-09-23,Thriller/Suspense
+938,vega-datasets/movies,2002-06-28,Comedy
+939,vega-datasets/movies,2001-12-14,Thriller/Suspense
+940,vega-datasets/movies,2007-06-22,Drama
+941,vega-datasets/movies,1998-12-11,Romantic Comedy
+942,vega-datasets/movies,1996-08-16,Thriller/Suspense
+943,vega-datasets/movies,2009-08-07,Action
+944,vega-datasets/movies,1996-06-21,Adventure
+945,vega-datasets/movies,2001-12-14,Comedy
+946,vega-datasets/movies,2008-08-22,Action
+947,vega-datasets/movies,2000-02-18,Comedy
+948,vega-datasets/movies,1999-05-14,Drama
+949,vega-datasets/movies,1999-12-10,Comedy
+950,vega-datasets/movies,2004-08-20,Horror
+951,vega-datasets/movies,2002-09-13,Comedy
+952,vega-datasets/movies,1997-11-14,Thriller/Suspense
+953,vega-datasets/movies,2000-08-25,Comedy
+954,vega-datasets/movies,2001-11-09,Action
+955,vega-datasets/movies,2007-03-30,Comedy
+956,vega-datasets/movies,2001-12-21,Adventure
+957,vega-datasets/movies,2005-03-25,Comedy
+958,vega-datasets/movies,1998-12-25,Horror
+959,vega-datasets/movies,2004-04-16,Action
+960,vega-datasets/movies,2005-01-07,Drama
+961,vega-datasets/movies,1999-11-12,Drama
+962,vega-datasets/movies,2002-03-15,Comedy
+963,vega-datasets/movies,2004-11-05,Adventure
+964,vega-datasets/movies,2000-02-11,Drama
+965,vega-datasets/movies,1996-12-20,Comedy
+966,vega-datasets/movies,2004-07-09,Comedy
+967,vega-datasets/movies,2001-06-27,Drama
+968,vega-datasets/movies,2005-05-27,Comedy
+969,vega-datasets/movies,1999-03-05,Drama
+970,vega-datasets/movies,2003-07-25,Adventure
+971,vega-datasets/movies,1998-07-24,Thriller/Suspense
+972,vega-datasets/movies,2006-09-29,Comedy
+973,vega-datasets/movies,2005-12-21,Comedy
+974,vega-datasets/movies,2000-09-29,Drama
+975,vega-datasets/movies,2003-03-28,Action
+976,vega-datasets/movies,2007-08-08,Comedy
+977,vega-datasets/movies,2007-07-11,Adventure
+978,vega-datasets/movies,2000-04-14,Romantic Comedy
+979,vega-datasets/movies,1997-05-02,Comedy
+980,vega-datasets/movies,2000-05-19,Comedy
+981,vega-datasets/movies,1998-04-08,Drama
+982,vega-datasets/movies,2007-08-24,Action
+983,vega-datasets/movies,1998-07-15,Romantic Comedy
+984,vega-datasets/movies,1996-07-19,Action
+985,vega-datasets/movies,2000-12-08,Black Comedy
+986,vega-datasets/movies,1999-09-15,Drama
+987,vega-datasets/movies,2009-05-22,Comedy
+988,vega-datasets/movies,1996-08-23,Adventure
+989,vega-datasets/movies,1996-12-25,Musical
+990,vega-datasets/movies,2008-12-05,Action
+991,vega-datasets/movies,2002-12-20,Romantic Comedy
+992,vega-datasets/movies,2002-11-08,Drama
+993,vega-datasets/movies,1999-10-29,Horror
+994,vega-datasets/movies,2000-03-10,Adventure
+995,vega-datasets/movies,2006-12-15,Drama
+996,vega-datasets/movies,1981-06-12,Adventure
+997,vega-datasets/movies,1998-02-06,Action
+998,vega-datasets/movies,2003-12-25,Comedy
+999,vega-datasets/movies,2004-08-06,Drama
+1000,vega-datasets/movies,2002-01-25,Thriller/Suspense

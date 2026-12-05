@@ -1,4 +1,4 @@
-#include "database/CinemaDatabase.h"
+#include "persistence/CinemaDatabase.h"
 #include "services/CatalogService.h"
 #include "services/ScreeningService.h"
 #include "services/TicketService.h"
@@ -20,14 +20,14 @@ int main(int argc, char* argv[]) {
     QCommandLineParser parser;
     parser.setApplicationDescription(QStringLiteral("Quản lý rạp chiếu phim — dữ liệu TXT offline"));
     parser.addHelpOption();
-    parser.addPositionalArgument("data-directory", QStringLiteral("Thư mục dữ liệu; mặc định là data/demo."), "[data-directory]");
+    parser.addPositionalArgument("data-directory", QStringLiteral("Thư mục dữ liệu; mặc định là data/sample-reviewed."), "[data-directory]");
     parser.process(app);
     const QStringList arguments = parser.positionalArguments();
     if (arguments.size() > 1) {
         parser.showHelp(1);
     }
     const QString directory = arguments.isEmpty()
-        ? QString::fromUtf8(PBL2_DEMO_DATA_DIR)
+        ? QString::fromUtf8(PBL2_DEFAULT_DATA_DIR)
         : arguments.first();
     try {
         CinemaDatabase data(std::filesystem::u8path(directory.toUtf8().toStdString()));

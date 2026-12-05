@@ -6,26 +6,30 @@
 #include "entities/Seat.h"
 #include "entities/Ticket.h"
 #include "repositories/IRepository.h"
-#include "helper/SeatMap.h"
-#include "helper/DateTimeHelper.h"
+#include "repositories/IScreeningRepository.h"
+#include "services/SeatMap.h"
+#include "shared/helpers/DateTimeHelper.h"
 
 #include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <string>
 
+// ponytail: borrowed results for immediate use; use value snapshots if they must outlive storage.
+// Erase/replacement/destruction invalidates references; copying a result still borrows the same entities.
+// Refresh after edits: endTime is calculated at query time, not updated with the screening.
 struct SaleDetails
 {
-    Film film;
-    Auditorium room;
-    Screening screening;
-    Seat seat;
+    const Film& film;
+    const Auditorium& room;
+    const Screening& screening;
+    const Seat& seat;
     std::string endTime;
 };
 
 struct TicketDetails
 {
-    Ticket ticket;
+    const Ticket& ticket; // Same borrowed lifetime as SaleDetails.
     SaleDetails sale;
 };
 
@@ -38,7 +42,7 @@ struct DailyRevenue
 class TicketService
 {
 public:
-    TicketService(const IRepository<Seat>& seats, const IRepository<Screening>& screenings,
+    TicketService(const IRepository<Seat>& seats, const IScreeningRepository& screenings,
                   IRepository<Ticket>& tickets, date_time::Clock clock = date_time::localMinuteNow);
 
     // Sold tickets cannot be edited/deleted through the application's service API.
@@ -54,10 +58,9 @@ public:
 private:
     SaleDetails details(EntityId screeningId, EntityId seatId) const;
     void requireAvailable(const SaleDetails& sale, const std::string& now) const;
-    static void validateSaleDate(const std::string& saleDate);
 
     const IRepository<Seat>& seats_;
-    const IRepository<Screening>& screenings_;
+    const IScreeningRepository& screenings_;
     IRepository<Ticket>& tickets_;
     date_time::Clock clock_;
 };

@@ -9,6 +9,7 @@
 #include "repositories/TicketRepository.h"
 
 #include <cassert>
+#include <algorithm>
 #include <cstdlib>
 #include <iostream>
 #include <limits>
@@ -16,6 +17,7 @@
 #include <stdexcept>
 #include <type_traits>
 #include <utility>
+#include <vector>
 
 int allocationsBeforeFailure = -1;
 
@@ -92,7 +94,10 @@ void testCrudAndIds() {
     std::size_t visited = 0;
     EntityId expectedId = 10;
     const FilmRepository& readOnly = films;
-    for (const Film& film : readOnly) {
+    LinkedList<const Film*> records;
+    readOnly.list(records);
+    for (const Film* record : records) {
+        const Film& film = *record;
         assert(film.id() == expectedId++);
         assert(readOnly.findById(film.id()) == &film);
         ++visited;
@@ -189,7 +194,10 @@ void testInsertionRollback() {
         }
         assert(films.findById(1) == original && original->title() == "Existing");
         std::size_t visited = 0;
-        for (const Film& film : films) {
+        LinkedList<const Film*> records;
+        films.list(records);
+        for (const Film* record : records) {
+            const Film& film = *record;
             assert(films.findById(film.id()) == &film);
             ++visited;
         }
@@ -199,6 +207,8 @@ void testInsertionRollback() {
         assert(matches.size() == (failed ? 0 : 1));
         films.searchTitle("existing", matches);
         assert(matches.size() == 8);
+        assert(films.titleExistsExact("Existing"));
+        assert(films.titleExistsExact(candidate.title()) == !failed);
         if (reachedSuccess) {
             break;
         }
@@ -229,6 +239,8 @@ void testUpdateRollback() {
         assert(matches.size() == (failed ? 0 : 1));
         films.searchTitle("original", matches);
         assert(matches.size() == (failed ? 1 : 0));
+        assert(films.titleExistsExact("Original") == failed);
+        assert(films.titleExistsExact(replacement.title()) == !failed);
         if (!failed) { reachedSuccess = true; break; }
     }
     assert(reachedSuccess);
@@ -260,6 +272,8 @@ void testPreparedReplacement() {
         assert(staged.findById(1) && !staged.findById(2));
         assert(films.nextId() == 101 && films.isDirty());
         assert(!staged.isDirty());
+        assert(films.titleExistsExact("Replacement") && !films.titleExistsExact("Remaining"));
+        assert(staged.titleExistsExact("Remaining") && !staged.titleExistsExact("Replacement"));
     }
     assert(films.findById(2)->title() == "Replacement");
     films.markSaved();
@@ -269,14 +283,14 @@ void testPreparedReplacement() {
     films.replaceWith(empty);
     assert(films.empty() && films.nextId() == 101 && films.isDirty());
     assert(empty.findById(2) != nullptr);
+    assert(!films.titleExistsExact("Replacement") && empty.titleExistsExact("Replacement"));
 }
 
 void testCombinedFilmContract() {
     FilmRepository repository;
     IFilmRepository& films = repository;
-    Repository<Film>& storage = repository;
     IRepository<Film>& crud = films;
-    assert(&crud == static_cast<IRepository<Film>*>(&storage));
+    assert(&crud == static_cast<IRepository<Film>*>(&repository));
 
     assert(films.insert(Film(1, u8"Nguyễn Trãi", 90)));
     assert(!crud.insert(Film(1, "Duplicate ID", 90)));
@@ -301,9 +315,153 @@ void testCombinedFilmContract() {
     assert(result.empty() && crud.findById(1) == nullptr);
 }
 
+void checkScreeningFilters(const ScreeningRepository& repository) {
+    for (const std::string date : {"", "2026-11-01", "2026-11-02", "2026-11-09", "2026-12-01"})
+        for (EntityId film : {0, 1, 2, 9, 999})
+            for (EntityId room : {0, 1, 2, 9, 999}) {
+                LinkedList<const Screening*> indexed, scanned;
+                repository.filter(date, film, room, indexed);
+                repository.filterSequential(date, film, room, scanned);
+                std::vector<const Screening*> left, right;
+                for (const Screening* record : indexed) {
+                    assert(repository.findById(record->id()) == record);
+                    left.push_back(record);
+                }
+                for (const Screening* record : scanned) right.push_back(record);
+                const auto byId = [](const Screening* a, const Screening* b) { return a->id() < b->id(); };
+                std::sort(left.begin(), left.end(), byId);
+                std::sort(right.begin(), right.end(), byId);
+                assert(left == right); // IDs, addresses, multiplicity; ordering is intentionally unspecified.
+            }
+}
+
+void testScreeningFilter() {
+    const Film one(1, "One", 90), two(2, "Two", 90);
+    const Auditorium roomOne(1, "One", 1, 1), roomTwo(2, "Two", 1, 1);
+    ScreeningRepository repository;
+    IScreeningRepository& query = repository;
+    IRepository<Screening>& crud = query;
+    checkScreeningFilters(repository);
+    // Shuffled IDs, shared posting lists, all eight combinations of enabled filters.
+    for (EntityId id : {30, 2, 19, 4, 11, 6, 1, 8}) {
+        const bool odd = id % 2 != 0;
+        assert(crud.insert(Screening(id, odd ? one : two, id % 3 ? roomOne : roomTwo,
+                                    odd ? "2026-11-01 23:30" : "2026-11-02 10:00", 50000)));
+    }
+    checkScreeningFilters(repository);
+    const Screening* original = crud.findById(30);
+    repository.markSaved();
+    assert(!crud.insert(*original) && !repository.isDirty());
+    expectThrow<std::invalid_argument>([&] { crud.update(30, Screening(31, one, roomOne, "2026-11-01 10:00", 1)); });
+    assert(!repository.isDirty());
+    assert(crud.update(30, Screening(30, one, roomOne, "2026-11-01 12:00", 60000)));
+    assert(crud.findById(30) == original);
+    checkScreeningFilters(repository);
+    // Same index keys: changing only time/price still preserves the object address.
+    assert(crud.update(30, Screening(30, one, roomOne, "2026-11-01 14:00", 70000)));
+    checkScreeningFilters(repository);
+
+    LinkedList<const Screening*> output;
+    output.pushBack(original);
+    expectThrow<std::invalid_argument>([&] { query.filter("2026-02-30", 0, 0, output); });
+    expectThrow<std::invalid_argument>([&] { query.filter("", -1, 0, output); });
+    expectThrow<std::invalid_argument>([&] { query.filter("", 0, -1, output); });
+    assert(output.size() == 1 && *output.begin() == original);
+    for (int budget = 0; budget < 3; ++budget) {
+        allocationsBeforeFailure = budget;
+        expectThrow<std::bad_alloc>([&] { query.filter("2026-11-01", 1, 1, output); });
+        allocationsBeforeFailure = -1;
+        assert(output.size() == 1 && *output.begin() == original);
+    }
+
+    for (EntityId id : {30, 2, 19, 4, 11, 6, 1, 8}) {
+        allocationsBeforeFailure = 0;
+        assert(crud.erase(id));
+        allocationsBeforeFailure = -1;
+        checkScreeningFilters(repository);
+    }
+    assert(repository.empty() && !crud.erase(999));
+    assert(!crud.update(999, Screening(999, one, roomOne, "2026-11-01 10:00", 1)));
+
+    ScreeningRepository staged;
+    assert(staged.insert(Screening(1, two, roomTwo, "2026-11-02 10:00", 1)));
+    const Screening* prepared = staged.findById(1);
+    allocationsBeforeFailure = 0;
+    repository.replaceWith(staged);
+    repository.replaceWith(repository);
+    allocationsBeforeFailure = -1;
+    assert(repository.findById(1) == prepared && repository.nextId() == 31 && repository.isDirty());
+    checkScreeningFilters(repository);
+    checkScreeningFilters(staged);
+    repository.replaceWith(staged);
+    checkScreeningFilters(repository);
+    checkScreeningFilters(staged);
+
+    // Repeated mixed mutations catch stale postings after shared keys become empty/reappear.
+    for (int step = 0; step < 80; ++step) {
+        const EntityId id = step % 13 + 1;
+        const Screening value(id, step % 2 ? one : two, step % 3 ? roomOne : roomTwo,
+                             step % 4 ? "2026-11-01 10:00" : "2026-11-02 10:00", 1);
+        if (step % 5 == 0) repository.erase(id);
+        else if (repository.findById(id)) repository.update(id, value);
+        else repository.insert(value);
+        checkScreeningFilters(repository);
+    }
+}
+
+void testScreeningIndexRollback() {
+    std::vector<Film> films;
+    std::vector<Auditorium> rooms;
+    films.reserve(9);
+    rooms.reserve(9);
+    for (EntityId id = 1; id <= 9; ++id) {
+        films.emplace_back(id, "Film", 90);
+        rooms.emplace_back(id, "Room", 1, 1);
+    }
+    for (bool existingKey : {false, true})
+    for (bool updating : {false, true}) {
+        bool succeeded = false;
+        for (int budget = 0; budget < 500 && !succeeded; ++budget) {
+            ScreeningRepository repository;
+            for (EntityId id = 1; id <= 8; ++id)
+                assert(repository.insert(Screening(id, films[id - 1], rooms[id - 1],
+                                                    "2026-11-0" + std::to_string(id) + " 10:00", 50000)));
+            // New key forces rehash; an existing full posting forces vector growth.
+            const int target = existingKey ? 1 : 8;
+            const Screening value(updating ? 1 : 9, films[target], rooms[target],
+                                  existingKey ? "2026-11-02 10:00" : "2026-11-09 10:00", 60000);
+            const Screening* original = repository.findById(1);
+            repository.markSaved();
+            allocationsBeforeFailure = budget;
+            try {
+                succeeded = updating ? repository.update(1, value) : repository.insert(value);
+            } catch (const std::bad_alloc&) {
+                allocationsBeforeFailure = -1;
+                assert(repository.size() == 8 && repository.nextId() == 9 && !repository.isDirty());
+                assert(repository.findById(1) == original && original->filmId() == 1);
+                assert(original->auditoriumId() == 1 && original->startTime() == "2026-11-01 10:00");
+                assert(!repository.findById(9));
+            }
+            allocationsBeforeFailure = -1;
+            assert(repository.findById(1) == original);
+            checkScreeningFilters(repository);
+            if (succeeded) assert(repository.isDirty() && repository.nextId() == (updating ? 9 : 10));
+        }
+        assert(succeeded);
+    }
+}
+
 int main() {
-    static_assert(std::is_same_v<decltype(*std::declval<FilmRepository&>().begin()), const Film&>);
-    static_assert(std::is_same_v<decltype(*std::declval<const FilmRepository&>().begin()), const Film&>);
+    static_assert(std::is_base_of_v<Repository<Film, IFilmRepository>, FilmRepository>);
+    static_assert(std::is_base_of_v<Repository<Screening, IScreeningRepository>, ScreeningRepository>);
+    static_assert(std::is_same_v<decltype(&FilmRepository::findById),
+                               decltype(&Repository<Film, IFilmRepository>::findById)>);
+    static_assert(std::is_same_v<decltype(&ScreeningRepository::list),
+                               decltype(&Repository<Screening, IScreeningRepository>::list)>);
+    static_assert(!std::is_abstract_v<Repository<Film>>);
+    static_assert(!std::is_base_of_v<Repository<Film>, FilmRepository>);
+    static_assert(!std::is_base_of_v<Repository<Screening>, ScreeningRepository>);
+    static_assert(std::is_convertible_v<ScreeningRepository*, IRepository<Screening>*>);
     static_assert(std::is_same_v<decltype(*std::declval<TicketRepository&>().begin()), const Ticket&>);
     static_assert(!std::is_copy_constructible_v<FilmRepository>);
     static_assert(!std::is_copy_assignable_v<FilmRepository>);
@@ -323,5 +481,7 @@ int main() {
     testUpdateRollback();
     testPreparedReplacement();
     testCombinedFilmContract();
+    testScreeningFilter();
+    testScreeningIndexRollback();
     std::cout << "Repository checks passed\n";
 }

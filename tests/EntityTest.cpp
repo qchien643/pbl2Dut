@@ -4,11 +4,12 @@
 
 #include "entities/Auditorium.h"
 #include "entities/Film.h"
+#include "shared/errors/ApplicationError.h"
 #include "entities/Screening.h"
 #include "entities/Seat.h"
 #include "entities/Ticket.h"
-#include "helper/FieldValidation.h"
-#include "helper/DateTimeHelper.h"
+#include "shared/helpers/FieldValidation.h"
+#include "shared/helpers/DateTimeHelper.h"
 
 #include <cassert>
 #include <iostream>
@@ -69,8 +70,8 @@ void testInvalidValues() {
     expectThrow([] { Film invalid(1, "Film", -1); });
     const std::string invalidNames[] = {"", "   ", "Film|one", "Film\none", "Film\rone", "Film\tone", std::string("Film\0one", 8), std::string(1, '\x7f')};
     for (const std::string& name : invalidNames) {
-        expectThrow([&] { Film invalid(1, name, 120); });
-        expectThrow([&] { Auditorium invalid(1, name, 1, 1); });
+        expectThrow<ApplicationError>([&] { Film invalid(1, name, 120); });
+        expectThrow<ApplicationError>([&] { Auditorium invalid(1, name, 1, 1); });
     }
     expectThrow([] { Auditorium invalid(0, "Room", 1, 1); });
     expectThrow([] { Auditorium invalid(1, "Room", 0, 1); });
@@ -86,6 +87,24 @@ void testInvalidValues() {
     expectThrow([&] { Ticket invalid(0, screening, seat, "2026-11-01 10:00", 80000); });
     expectThrow([&] { Ticket invalid(1, screening, seat, "2026-11-01 10:00", -1); });
     expectThrow([&] { Ticket invalid(1, screening, otherSeat, "2026-11-01 10:00", 80000); });
+}
+
+void testDeletedFlags() {
+    assert(!Film(1, "Film", 90).isDeleted());
+    assert(!Auditorium(1, "Room", 1, 1).isDeleted());
+    Film deleted(1, "Film", 90, true);
+    Film copy = deleted;
+    assert(copy.isDeleted() && copy.normalizedTitle() == deleted.normalizedTitle());
+    Film active(2, "Other", 100);
+    std::swap(active, copy);
+    assert(active.isDeleted() && !copy.isDeleted());
+    const Auditorium room(1, "Room", 1, 1, true);
+    const Auditorium roomCopy = room;
+    assert(roomCopy.isDeleted());
+    const Seat seat(1, room, 1, 1);
+    const Screening screening(1, deleted, room, "2026-11-01 18:00", 80000);
+    const Ticket ticket(1, screening, seat, "2026-10-31 10:00", 80000);
+    assert(ticket.screening().film().isDeleted() && ticket.seat().auditorium().isDeleted());
 }
 
 void testDateTime() {
@@ -123,7 +142,7 @@ void testValidationHelpers()
     assert(field_validation::validateAndTrimName(original) == "Film name");
     assert(original == "  Film name  ");
     assert(field_validation::validateAndTrimName("A") == "A");
-    expectThrow([] { field_validation::validateAndTrimName("  |  "); });
+    expectThrow<ApplicationError>([] { field_validation::validateAndTrimName("  |  "); });
 
     assert(date_time::validateDateTime("2400-02-29 00:00") == "2400-02-29 00:00");
     expectThrow([] { date_time::validateDateTime("2200-02-29 00:00"); });
@@ -134,6 +153,7 @@ void testValidationHelpers()
 int main() {
     testValidEntities();
     testInvalidValues();
+    testDeletedFlags();
     testDateTime();
     testValidationHelpers();
     std::cout << "Entity checks passed\n";

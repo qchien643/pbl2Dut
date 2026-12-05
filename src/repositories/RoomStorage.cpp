@@ -1,4 +1,5 @@
 #include "repositories/RoomStorage.h"
+#include "shared/errors/ApplicationError.h"
 
 #include <stdexcept>
 
@@ -21,36 +22,44 @@ void RoomStorage::update(const Auditorium& room, const LinkedList<Seat>& seats)
 void RoomStorage::save(const Auditorium& room, const LinkedList<Seat>& newSeats, bool creating)
 {
     // ponytail: stage the whole seat store for atomic writes; use per-room batches if data outgrows RAM.
-    Repository<Seat> staged;
+    Repository<Seat> stagedSeats;
     for (const Seat& seat : seats_)
     {
         if (seat.auditoriumId() != room.id())
         {
-            staged.insert(seat);
+            stagedSeats.insert(seat);
         }
     }
     for (const Seat& seat : newSeats)
     {
-        if (!staged.insert(seat))
+        if (!stagedSeats.insert(seat))
         {
             throw std::invalid_argument("Duplicate seat ID");
         }
     }
     // All allocating work finishes before changing the room or existing pointers.
-    const bool saved = creating ? rooms_.insert(room) : rooms_.update(room.id(), room);
+    bool saved;
+    if (creating)
+    {
+        saved = rooms_.insert(room);
+    }
+    else
+    {
+        saved = rooms_.update(room.id(), room);
+    }
     if (!saved)
     {
-        throw std::invalid_argument("Room could not be saved");
+        throw ApplicationError(ErrorCode::WriteFailed, "Room could not be saved");
     }
     const Auditorium& storedRoom = *rooms_.findById(room.id());
-    for (const Seat& seat : staged)
+    for (const Seat& seat : stagedSeats)
     {
         if (seat.auditoriumId() == room.id())
         {
             const Seat replacement(seat.id(), storedRoom, seat.rowNumber(), seat.seatNumber());
-            staged.update(seat.id(), replacement);
+            stagedSeats.update(seat.id(), replacement);
         }
     }
-    tickets_.relinkSeats(staged);
-    seats_.replaceWith(staged);
+    tickets_.relinkSeats(stagedSeats);
+    seats_.replaceWith(stagedSeats);
 }

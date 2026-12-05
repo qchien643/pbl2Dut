@@ -1,156 +1,156 @@
-# PBL2 - Cinema Management System
+# PBL2 — Quản lý rạp chiếu phim
 
-Đồ án PBL2 quản lý rạp chiếu phim chạy offline trên một máy, viết bằng C++17 và
-Qt 6 Widgets. Dữ liệu được lưu trong năm file TXT, không dùng DBMS hoặc kết nối
-mạng. Hướng dẫn dưới đây dành cho cài đặt và chạy dự án.
+Đồ án OOP và database, viết bằng C++17 và Qt 6 Widgets. Chương trình nạp năm
+file TXT vào RAM, thao tác qua giao diện và ghi lại khi **Lưu và thoát**.
+Không cần cài DBMS hay kết nối mạng khi sử dụng.
+HashTable/Bloom dùng Polynomial prime tự viết trong `src/shared/hashing`.
+MurmurHash3 lưu kèm trong [third_party](third_party/murmurhash3/README.md) chỉ để
+đối chứng benchmark; không phải cài thêm thư viện hash trên máy thầy.
 
-## Chức năng
+## 1. Cài công cụ một lần
 
-- Quản lý phim, phòng chiếu và sơ đồ ghế.
-- Tạo, sửa, xóa và lọc suất chiếu; kiểm tra trùng lịch và thời gian nghỉ.
-- Chọn ghế, xác nhận tiền mặt và bán vé.
-- Xem toàn bộ vé bán theo ngày, tìm nhanh theo mã và tính doanh thu ngày.
-- Kiểm tra toàn vẹn dữ liệu khi mở; lưu đồng bộ năm file và giữ bản sao phục hồi.
-
-Cách vận hành xem [hướng dẫn sử dụng](docs/guides/user-guide.md); điều kiện cho phép/cấm
-xem [quy tắc nghiệp vụ](docs/requirements/business-rules.md).
-
-## Cài đặt công cụ
-
-### Ubuntu/Debian
-
-Máy cần Git, compiler C++17, CMake và Qt 6 Widgets:
+Ubuntu/Debian:
 
 ```bash
 sudo apt update
-sudo apt install -y git build-essential cmake qt6-base-dev
+sudo apt install -y git build-essential cmake qt6-base-dev python3
 ```
 
-### Windows 10/11
-
-Cài [MSYS2](https://www.msys2.org/), mở terminal **MSYS2 UCRT64** rồi chạy:
+Windows: cài [MSYS2](https://www.msys2.org/), mở **MSYS2 UCRT64** và chạy:
 
 ```bash
 pacman -Syu
 pacman -S --needed git mingw-w64-ucrt-x86_64-gcc \
     mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja \
-    mingw-w64-ucrt-x86_64-qt6-base
+    mingw-w64-ucrt-x86_64-qt6-base mingw-w64-ucrt-x86_64-python
 ```
 
-Các lệnh còn lại phải chạy trong terminal UCRT64, không chạy bằng Command Prompt.
+Trên Windows, dùng terminal UCRT64 cho các lệnh bên dưới; file chạy có đuôi
+`.exe` (Bash cũng chấp nhận lệnh không ghi đuôi).
 
-## Clone dự án
-
-Clone và vào thư mục dự án:
+## 2. Clone và build lần đầu
 
 ```bash
 git clone https://github.com/qchien643/pbl2Dut.git
 cd pbl2Dut
+cmake -S . -B .build/gui -DBUILD_GUI=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build .build/gui --parallel 2
+ctest --test-dir .build/gui --output-on-failure
 ```
 
-## Build và kiểm thử
+Riêng MSYS2, thêm `-G Ninja` vào lệnh cấu hình `cmake -S ...`.
+Có Qt và Python 3 thì đăng ký **19 bộ test**; thiếu Python thì bớt hai test.
+`SampleGenerator` kiểm tra snapshot gốc, không so thư mục backup do ứng dụng
+tạo ra. Không xóa backup chỉ để test đạt; xem [kiểm chứng](docs/06-verification.md).
+
+Mọi lệnh trong README chạy tại **thư mục gốc có `CMakeLists.txt`**, không phải
+`src/`. Nếu đang ở `src/`, chạy `cd ..` trước.
+
+## 3. Mỗi lần sử dụng
+
+Chỉ mở chương trình, không sửa code:
 
 ```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel
-ctest --test-dir build --output-on-failure
+./.build/gui/cinema
 ```
 
-Trên MSYS2 UCRT64, thêm Ninja ở bước cấu hình:
+Sau khi sửa code hoặc cập nhật từ Git, đóng ứng dụng đang chạy rồi build lại:
 
 ```bash
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build .build/gui --parallel 2
+ctest --test-dir .build/gui --output-on-failure
+./.build/gui/cinema
 ```
 
-Kết quả đúng là 12 test đều `Passed` khi có Qt/Python 3 (11 nếu không build Qt;
-thiếu Python thì bớt test sinh dữ liệu). CMake cũng tạo
-`build/compile_commands.json` để VS Code nhận các header Qt sau lần build đầu tiên.
+Không cần cấu hình lại mỗi lần. Nếu đổi máy/compiler, cài thêm Qt hoặc chưa có
+`.build/gui`, chạy lại bước cấu hình ở mục 2; không chuyển build cache giữa máy.
 
-Nếu chỉ cần kiểm thử phần lõi mà không có Qt:
+## 4. Chọn dữ liệu
+
+Không truyền tham số thì dùng **`data/sample-reviewed`**, bộ dữ liệu chính có
+1.000 phim, 6 phòng, 2.790 suất và 136.463 vé. Snapshot ngày **28/11/2026 17:03**,
+lịch sử 90 ngày và lịch sắp tới 14 ngày tính từ mốc đó, không tự dời theo ngày chạy.
+Phim/phòng có cột `is_deleted`, ban đầu đều chưa xóa. Muốn dùng bộ nhỏ:
 
 ```bash
-cmake -S . -B build -DBUILD_GUI=OFF -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel
-ctest --test-dir build --output-on-failure
+./.build/gui/cinema data/demo
 ```
 
-## Chạy chương trình
-
-Không truyền tham số, chương trình dùng trực tiếp bộ dữ liệu mẫu `data/demo`:
+Muốn thử chỉnh sửa mà giữ nguyên dữ liệu mẫu, tạo một bản sao (Linux/MSYS2):
 
 ```bash
-./build/cinema
+cinema_data_copy=$(mktemp -d /tmp/pbl2-data.XXXXXX)
+cp data/sample-reviewed/*.txt "$cinema_data_copy/"
+./.build/gui/cinema "$cinema_data_copy"
 ```
 
-Để thử mà không sửa bộ dữ liệu mẫu, truyền đường dẫn tới một bản sao:
+Thư mục dữ liệu phải tồn tại, chứa đủ `films.txt`, `auditoriums.txt`, `seats.txt`,
+`screenings.txt`, `tickets.txt`; hoặc rỗng để tạo phiên mới sau khi xác nhận.
+**Lưu và thoát sẽ ghi lại bộ dữ liệu đang mở.** Các thư mục `.cms-backup-N`
+nằm cạnh TXT là bản phục hồi, không phải build/cache; không tự ý dọn chúng.
 
-```bash
-demo_copy=$(mktemp -d /tmp/pbl2-demo.XXXXXX)
-cp data/demo/*.txt "$demo_copy/"
-./build/cinema "$demo_copy"
-```
+Tab Bán vé chỉ hiện suất tương lai; bỏ lọc ngày để xem hết suất chưa bắt đầu.
+Vé và doanh thu mặc định ngày hôm nay; chọn **28/11/2026** để xem ngày cuối có
+giao dịch trong snapshot. Bộ nhỏ `data/demo` có suất ngày `2099-01-01`.
+Đối chiếu bộ lớn tại [hướng dẫn dữ liệu](data/sample-reviewed/README.md) và
+[phụ lục dữ liệu](docs/appendix/README.md). `data/sample` là
+bộ cũ được giữ riêng, không phải bộ mặc định. Khi đã sửa/lưu bộ chính, metadata
+và báo cáo snapshot không tự cập nhật; test tái tạo chỉ áp dụng snapshot gốc.
 
-Thư mục dữ liệu phải tồn tại và chứa đủ:
+## 5. Một nơi chứa toàn bộ build
 
 ```text
-films.txt
-auditoriums.txt
-seats.txt
-screenings.txt
-tickets.txt
+.build/                 Được Git bỏ qua; không chứa dữ liệu nghiệp vụ
+├── gui/                Release có Qt: cinema, test, benchmark, CMake cache
+├── core/               Bản không Qt; chỉ tạo khi cần
+└── sanitize/           Bản kiểm tra bộ nhớ; chỉ tạo khi cần
 ```
 
-Có thể chọn thư mục rỗng để bắt đầu dữ liệu mới sau khi xác nhận. Khi thoát bình
-thường, chương trình lưu toàn bộ dữ liệu; các thư mục `.cms-backup-N` là bản sao
-phục hồi và không nên xóa khi chưa kiểm tra dữ liệu hiện tại.
-
-## Cấu trúc dự án
-
-```text
-src/
-├── DataStructures/    LinkedList, HashTable, Matrix2D tự cài đặt
-├── entities/          Mỗi entity có cặp .h/.cpp riêng
-├── repositories/      Mỗi repository có một header riêng
-├── fileio/            TextFile đọc TXT; EntityFile chuyển đổi entity
-├── helper/            Ngày giờ, kiểm tra trường dữ liệu và dựng ma trận ghế
-├── services/          Mỗi service có header và implementation riêng
-├── gui/               CinemaWindow: cửa sổ Qt Widgets
-├── database/          CinemaDatabase: sở hữu repository, nạp và lưu dữ liệu
-└── main.cpp           Điểm khởi động chương trình
-tests/                 Các bộ CTest và script kiểm tra tài liệu/dữ liệu mẫu
-data/demo/             Bộ dữ liệu mẫu
-data/sample/           1.000 phim, 20 phòng, 2.000 ghế/suất và 5.000 vé
-tools/                 Sinh dữ liệu lớn và benchmark tìm tên
-docs/design/           Thiết kế dữ liệu, lớp, service và TXT
-docs/requirements/     Yêu cầu sản phẩm và danh mục quy tắc nghiệp vụ
-docs/diagrams/         Bảy sơ đồ; mỗi hình có README.md giải thích
-docs/guides/           Hướng dẫn sử dụng, ảnh Qt và lộ trình vấn đáp
-docs/testing/          Đối chiếu yêu cầu, nghiệp vụ và kiểm thử
-```
-
-Kiến trúc và ownership xem [thiết kế lớp](docs/design/class-design.md);
-luồng từng hàm xem [thiết kế service](docs/design/service-design.md).
-
-## Tài liệu
-
-- [Mục lục tài liệu OOP và database](docs/README.md)
-- [Lộ trình đọc code và vấn đáp 1:1](docs/guides/study-guide.md)
-- [Hướng dẫn sử dụng năm tab](docs/guides/user-guide.md)
-- [Feature map từng tab: tìm kiếm, bộ lọc và nội dung thảo luận](docs/design/ui-feature-map.md)
-- [Bảy sơ đồ: kiến trúc, UML, DI/DIP, ERD và luồng xử lý](docs/diagrams/README.md)
-- [Đối chiếu triển khai và kiểm thử](docs/testing/verification.md)
-- [Bộ dữ liệu lớn và cách chạy](data/sample/README.md)
-- [Thiết kế index tên phim](docs/design/film-name-search.md)
-- [Benchmark index so với tra tên tuần tự](docs/testing/film-search-benchmark.md)
-
-## Xử lý lỗi thường gặp
-
-`Could not find Qt6`:
+Không tạo thêm `build-direct`, `build-sanitize` hoặc build bên trong `src/`.
+Không dùng chung một build cache cho cấu hình có Qt và không Qt.
+Muốn làm sạch file biên dịch mà giữ cấu hình:
 
 ```bash
-sudo apt install qt6-base-dev
-cmake -S . -B build -DBUILD_GUI=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build .build/gui --target clean
+cmake --build .build/gui --parallel 2
 ```
 
-VS Code gạch đỏ các dòng `#include <Q...>`: build dự án một lần, sau đó chạy
-`C/C++: Reset IntelliSense Database` hoặc `Developer: Reload Window`.
+Nếu máy không có Qt và chỉ muốn kiểm tra lõi:
+
+```bash
+cmake -S . -B .build/core -DBUILD_GUI=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build .build/core --parallel 2
+ctest --test-dir .build/core --output-on-failure
+```
+
+Bản này có 18 test khi có Python và **không tạo file `cinema`**. Cách chạy
+sanitizer nằm trong [chương kiểm chứng](docs/06-verification.md).
+
+## 6. Cấu trúc và tài liệu
+
+| Thư mục | Nội dung |
+|---|---|
+| `src/entities/` | Các entity; mỗi lớp có file riêng |
+| `src/repositories/` | Interface, kho RAM và index tìm kiếm |
+| `src/services/` | Nghiệp vụ danh mục, suất chiếu, vé và SeatMap |
+| `src/persistence/` | Sở hữu kho; nạp/lưu TXT và phục hồi |
+| `src/shared/` | Bốn nhóm dùng chung: `data_structures`, `hashing`, `errors`, `helpers` |
+| `src/gui/`, `src/main.cpp` | Giao diện Qt, thông báo lỗi và khởi động |
+| `data/` | Dữ liệu demo và mẫu lớn |
+| `tests/`, `tools/` | Kiểm thử, sinh dữ liệu và benchmark |
+| `docs/` | Sáu chương theo luồng đọc; sơ đồ và phụ lục số liệu |
+
+Đọc [sáu chương theo thứ tự](docs/README.md): sản phẩm → dữ liệu → OOP →
+luồng xử lý/contract → thuật toán → kiểm chứng/vấn đáp. Sơ đồ đặt trong đúng
+chương; số liệu lịch sử ở [phụ lục](docs/appendix/README.md).
+
+## 7. Lỗi thường gặp
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| `src does not appear to contain CMakeLists.txt` | Về thư mục gốc rồi chạy lệnh cấu hình ở mục 2 |
+| Không có `cinema` | Build `.build/gui` với `BUILD_GUI=ON`; không chạy đường dẫn `./build/cinema` cũ |
+| `Could not find Qt6` | Cài `qt6-base-dev` trên Ubuntu hoặc Qt UCRT64 trên MSYS2, rồi cấu hình lại |
+| VS Code gạch đỏ include Qt | Build GUI một lần; `.vscode/settings.json` trỏ vào `.build/gui/compile_commands.json`. Sau đó Reload Window |
+
+Kiểm tra liên kết tài liệu: `python3 tests/check_docs.py`.

@@ -2,7 +2,7 @@
 #undef NDEBUG
 #endif
 
-#include "DataStructures/Matrix2D.h"
+#include "shared/data_structures/Matrix2D.h"
 
 #include <cassert>
 #include <iostream>

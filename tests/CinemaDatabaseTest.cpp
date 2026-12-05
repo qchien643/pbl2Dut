@@ -2,9 +2,9 @@
 #undef NDEBUG
 #endif
 
-#include "database/CinemaDatabase.h"
-#include "fileio/EntityFile.h"
-#include "fileio/TextFile.h"
+#include "persistence/CinemaDatabase.h"
+#include "persistence/EntityFile.h"
+#include "persistence/TextFile.h"
 #include "services/CatalogService.h"
 #include "services/ScreeningService.h"
 #include "services/TicketService.h"
@@ -113,6 +113,8 @@ void populate(CinemaDatabase& data) {
 void assertOriginal(const CinemaDatabase& data) {
     assert(data.isReady() && !data.isDirty());
     assert(data.films.size() == 1 && data.films.findById(1)->title() == u8"Phim Vi\u1ec7t");
+    assert(data.films.titleExistsExact(u8"Phim Vi\u1ec7t"));
+    assert(!data.films.titleExistsExact(u8"Phim Vi\u1ec7t", 1));
     assert(data.rooms.size() == 2 && data.seats.size() == 5);
     assert(data.screenings.size() == 2 && data.tickets.size() == 1);
     assert(data.seats.findById(4)->rowNumber() == 2);
@@ -153,9 +155,16 @@ void testEmptyAndRoundTrip() { // FR-DATA-07/10, SAT-08/16.
     CinemaDatabase next(directory.path);
     next.load();
     assert(next.films.size() == 2 && next.films.findById(1)->title() == "New title");
+    assert(next.films.titleExistsExact("New title") && next.films.titleExistsExact("New film"));
+    assert(!next.films.titleExistsExact(u8"Phim Vi\u1ec7t"));
     LinkedList<const Film*> indexedFilms;
     next.films.searchTitle("new title", indexedFilms);
     assert(indexedFilms.size() == 1 && (*indexedFilms.begin())->id() == 1);
+    LinkedList<const Screening*> indexedScreenings;
+    next.screenings.filter("2020-01-02", 1, 1, indexedScreenings);
+    assert(indexedScreenings.size() == 1 && *indexedScreenings.begin() == next.screenings.findById(1));
+    next.screenings.filter("2020-01-03", 1, 1, indexedScreenings);
+    assert(indexedScreenings.size() == 1 && *indexedScreenings.begin() == next.screenings.findById(2));
     assert(next.rooms.size() == 1 && next.seats.size() == 4 && !next.seats.findById(5));
     assert(next.films.nextId() == 3 && next.seats.nextId() == 5);
     const auto unchanged = read(directory.path / "tickets.txt");
@@ -225,6 +234,7 @@ void testBadInput() { // FR-DATA-04, SAT-13/14.
         expectError([&] { data.load(true); }, test.message);
         assert(!data.isReady() && !data.isDirty());
         assert(data.films.empty() && data.rooms.empty() && data.seats.empty());
+        assert(!data.films.titleExistsExact(u8"Phim Vi\u1ec7t"));
         assert(data.screenings.empty() && data.tickets.empty());
         assert(data.films.nextId() == 1 && data.tickets.nextId() == 1);
         expectError([&] { data.save(); }, "before saving");
@@ -316,6 +326,71 @@ void testNamedRowsAndEntityFile() {
     assert(missingColumn);
 }
 
+void testSoftDeletePersistence() {
+    TemporaryDirectory directory;
+    CinemaDatabase data(directory.path);
+    populate(data);
+    CatalogService catalog(data.films, data.rooms, data.seats, data.screenings, data.roomStorage);
+    catalog.softDeleteFilm(1);
+    catalog.softDeleteRoom(1);
+    data.save();
+    assert(read(directory.path / "films.txt").find("is_deleted\n") != std::string::npos);
+    CinemaDatabase reopened(directory.path);
+    reopened.load();
+    assertOriginal(reopened);
+    assert(reopened.films.findById(1)->isDeleted() && reopened.rooms.findById(1)->isDeleted());
+    assert(!reopened.rooms.findById(2)->isDeleted());
+    // Reordered new columns and mixed old/new tables must both load.
+    write(directory.path / "films.txt",
+          u8"is_deleted|title|film_id|duration_minutes\n1|Phim Việt|1|120\n");
+    CinemaDatabase reordered(directory.path);
+    reordered.load();
+    assert(reordered.films.findById(1)->isDeleted());
+    write(directory.path / "auditoriums.txt",
+          u8"seats_per_row|name|auditorium_id|row_count\n2|Phòng 1|1|2\n1|Room 2|2|1\n");
+    CinemaDatabase mixed(directory.path);
+    mixed.load();
+    assert(mixed.films.findById(1)->isDeleted() && !mixed.rooms.findById(1)->isDeleted());
+    write(directory.path / "films.txt", u8"film_id|title|duration_minutes\n1|Phim Việt|120\n");
+    write(directory.path / "auditoriums.txt",
+          u8"is_deleted|seats_per_row|name|auditorium_id|row_count\n1|2|Phòng 1|1|2\n0|1|Room 2|2|1\n");
+    CinemaDatabase reverseMixed(directory.path);
+    reverseMixed.load();
+    assert(!reverseMixed.films.findById(1)->isDeleted() && reverseMixed.rooms.findById(1)->isDeleted());
+    reverseMixed.save();
+    CinemaDatabase invalid(directory.path);
+    for (const std::string flag : {"", "true", "01", "-1", "2", " 1", "1 "}) {
+        write(directory.path / "films.txt",
+              "film_id|title|duration_minutes|is_deleted\n1|Film|120|" + flag + "\n");
+        expectError([&] { invalid.load(); }, "is_deleted must be 0 or 1");
+        assert(invalid.films.empty() && invalid.rooms.empty() && !invalid.isReady());
+    }
+    write(directory.path / "films.txt", u8"film_id|title|duration_minutes\n1|Phim Việt|120\n");
+    for (const std::string flag : {"", "true", "01", "-1", "2", " 1", "1 "}) {
+        write(directory.path / "auditoriums.txt",
+              "auditorium_id|name|row_count|seats_per_row|is_deleted\n1|Room|2|2|" + flag + "\n");
+        expectError([&] { invalid.load(); }, "is_deleted must be 0 or 1");
+        assert(invalid.films.empty() && invalid.rooms.empty() && !invalid.isReady());
+    }
+    for (const std::string header : {"is_deleted|title|duration_minutes",
+                                      "film_id|title|is_deleted|is_deleted",
+                                      "film_id|title|duration_minutes|is_deleted|extra"}) {
+        write(directory.path / "films.txt", header + "\n");
+        expectError([&] { invalid.load(); }, "Incorrect header");
+    }
+
+    TemporaryDirectory empty;
+    CinemaDatabase blank(empty.path);
+    blank.load(true);
+    blank.save();
+    CinemaDatabase modernEmpty(empty.path);
+    modernEmpty.load();
+    write(empty.path / "films.txt", "duration_minutes|film_id|title\n");
+    CinemaDatabase legacyEmpty(empty.path);
+    legacyEmpty.load();
+    assert(legacyEmpty.films.empty() && legacyEmpty.rooms.empty() && !legacyEmpty.isDirty());
+}
+
 void testFileSetAndEncoding() {
     TemporaryDirectory directory;
     CinemaDatabase original(directory.path);
@@ -389,12 +464,15 @@ void testSaveFailures() { // FR-DATA-08/09, SAT-15 (storage half).
                 CatalogService catalog(data.films, data.rooms, data.seats,
                                        data.screenings, data.roomStorage);
                 catalog.updateFilm(1, "Changed", 120);
+                catalog.softDeleteFilm(1);
+                catalog.softDeleteRoom(1);
                 failurePhase = phase;
                 failureIndex = index;
                 CinemaDatabaseTestAccess::hook(data, failFileStep);
                 expectError([&] { data.save(); }, "disk state restored");
                 assert(data.isReady() && data.isDirty() && !data.needsManualRecovery());
                 assert(data.films.findById(1)->title() == "Changed" && data.tickets.size() == 1);
+                assert(data.films.findById(1)->isDeleted() && data.rooms.findById(1)->isDeleted());
                 assert(fs::exists(directory.path / ".cms-save"));
                 for (std::size_t i = 0; i < 5; ++i) {
                     if (firstSave) {
@@ -414,6 +492,7 @@ void testSaveFailures() { // FR-DATA-08/09, SAT-15 (storage half).
                 CinemaDatabase saved(directory.path);
                 saved.load();
                 assert(saved.films.findById(1)->title() == "Changed");
+                assert(saved.films.findById(1)->isDeleted() && saved.rooms.findById(1)->isDeleted());
             }
         }
     }
@@ -532,7 +611,10 @@ void testAllocationFailures() {
         try {
             std::ofstream output = fileio::openOutput(
                 directory.path / "temporary.txt", fileio::filmHeader);
-            for (const Film& film : original.films) {
+            LinkedList<const Film*> records;
+            original.films.list(records);
+            for (const Film* record : records) {
+                const Film& film = *record;
                 fileio::writeFilm(output, film);
             }
             output.close();
@@ -576,13 +658,22 @@ void testDemoData() {
     assert(data.tickets.size() == recordCount("tickets.txt") && !data.isDirty());
 }
 
+void testTextFieldSplitting() {
+    assert(fileio::splitFields("") == std::vector<std::string>{""});
+    assert(fileio::splitFields("A") == std::vector<std::string>{"A"});
+    assert(fileio::splitFields("|A||") == (std::vector<std::string>{"", "A", "", ""}));
+    assert(fileio::splitFields("A|B") == (std::vector<std::string>{"A", "B"}));
+}
+
 int main() {
     static_assert(!std::is_copy_constructible_v<CinemaDatabase>);
     static_assert(!std::is_move_constructible_v<CinemaDatabase>);
+    testTextFieldSplitting();
     testEmptyAndRoundTrip();
     testBadInput();
     testSchedulingRulesBelongToService();
     testNamedRowsAndEntityFile();
+    testSoftDeletePersistence();
     testFileSetAndEncoding();
     testSaveFailures();
     testFailedRecoveryAndValidation();

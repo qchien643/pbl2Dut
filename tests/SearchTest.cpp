@@ -2,9 +2,9 @@
 #undef NDEBUG
 #endif
 
-#include "search/SequentialSearch.h"
-#include "search/TextSearch.h"
-#include "search/TrigramIndex.h"
+#include "shared/helpers/SequentialSearch.h"
+#include "shared/helpers/TextSearch.h"
+#include "repositories/TrigramIndex.h"
 #include "entities/Auditorium.h"
 
 #include <cassert>
@@ -139,8 +139,39 @@ void testScanDifferentColumnsAndTypes()
     assert(selected.empty());
 }
 
+void testWordMatchingRules()
+{
+    struct MatchCase {
+        std::u32string title;
+        std::u32string query;
+        bool expected;
+    };
+    const MatchCase cases[] = {
+        {U"avatar", U"avat", true},             // Substring, not a whole-word edit.
+        {U"avatar", U"avatr", true},            // Missing character.
+        {U"avatar", U"avataar", true},          // Extra character.
+        {U"avatar", U"avator", true},           // Replaced character.
+        {U"abcdef", U"abcedf", true},           // Adjacent transposition, common abc.
+        {U"abcd", U"abdc", false},              // One edit, but no common trigram.
+        {U"abcxyzdef", U"abcdef", false},       // Common trigrams are not sufficient.
+        {U"avatar blue moon", U"moon avatr", true},
+        {U"avatar blue moon", U"moon unknown", false},
+        {U"avatar", U"", false},
+        {U"", U"avatar", false},
+        {U"東京映画", U"東京映", true}
+    };
+    for (const MatchCase& example : cases)
+    {
+        const auto words = text_search::queryWords(example.query);
+        assert(text_search::matches(example.title, words) == example.expected);
+    }
+    assert(text_search::queryWords(U"moon avatar moon")
+           == (std::vector<std::u32string>{U"avatar", U"moon"}));
+}
+
 int main()
 {
     testIndependentColumns();
     testScanDifferentColumnsAndTypes();
+    testWordMatchingRules();
 }

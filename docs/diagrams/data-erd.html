@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ERD: khóa ngoại, bội số và những ràng buộc phải kiểm — PBL2</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+* { box-sizing:border-box; }
+body { margin:0; padding:32px; background:#f5f5f5; color:#2d3142; font-family:'Geist',system-ui,sans-serif; }
+.frame { width:100%; max-width:1360px; min-width:0; margin:auto; }
+h1 { font-family:'Instrument Serif','Noto Serif',serif; font-size:36px; font-weight:400; line-height:1.2; margin:12px 0 20px; }
+h2 { font-size:22px; line-height:1.4; margin:0 0 12px; }
+p,li,td,th { font-size:16px; line-height:1.7; overflow-wrap:anywhere; } p { max-width:1120px; }
+.eyebrow { color:#4f5d75; font:12px 'Geist Mono',ui-monospace,monospace; letter-spacing:.08em; }
+section { margin:40px 0; padding-top:24px; border-top:1px solid #bfc0c0; }
+.diagram-container { width:100%; overflow-x:auto; margin:20px 0; }
+svg { width:100%; min-width:1280px; display:block; }
+svg .step-title { font:600 16px 'Geist',system-ui,sans-serif; fill:#2d3142; }
+svg .step-body { font:400 16px 'Geist',system-ui,sans-serif; fill:#2d3142; }
+svg .step-code,svg .edge-label { font:400 12px 'Geist Mono',ui-monospace,monospace; fill:#4f5d75; }
+svg .name { font:600 14px 'Geist',system-ui,sans-serif; fill:#2d3142; }
+svg .code { font:400 12px 'Geist Mono',ui-monospace,monospace; fill:#4f5d75; }
+svg .label,svg .tag { font:400 8px 'Geist Mono',ui-monospace,monospace; fill:#5a6580; }
+code { font-family:'Geist Mono',ui-monospace,monospace; font-size:.88em; }
+a { color:#2e5aa8; text-underline-offset:3px; }
+nav { display:flex; flex-wrap:wrap; gap:12px 24px; margin:24px 0; }
+.explanation { margin:12px 0; }.source { color:#4f5d75; font-size:14px; }
+table { border-collapse:collapse; width:100%; max-width:1200px; margin:20px 0; }
+td,th { text-align:left; vertical-align:top; border-bottom:1px solid #bfc0c0; padding:12px; }
+footer { margin-top:32px; border-top:1px solid #bfc0c0; padding:20px 0; font-size:14px; line-height:1.7; color:#4f5d75; }
+@media(max-width:600px) { body { padding:16px; } h1 { font-size:28px; } }
+@media print { .diagram-container { overflow-x:visible; } svg { min-width:0; } }
+</style>
+</head>
+<body>
+<main class="frame">
+<p class="eyebrow">PBL2 · data-erd · 05/12/2026 · đọc theo mã nguồn</p>
+<h1>ERD: khóa ngoại, bội số và những ràng buộc phải kiểm</h1>
+<p>Đọc quan hệ trước, sau đó xem điều mà riêng PK/FK chưa diễn đạt đủ. Không đồng nhất lược đồ dữ liệu với cấu trúc bộ nhớ.</p>
+<nav aria-label="Các phần trong trang">
+<a href="#relations">1. Đọc đường quan hệ</a>
+<a href="#constraints">2. Ràng buộc ngoài đường FK</a>
+</nav>
+<section id="relations">
+<h2>1. Một đường quan hệ trên ERD nói điều gì?</h2>
+<p>Đây là lược đồ logic của các file TXT, không phải bảng SQL do DBMS thực thi. Tên cột giữ đúng để đối chiếu header và reader/writer.</p>
+<div class="diagram-container">
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="data-erd-title data-erd-desc">
+<title id="data-erd-title">Năm bảng và PK/FK</title>
+<desc id="data-erd-desc">Film, Auditorium, Seat, Screening và Ticket có năm quan hệ bắt buộc từ con tới cha.</desc>
+<defs>
+<marker id="data-erd-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#4f5d75"/>
+</marker>
+<marker id="data-erd-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#bf4520"/>
+</marker>
+<marker id="data-erd-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#2e5aa8"/>
+</marker>
+<marker id="data-erd-triangle" markerWidth="14" markerHeight="12" refX="13" refY="6" orient="auto">
+<polygon points="1 1,13 6,1 11" fill="#f5f5f5" stroke="#4f5d75"/>
+</marker>
+<marker id="data-erd-open" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+<path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#4f5d75"/>
+</marker>
+<marker id="data-erd-compose" markerWidth="14" markerHeight="10" refX="13" refY="5" orient="auto">
+<polygon points="1 5,7 1,13 5,7 9" fill="#2d3142" stroke="#2d3142"/>
+</marker>
+<marker id="data-erd-aggregate" markerWidth="14" markerHeight="10" refX="13" refY="5" orient="auto">
+<polygon points="1 5,7 1,13 5,7 9" fill="#f5f5f5" stroke="#2d3142"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1280" height="720" rx="6" fill="#f5f5f5" stroke="none"/>
+<path d="M 380 144 L 480 144" fill="none" stroke="#4f5d75" stroke-width="1.2"/>
+<rect x="388" y="124" width="24" height="12" rx="2" fill="#f5f5f5" stroke="none"/>
+<text x="400" y="134" class="label" text-anchor="middle">1</text>
+<rect x="436" y="124" width="40" height="12" rx="2" fill="#f5f5f5" stroke="none"/>
+<text x="456" y="134" class="label" text-anchor="middle">0..*</text>
+<path d="M 800 164 L 900 164" fill="none" stroke="#4f5d75" stroke-width="1.2"/>
+<rect x="808" y="144" width="24" height="12" rx="2" fill="#f5f5f5" stroke="none"/>
+<text x="820" y="154" class="label" text-anchor="middle">1</text>
+<rect x="856" y="144" width="40" height="12" rx="2" fill="#f5f5f5" stroke="none"/>
+<text x="876" y="154" class="label" text-anchor="middle">0..*</text>
+<path d="M 380 432 H 632 Q 640 432 640 424 V 244" fill="none" stroke="#4f5d75" stroke-width="1.2"/>
+<rect x="396" y="412" width="24" height="12" rx="2" fill="#f5f5f5" stroke="none"/>
+<text x="408" y="422" class="label" text-anchor="middle">1</text>
+<rect x="648" y="270" width="40" height="12" rx="2" fill="#f5f5f5" stroke="none"/>
+<text x="668" y="280" class="label" text-anchor="middle">0..*</text>
+<path d="M 380 508 L 900 508" fill="none" stroke="#4f5d75" stroke-width="1.2"/>
+<rect x="396" y="488" width="24" height="12" rx="2" fill="#f5f5f5" stroke="none"/>
+<text x="408" y="498" class="label" text-anchor="middle">1</text>
+<rect x="852" y="488" width="40" height="12" rx="2" fill="#f5f5f5" stroke="none"/>
+<text x="872" y="498" class="label" text-anchor="middle">0..*</text>
+<path d="M 1040 244 L 1040 400" fill="none" stroke="#4f5d75" stroke-width="1.2"/>
+<rect x="1048" y="274" width="40" height="12" rx="2" fill="#f5f5f5" stroke="none"/>
+<text x="1068" y="284" class="label" text-anchor="middle">0..*</text>
+<rect x="1048" y="380" width="24" height="12" rx="2" fill="#f5f5f5" stroke="none"/>
+<text x="1060" y="390" class="label" text-anchor="middle">1</text>
+<rect x="80" y="80" width="300" height="144" rx="6" fill="#fff" stroke="#2d3142"/>
+<text x="96" y="110" class="name" text-anchor="start">Film</text>
+<line x1="80" y1="128" x2="380" y2="128" stroke="#bfc0c0"/>
+<text x="96" y="152" class="code" text-anchor="start"># film_id : int64</text>
+<text x="96" y="172" class="code" text-anchor="start">title : UTF-8</text>
+<text x="96" y="192" class="code" text-anchor="start">duration_minutes : int64</text>
+<text x="96" y="212" class="code" text-anchor="start">is_deleted : bool</text>
+<rect x="480" y="80" width="320" height="164" rx="6" fill="#f7e8e3" stroke="#bf4520"/>
+<text x="496" y="110" class="name" text-anchor="start">Screening</text>
+<line x1="480" y1="128" x2="800" y2="128" stroke="#bfc0c0"/>
+<text x="496" y="152" class="code" text-anchor="start"># screening_id : int64</text>
+<text x="496" y="172" class="code" text-anchor="start">→ film_id</text>
+<text x="496" y="192" class="code" text-anchor="start">→ auditorium_id</text>
+<text x="496" y="212" class="code" text-anchor="start">start_time : datetime</text>
+<text x="496" y="232" class="code" text-anchor="start">ticket_price : int64</text>
+<rect x="900" y="80" width="300" height="164" rx="6" fill="#fff" stroke="#2d3142"/>
+<text x="916" y="110" class="name" text-anchor="start">Ticket</text>
+<line x1="900" y1="128" x2="1200" y2="128" stroke="#bfc0c0"/>
+<text x="916" y="152" class="code" text-anchor="start"># ticket_id : int64</text>
+<text x="916" y="172" class="code" text-anchor="start">→ screening_id</text>
+<text x="916" y="192" class="code" text-anchor="start">→ seat_id</text>
+<text x="916" y="212" class="code" text-anchor="start">sold_at : datetime</text>
+<text x="916" y="232" class="code" text-anchor="start">unit_price : int64</text>
+<rect x="80" y="400" width="300" height="164" rx="6" fill="#fff" stroke="#2d3142"/>
+<text x="96" y="430" class="name" text-anchor="start">Auditorium</text>
+<line x1="80" y1="448" x2="380" y2="448" stroke="#bfc0c0"/>
+<text x="96" y="472" class="code" text-anchor="start"># auditorium_id : int64</text>
+<text x="96" y="492" class="code" text-anchor="start">name : UTF-8</text>
+<text x="96" y="512" class="code" text-anchor="start">row_count : int64</text>
+<text x="96" y="532" class="code" text-anchor="start">seats_per_row : int64</text>
+<text x="96" y="552" class="code" text-anchor="start">is_deleted : bool</text>
+<rect x="900" y="400" width="300" height="144" rx="6" fill="#fff" stroke="#2d3142"/>
+<text x="916" y="430" class="name" text-anchor="start">Seat</text>
+<line x1="900" y1="448" x2="1200" y2="448" stroke="#bfc0c0"/>
+<text x="916" y="472" class="code" text-anchor="start"># seat_id : int64</text>
+<text x="916" y="492" class="code" text-anchor="start">→ auditorium_id</text>
+<text x="916" y="512" class="code" text-anchor="start">row_number : int64</text>
+<text x="916" y="532" class="code" text-anchor="start">seat_number : int64</text>
+<line x1="40" y1="652" x2="1240" y2="652" stroke="#bfc0c0"/>
+<text x="40" y="680" class="code" text-anchor="start"># = PK; → = FK; mỗi con đúng 1 cha, mỗi cha 0..* con. TXT không tự thực thi constraint.</text>
+</svg>
+</div>
+<p class="explanation">Auditorium–Seat: mỗi Seat bắt buộc thuộc đúng một phòng; một phòng có thể được nhiều ghế tham chiếu. Ngoài bội số trên hình, bộ dữ liệu còn phải có đủ row_count × seats_per_row vị trí, không trùng và không vượt kích thước.</p>
+<p class="explanation">Screening có FK film_id và auditorium_id; Ticket có FK screening_id và seat_id. FK ghế không tự chứng minh ghế đúng phòng của suất: service/database phải kiểm thêm điều kiện này.</p>
+<p class="explanation"># là PK; mũi tên trong danh sách cột là FK. int64/datetime/bool là miền logic: TXT chứa chuỗi, is_deleted ghi 0/1 và giờ ghi YYYY-MM-DD HH:MM. Không có SQL engine tự kiểm các điều kiện.</p>
+<p class="source">Đối chiếu mã: <a href="../../src/persistence/EntityFile.cpp">Header và reader/writer</a> · <a href="../../src/persistence/CinemaDatabase.cpp">Validate bộ dữ liệu</a>
+</p>
+</section>
+<section id="constraints">
+<h2>2. Những điều PK/FK chưa thể hiện hết</h2>
+<p>Đọc từng ràng buộc để biết ai phải kiểm nó; đường ERD không thay cho nghiệp vụ.</p>
+<p class="explanation">
+<table>
+<thead>
+<tr>
+<th>Ràng buộc</th>
+<th>Ý nghĩa và nơi kiểm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PK mỗi bảng</td>
+<td>ID dương; Repository từ chối ID trùng, load bổ sung tên file/dòng khi báo lỗi.</td>
+</tr>
+<tr>
+<td>FK bắt buộc</td>
+<td>EntityFile tra hash ID cha trước khi tạo con. validate kiểm pointer đúng bản ghi trong kho, không chỉ cùng ID.</td>
+</tr>
+<tr>
+<td>UNIQUE phòng/hàng/ghế</td>
+<td>Ghế đúng vị trí và duy nhất; tổng ghế đủ cả hình chữ nhật.</td>
+</tr>
+<tr>
+<td>UNIQUE suất/ghế</td>
+<td>Một ghế chỉ bán một lần trong một suất; cùng seat_id ở suất khác vẫn hợp lệ.</td>
+</tr>
+<tr>
+<td>Vé và thời gian</td>
+<td>sold_at phải trước start_time; unit_price là giá chốt, dùng cho doanh thu theo ngày bán.</td>
+</tr>
+<tr>
+<td>Xóa mềm</td>
+<td>Chỉ Film/Auditorium có cờ; giữ PK/FK, không đổi FK thành null hoặc bản ghi mặc định.</td>
+</tr>
+<tr>
+<td>Index dẫn xuất</td>
+<td>Hash PK ở mọi kho; Film có trigram/Bloom, Screening có hash ngày/phim/phòng. Không ghi các index vào TXT.</td>
+</tr>
+</tbody>
+</table>
+</p>
+<p class="explanation">Không chép tên phim/phòng vào Ticket; đọc qua association nên tên phản ánh hiện tại. Giá vé đã chốt không đổi theo giá suất. Không lưu dữ liệu suy ra như sức chứa, endTime, sold hoặc tổng ngày.</p>
+<p class="explanation">Đọc tiếp <a href="txt-lifecycle.html#resolve-fk">ví dụ chuyển FK thành con trỏ</a> và <a href="entities-uml.html">UML entity</a>: cùng một quan hệ nhưng ID là biểu diễn trên file, còn con trỏ là biểu diễn trong RAM.</p>
+</section>
+<footer>
+<a href="../02-data.md">Chương giải thích và mã nguồn</a> · <a href="../README.md">Mục lục tài liệu</a>
+<br>Diagram Design · 1280×720 · hình chi tiết dùng chữ 16/12 px; kéo ngang từng hình trên màn hình nhỏ. Giữ phong cách đã duyệt, Google Fonts có font hệ thống dự phòng.</footer>
+</main>
+</body>
+</html>

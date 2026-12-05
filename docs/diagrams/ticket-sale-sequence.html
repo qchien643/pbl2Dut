@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bán vé: tra kho, kiểm điều kiện, tạo node và cập nhật UI — PBL2</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+* { box-sizing:border-box; }
+body { margin:0; padding:32px; background:#f5f5f5; color:#2d3142; font-family:'Geist',system-ui,sans-serif; }
+.frame { width:100%; max-width:1360px; min-width:0; margin:auto; }
+h1 { font-family:'Instrument Serif','Noto Serif',serif; font-size:36px; font-weight:400; line-height:1.2; margin:12px 0 20px; }
+h2 { font-size:22px; line-height:1.4; margin:0 0 12px; }
+p,li,td,th { font-size:16px; line-height:1.7; overflow-wrap:anywhere; } p { max-width:1120px; }
+.eyebrow { color:#4f5d75; font:12px 'Geist Mono',ui-monospace,monospace; letter-spacing:.08em; }
+section { margin:40px 0; padding-top:24px; border-top:1px solid #bfc0c0; }
+.diagram-container { width:100%; overflow-x:auto; margin:20px 0; }
+svg { width:100%; min-width:1280px; display:block; }
+svg .step-title { font:600 16px 'Geist',system-ui,sans-serif; fill:#2d3142; }
+svg .step-body { font:400 16px 'Geist',system-ui,sans-serif; fill:#2d3142; }
+svg .step-code,svg .edge-label { font:400 12px 'Geist Mono',ui-monospace,monospace; fill:#4f5d75; }
+svg .name { font:600 14px 'Geist',system-ui,sans-serif; fill:#2d3142; }
+svg .code { font:400 12px 'Geist Mono',ui-monospace,monospace; fill:#4f5d75; }
+svg .label,svg .tag { font:400 8px 'Geist Mono',ui-monospace,monospace; fill:#5a6580; }
+code { font-family:'Geist Mono',ui-monospace,monospace; font-size:.88em; }
+a { color:#2e5aa8; text-underline-offset:3px; }
+nav { display:flex; flex-wrap:wrap; gap:12px 24px; margin:24px 0; }
+.explanation { margin:12px 0; }.source { color:#4f5d75; font-size:14px; }
+table { border-collapse:collapse; width:100%; max-width:1200px; margin:20px 0; }
+td,th { text-align:left; vertical-align:top; border-bottom:1px solid #bfc0c0; padding:12px; }
+footer { margin-top:32px; border-top:1px solid #bfc0c0; padding:20px 0; font-size:14px; line-height:1.7; color:#4f5d75; }
+@media(max-width:600px) { body { padding:16px; } h1 { font-size:28px; } }
+@media print { .diagram-container { overflow-x:visible; } svg { min-width:0; } }
+</style>
+</head>
+<body>
+<main class="frame">
+<p class="eyebrow">PBL2 · ticket-sale-sequence · 05/12/2026 · đọc theo mã nguồn</p>
+<h1>Bán vé: tra kho, kiểm điều kiện, tạo node và cập nhật UI</h1>
+<p>Preview và sell là hai lần kiểm khác nhau. Các hình giữ rõ repository được gọi, association được đọc, thời điểm insert và những dữ liệu UI phải truy vấn lại.</p>
+<nav aria-label="Các phần trong trang">
+<a href="#preview">Preview</a>
+<a href="#sell">Sau xác nhận, sell kiểm lại rồi mới tạo vé</a>
+<a href="#refresh">UI nhận mã vé rồi cập nhật ghế và báo cáo</a>
+</nav>
+<section id="preview">
+<h2>1. Preview gọi đúng những kho nào?</h2>
+<p>Hình là đường thành công của preview, từ trên xuống theo thời gian. Tách riêng kho suất, ghế và vé thay cho một khối Repositories gộp.</p>
+<div class="diagram-container">
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ticket-sale-sequence-preview-title ticket-sale-sequence-preview-desc">
+<title id="ticket-sale-sequence-preview-title">Preview tra từng repository, chưa tạo vé</title>
+<desc id="ticket-sale-sequence-preview-desc">UI gọi preview; service tra hash ID suất và ghế rồi scan vé để kiểm khả dụng, trả chi tiết mượn mà không giữ chỗ.</desc>
+<defs>
+<marker id="ticket-sale-sequence-preview-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#4f5d75"/>
+</marker>
+<marker id="ticket-sale-sequence-preview-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#bf4520"/>
+</marker>
+<marker id="ticket-sale-sequence-preview-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#2e5aa8"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1280" height="720" fill="#f5f5f5"/>
+<line x1="140" y1="120" x2="140" y2="624" stroke="#4f5d75" stroke-dasharray="3,3" stroke-width="1"/>
+<line x1="380" y1="120" x2="380" y2="624" stroke="#4f5d75" stroke-dasharray="3,3" stroke-width="1"/>
+<line x1="620" y1="120" x2="620" y2="624" stroke="#4f5d75" stroke-dasharray="3,3" stroke-width="1"/>
+<line x1="860" y1="120" x2="860" y2="624" stroke="#4f5d75" stroke-dasharray="3,3" stroke-width="1"/>
+<line x1="1120" y1="120" x2="1120" y2="624" stroke="#4f5d75" stroke-dasharray="3,3" stroke-width="1"/>
+<path d="M 140 180 H 376" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#ticket-sale-sequence-preview-arrow)"/>
+<rect x="184" y="152" width="144" height="20" rx="2" fill="#f5f5f5"/>
+<text x="256" y="168" class="edge-label" text-anchor="middle">preview(suất,ghế)</text>
+<path d="M 384 232 H 616" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#ticket-sale-sequence-preview-arrow)"/>
+<rect x="438" y="204" width="124" height="20" rx="2" fill="#f5f5f5"/>
+<text x="500" y="220" class="edge-label" text-anchor="middle">findById(suất)</text>
+<path d="M 616 284 H 384" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#ticket-sale-sequence-preview-arrow)"/>
+<rect x="432" y="256" width="136" height="20" rx="2" fill="#f5f5f5"/>
+<text x="500" y="272" class="edge-label" text-anchor="middle">const Screening*</text>
+<path d="M 384 336 H 856" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#ticket-sale-sequence-preview-arrow)"/>
+<rect x="442" y="308" width="116" height="20" rx="2" fill="#f5f5f5"/>
+<text x="500" y="324" class="edge-label" text-anchor="middle">findById(ghế)</text>
+<path d="M 856 388 H 384" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#ticket-sale-sequence-preview-arrow)"/>
+<rect x="450" y="360" width="100" height="20" rx="2" fill="#f5f5f5"/>
+<text x="500" y="376" class="edge-label" text-anchor="middle">const Seat*</text>
+<path d="M 384 440 H 1116" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#ticket-sale-sequence-preview-arrow)"/>
+<rect x="462" y="412" width="76" height="20" rx="2" fill="#f5f5f5"/>
+<text x="500" y="428" class="edge-label" text-anchor="middle">list(vé)</text>
+<path d="M 1116 492 H 384" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#ticket-sale-sequence-preview-arrow)"/>
+<rect x="446" y="464" width="108" height="20" rx="2" fill="#f5f5f5"/>
+<text x="500" y="480" class="edge-label" text-anchor="middle">list Ticket*</text>
+<path d="M 376 576 H 140" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#ticket-sale-sequence-preview-arrow)"/>
+<rect x="206" y="548" width="100" height="20" rx="2" fill="#f5f5f5"/>
+<text x="256" y="564" class="edge-label" text-anchor="middle">SaleDetails</text>
+<rect x="376" y="160" width="8" height="432" fill="#ececec" stroke="#4f5d75" stroke-width="0.8"/>
+<rect x="616" y="232" width="8" height="52" fill="#ececec" stroke="#4f5d75" stroke-width="0.8"/>
+<rect x="856" y="336" width="8" height="52" fill="#ececec" stroke="#4f5d75" stroke-width="0.8"/>
+<rect x="1116" y="440" width="8" height="52" fill="#ececec" stroke="#4f5d75" stroke-width="0.8"/>
+<rect x="40" y="40" width="200" height="80" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="40" width="200" height="80" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="68" class="step-title" text-anchor="start">Giao diện Qt</text>
+<text x="56" y="108" class="step-code" text-anchor="start">CinemaWindow</text>
+<rect x="280" y="40" width="200" height="80" rx="6" fill="#f5f5f5"/>
+<rect x="280" y="40" width="200" height="80" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="296" y="68" class="step-title" text-anchor="start">TicketService</text>
+<text x="296" y="108" class="step-code" text-anchor="start">preview / details</text>
+<rect x="520" y="40" width="200" height="80" rx="6" fill="#f5f5f5"/>
+<rect x="520" y="40" width="200" height="80" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="536" y="68" class="step-title" text-anchor="start">Kho suất</text>
+<text x="536" y="108" class="step-code" text-anchor="start">IScreeningRepository</text>
+<rect x="760" y="40" width="200" height="80" rx="6" fill="#f5f5f5"/>
+<rect x="760" y="40" width="200" height="80" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="776" y="68" class="step-title" text-anchor="start">Kho ghế</text>
+<text x="776" y="108" class="step-code" text-anchor="start">IRepository&lt;Seat&gt;</text>
+<rect x="1020" y="40" width="200" height="80" rx="6" fill="#f5f5f5"/>
+<rect x="1020" y="40" width="200" height="80" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="1036" y="68" class="step-title" text-anchor="start">Kho vé</text>
+<text x="1036" y="108" class="step-code" text-anchor="start">IRepository&lt;Ticket&gt;</text>
+<line x1="40" y1="652" x2="1240" y2="652" stroke="#bfc0c0"/>
+<text x="40" y="682" class="step-code" text-anchor="start">Nét liền: gọi đồng bộ; nét đứt: trả kết quả. Các hash ID được tra riêng, không đọc TXT.</text>
+</svg>
+</div>
+<p class="explanation">
+<code>details</code> kiểm ID dương rồi tra suất/ghế qua hash ID. Nó dùng association để kiểm ghế thuộc đúng phòng, kiểm vị trí và lấy Film để tính endTime; không tra thêm FilmRepository. Chỉ khi details hợp lệ mới lấy clock và kiểm khả dụng.</p>
+<p class="explanation">
+<code>requireAvailable</code> từ chối now ≥ startTime trước khi lấy list vé. Nếu chưa bắt đầu, nó scan các Ticket* để tìm cặp screeningId/seatId đã bán. Preview thành công trả SaleDetails chứa reference, không insert, không bật dirty và không giữ chỗ.</p>
+<p class="explanation">Nếu ID thiếu, ghế sai phòng, suất bắt đầu hoặc ghế đã bán, exception quay về GUI; các lời gọi phía dưới điểm lỗi không chạy. Hình không vẽ một đường thành công tiếp tục xuyên qua lỗi.</p>
+<p class="source">Đối chiếu mã: <a href="../../src/services/TicketService.cpp">preview/details/requireAvailable</a> · <a href="../../src/services/TicketService.h">Service contract</a>
+</p>
+</section>
+<section id="sell">
+<h2>2. Sau xác nhận, sell kiểm lại rồi mới tạo vé</h2>
+<p>UI gọi preview thêm lần nữa trước hộp xác nhận tiền mặt. Chọn ghế hoặc preview thành công trước đó không thay thế validation ở thời điểm bán.</p>
+<div class="diagram-container">
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ticket-sale-sequence-sell-title ticket-sale-sequence-sell-desc">
+<title id="ticket-sale-sequence-sell-title">2. Sau xác nhận, sell kiểm lại rồi mới tạo vé</title>
+<desc id="ticket-sale-sequence-sell-desc">UI gọi preview thêm lần nữa trước hộp xác nhận tiền mặt. Chọn ghế hoặc preview thành công trước đó không thay thế validation ở thời điểm bán.</desc>
+<defs>
+<marker id="ticket-sale-sequence-sell-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#4f5d75"/>
+</marker>
+<marker id="ticket-sale-sequence-sell-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#bf4520"/>
+</marker>
+<marker id="ticket-sale-sequence-sell-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#2e5aa8"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1280" height="720" fill="#f5f5f5"/>
+<path d="M 380 152 V 184" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#ticket-sale-sequence-sell-arrow)"/>
+<path d="M 380 296 V 328" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#ticket-sale-sequence-sell-arrow)"/>
+<path d="M 380 440 V 472" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#ticket-sale-sequence-sell-arrow)"/>
+<path d="M 720 96 H 840" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#ticket-sale-sequence-sell-arrow)"/>
+<rect x="760" y="68" width="40" height="20" rx="2" fill="#f5f5f5"/>
+<text x="780" y="84" class="edge-label" text-anchor="middle">Lỗi</text>
+<path d="M 720 240 H 840" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#ticket-sale-sequence-sell-arrow)"/>
+<rect x="760" y="212" width="40" height="20" rx="2" fill="#f5f5f5"/>
+<text x="780" y="228" class="edge-label" text-anchor="middle">Lỗi</text>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="68" class="step-title" text-anchor="start">1. Kiểm xác nhận tiền và tra lại suất/ghế</text>
+<text x="56" y="96" class="step-body" text-anchor="start">cashConfirmed phải true; gọi lại details như hình 1.</text>
+<text x="56" y="120" class="step-body" text-anchor="start">Dữ liệu cũ từ preview không được dùng như giữ chỗ.</text>
+<text x="56" y="140" class="step-code" text-anchor="start">sell(screeningId, seatId, cashConfirmed)</text>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="212" class="step-title" text-anchor="start">2. Lấy giờ một lần và kiểm lại khả dụng</text>
+<text x="56" y="240" class="step-body" text-anchor="start">Chặn suất đã bắt đầu; scan vé tìm đúng cặp suất–ghế.</text>
+<text x="56" y="264" class="step-body" text-anchor="start">Tên phim/phòng đã xóa mềm không chặn suất đã có.</text>
+<text x="56" y="284" class="step-code" text-anchor="start">now=clock_(); requireAvailable(sale, now)</text>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="356" class="step-title" text-anchor="start">3. Tạo Ticket với ID mới, giá suất và giờ vừa lấy</text>
+<text x="56" y="384" class="step-body" text-anchor="start">Ticket giữ con trỏ tới suất và ghế đã ở trong kho.</text>
+<text x="56" y="408" class="step-body" text-anchor="start">unitPrice và soldAt là giá trị chốt, không suy lại sau.</text>
+<text x="56" y="428" class="step-code" text-anchor="start">Ticket(id, sale.screening, sale.seat, now, price)</text>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#f7e8e3" stroke="#bf4520"/>
+<text x="56" y="500" class="step-title" text-anchor="start">4. Insert vào kho vé, kiểm thành công rồi trả ID</text>
+<text x="56" y="528" class="step-body" text-anchor="start">Repository tạo node Ticket và hash ID → &amp;record.</text>
+<text x="56" y="552" class="step-body" text-anchor="start">Chỉ insert thành công mới trả mã vé cho giao diện.</text>
+<text x="56" y="572" class="step-code" text-anchor="start">if (!tickets_.insert(ticket)) throw WriteFailed; return id</text>
+<rect x="840" y="40" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="40" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="68" class="step-title" text-anchor="start">Chưa xác nhận tiền</text>
+<text x="856" y="96" class="step-body" text-anchor="start">CashConfirmationRequired.</text>
+<text x="856" y="120" class="step-body" text-anchor="start">Chưa tra kho hoặc tạo Ticket.</text>
+<rect x="840" y="184" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="184" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="212" class="step-title" text-anchor="start">Không còn bán được</text>
+<text x="856" y="240" class="step-body" text-anchor="start">ScreeningStarted/SeatAlreadySold.</text>
+<text x="856" y="264" class="step-body" text-anchor="start">Không sinh vé mới.</text>
+<rect x="840" y="472" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="472" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="500" class="step-title" text-anchor="start">Insert từ chối hoặc ném lỗi</text>
+<text x="856" y="528" class="step-body" text-anchor="start">Không trả ID thành công.</text>
+<text x="856" y="552" class="step-body" text-anchor="start">UI giữ phiên, không tự retry.</text>
+<line x1="40" y1="652" x2="1240" y2="652" stroke="#bfc0c0"/>
+<text x="40" y="682" class="step-code" text-anchor="start">Thành công mới đổi RAM; không ghi tickets.txt tại bước sell.</text>
+</svg>
+</div>
+<p class="explanation">Đường insert bên dưới là LinkedList + hash ID, xem <a href="txt-lifecycle.html#insert-index">cơ chế tạo node/index</a>. Không có index cặp suất–ghế trong production; kiểm trùng ghế hiện là scan list vé.</p>
+<p class="explanation">Điều kiện cùng cặp suất–ghế khác với cùng seatId: cùng ghế vẫn bán ở suất khác. Kiểm lại trong sell là bảo vệ trong một phiên ứng dụng, không phải khóa đồng thời cho nhiều tiến trình.</p>
+<p class="source">Đối chiếu mã: <a href="../../src/services/TicketService.cpp">TicketService</a> · <a href="../../src/gui/CinemaWindow.cpp">CinemaWindow</a>
+</p>
+</section>
+<section id="refresh">
+<h2>3. UI nhận mã vé rồi cập nhật ghế và báo cáo</h2>
+<p>UI không tự gắn sold lên Seat và không tự cộng một tổng tiền lưu sẵn. Nó truy vấn lại service sau khi insert thành công.</p>
+<div class="diagram-container">
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ticket-sale-sequence-refresh-title ticket-sale-sequence-refresh-desc">
+<title id="ticket-sale-sequence-refresh-title">3. UI nhận mã vé rồi cập nhật ghế và báo cáo</title>
+<desc id="ticket-sale-sequence-refresh-desc">UI không tự gắn sold lên Seat và không tự cộng một tổng tiền lưu sẵn. Nó truy vấn lại service sau khi insert thành công.</desc>
+<defs>
+<marker id="ticket-sale-sequence-refresh-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#4f5d75"/>
+</marker>
+<marker id="ticket-sale-sequence-refresh-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#bf4520"/>
+</marker>
+<marker id="ticket-sale-sequence-refresh-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#2e5aa8"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1280" height="720" fill="#f5f5f5"/>
+<path d="M 380 152 V 184" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#ticket-sale-sequence-refresh-arrow)"/>
+<path d="M 380 296 V 328" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#ticket-sale-sequence-refresh-arrow)"/>
+<path d="M 380 440 V 472" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#ticket-sale-sequence-refresh-arrow)"/>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="68" class="step-title" text-anchor="start">1. Tải lại sơ đồ cho đúng suất đang chọn</text>
+<text x="56" y="96" class="step-body" text-anchor="start">Lấy đủ ghế phòng, đặt seatId vào ma trận theo vị trí.</text>
+<text x="56" y="120" class="step-body" text-anchor="start">Scan vé của suất này và gắn sold=true vào cell.</text>
+<text x="56" y="140" class="step-code" text-anchor="start">refreshSaleSeats(); tickets_.seatMap(screeningId)</text>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="212" class="step-title" text-anchor="start">2. Tra mã vé vừa trả về để lấy chi tiết</text>
+<text x="56" y="240" class="step-body" text-anchor="start">find tra hash ID vé rồi dựng TicketDetails từ association.</text>
+<text x="56" y="264" class="step-body" text-anchor="start">Không áp điều kiện đang mở bán khi tra vé lịch sử.</text>
+<text x="56" y="284" class="step-code" text-anchor="start">lookupTicket(); tickets_.find(ticketId)</text>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="356" class="step-title" text-anchor="start">3. Đổi ngày báo cáo theo soldAt của vé</text>
+<text x="56" y="384" class="step-body" text-anchor="start">Đặt reportDate rồi gọi riêng revenue và listBySaleDate.</text>
+<text x="56" y="408" class="step-body" text-anchor="start">Hai hàm đều scan ngày bán, không dùng ngày chiếu.</text>
+<text x="56" y="428" class="step-code" text-anchor="start">refreshRevenue(); revenue(date); listBySaleDate(date, out)</text>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#f7e8e3" stroke="#bf4520"/>
+<text x="56" y="500" class="step-title" text-anchor="start">4. Hiển thị vé mới, tổng ngày và trạng thái chưa lưu</text>
+<text x="56" y="528" class="step-body" text-anchor="start">Chọn dòng vé; tổng cộng giá đã chốt trong unitPrice.</text>
+<text x="56" y="552" class="step-body" text-anchor="start">Lưu và thoát mới đưa thay đổi xuống năm file TXT.</text>
+<text x="56" y="572" class="step-code" text-anchor="start">showTicketDetails(); updateStatus()</text>
+<rect x="840" y="40" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="40" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="68" class="step-title" text-anchor="start">SeatMap là kết quả riêng</text>
+<text x="856" y="96" class="step-body" text-anchor="start">Matrix2D&lt;SeatStatus&gt;.</text>
+<text x="856" y="120" class="step-body" text-anchor="start">Seat không giữ thuộc tính sold.</text>
+<rect x="840" y="328" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="328" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="356" class="step-title" text-anchor="start">Không có bảng DailySales</text>
+<text x="856" y="384" class="step-body" text-anchor="start">DailyRevenue là giá trị trả về.</text>
+<text x="856" y="408" class="step-body" text-anchor="start">Không tự cập nhật sau khi copy.</text>
+<line x1="40" y1="652" x2="1240" y2="652" stroke="#bfc0c0"/>
+<text x="40" y="682" class="step-code" text-anchor="start">Ghế đã bán là trạng thái của cặp suất–ghế; doanh thu là tổng theo ngày bán của giá đã chốt.</text>
+</svg>
+</div>
+<p class="explanation">
+<strong>Chuyển list ghế thành ma trận:</strong> makeRoomSeatMap lọc ghế cùng địa chỉ phòng và kiểm đủ số lượng. makeSeatMap đặt cell tại rowNumber−1, seatNumber−1. Sau đó TicketService chỉ duyệt vé có ticket.screening() đúng suất đang chọn, kiểm ghế cùng phòng và phát hiện cell đã sold bị trùng.</p>
+<p class="explanation">
+<strong>Báo cáo:</strong> revenue kiểm ngày, lấy list vé, so 10 ký tự đầu soldAt, đếm và cộng unitPrice có kiểm tràn. listBySaleDate làm scan riêng, gọi find cho các vé khớp để tạo chi tiết. Không có vé trả 0/0 và list rỗng.</p>
+<p class="explanation">
+<strong>Vòng đời:</strong> SaleDetails/TicketDetails mượn entity; copy kết quả không clone phim/phòng/suất/ghế. Lấy lại sau sửa và không giữ qua thay/hủy kho. SeatMap là snapshot sở hữu riêng, cần tải lại sau bán.</p>
+<p class="source">Đối chiếu mã: <a href="../../src/services/TicketService.cpp">TicketService</a> · <a href="../../src/gui/CinemaWindow.cpp">CinemaWindow</a>
+</p>
+</section>
+<footer>
+<a href="../04-workflows.md">Chương giải thích và mã nguồn</a> · <a href="../README.md">Mục lục tài liệu</a>
+<br>Diagram Design · 1280×720 · hình chi tiết dùng chữ 16/12 px; kéo ngang từng hình trên màn hình nhỏ. Giữ phong cách đã duyệt, Google Fonts có font hệ thống dự phòng.</footer>
+</main>
+</body>
+</html>

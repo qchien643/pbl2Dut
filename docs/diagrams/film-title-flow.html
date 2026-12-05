@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tìm tên, kiểm trùng và cập nhật index phim — PBL2</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+* { box-sizing:border-box; }
+body { margin:0; padding:32px; background:#f5f5f5; color:#2d3142; font-family:'Geist',system-ui,sans-serif; }
+.frame { width:100%; max-width:1360px; min-width:0; margin:auto; }
+h1 { font-family:'Instrument Serif','Noto Serif',serif; font-size:36px; font-weight:400; line-height:1.2; margin:12px 0 20px; }
+h2 { font-size:22px; line-height:1.4; margin:0 0 12px; }
+p,li,td,th { font-size:16px; line-height:1.7; overflow-wrap:anywhere; } p { max-width:1120px; }
+.eyebrow { color:#4f5d75; font:12px 'Geist Mono',ui-monospace,monospace; letter-spacing:.08em; }
+section { margin:40px 0; padding-top:24px; border-top:1px solid #bfc0c0; }
+.diagram-container { width:100%; overflow-x:auto; margin:20px 0; }
+svg { width:100%; min-width:1280px; display:block; }
+svg .step-title { font:600 16px 'Geist',system-ui,sans-serif; fill:#2d3142; }
+svg .step-body { font:400 16px 'Geist',system-ui,sans-serif; fill:#2d3142; }
+svg .step-code,svg .edge-label { font:400 12px 'Geist Mono',ui-monospace,monospace; fill:#4f5d75; }
+svg .name { font:600 14px 'Geist',system-ui,sans-serif; fill:#2d3142; }
+svg .code { font:400 12px 'Geist Mono',ui-monospace,monospace; fill:#4f5d75; }
+svg .label,svg .tag { font:400 8px 'Geist Mono',ui-monospace,monospace; fill:#5a6580; }
+code { font-family:'Geist Mono',ui-monospace,monospace; font-size:.88em; }
+a { color:#2e5aa8; text-underline-offset:3px; }
+nav { display:flex; flex-wrap:wrap; gap:12px 24px; margin:24px 0; }
+.explanation { margin:12px 0; }.source { color:#4f5d75; font-size:14px; }
+table { border-collapse:collapse; width:100%; max-width:1200px; margin:20px 0; }
+td,th { text-align:left; vertical-align:top; border-bottom:1px solid #bfc0c0; padding:12px; }
+footer { margin-top:32px; border-top:1px solid #bfc0c0; padding:20px 0; font-size:14px; line-height:1.7; color:#4f5d75; }
+@media(max-width:600px) { body { padding:16px; } h1 { font-size:28px; } }
+@media print { .diagram-container { overflow-x:visible; } svg { min-width:0; } }
+</style>
+</head>
+<body>
+<main class="frame">
+<p class="eyebrow">PBL2 · film-title-flow · 05/12/2026 · đọc theo mã nguồn</p>
+<h1>Tìm tên, kiểm trùng và cập nhật index phim</h1>
+<p>Tách rõ hai mục đích: tìm gần đúng để hiển thị và kiểm tên bằng chính xác trước ghi. Đọc tiếp cơ chế hash/bit và đồng bộ index nếu muốn lần đến cấu trúc dữ liệu bên dưới.</p>
+<nav aria-label="Các phần trong trang">
+<a href="#search-postings">Từ ô tìm đến danh sách ứng viên cho từng từ</a>
+<a href="#search-matches">Từ ứng viên đến những phim thực sự khớp</a>
+<a href="#duplicate">Kiểm trùng tên: Bloom chỉ loại nhanh trường hợp chắc chắn mới</a>
+<a href="#hash-bits">Tên phim thực sự đi qua hash và bit array ra sao?</a>
+<a href="#write-index">Khi thêm hoặc đổi tên, các index được cập nhật cùng kho</a>
+</nav>
+<section id="search-postings">
+<h2>1. Từ ô tìm đến danh sách ứng viên cho từng từ</h2>
+<p>Đây là luồng tìm để hiển thị, không dùng Bloom. Các hash posting được dựng khi phim được insert/update; tìm kiếm chỉ truy vấn chúng.</p>
+<div class="diagram-container">
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="film-title-flow-search-postings-title film-title-flow-search-postings-desc">
+<title id="film-title-flow-search-postings-title">1. Từ ô tìm đến danh sách ứng viên cho từng từ</title>
+<desc id="film-title-flow-search-postings-desc">Đây là luồng tìm để hiển thị, không dùng Bloom. Các hash posting được dựng khi phim được insert/update; tìm kiếm chỉ truy vấn chúng.</desc>
+<defs>
+<marker id="film-title-flow-search-postings-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#4f5d75"/>
+</marker>
+<marker id="film-title-flow-search-postings-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#bf4520"/>
+</marker>
+<marker id="film-title-flow-search-postings-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#2e5aa8"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1280" height="720" fill="#f5f5f5"/>
+<path d="M 380 152 V 184" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#film-title-flow-search-postings-arrow)"/>
+<path d="M 380 296 V 328" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#film-title-flow-search-postings-arrow)"/>
+<path d="M 380 440 V 472" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#film-title-flow-search-postings-arrow)"/>
+<path d="M 720 240 H 840" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#film-title-flow-search-postings-arrow)"/>
+<rect x="760" y="212" width="40" height="20" rx="2" fill="#f5f5f5"/>
+<text x="780" y="228" class="edge-label" text-anchor="middle">Lỗi</text>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="68" class="step-title" text-anchor="start">1. UI lấy query và gọi CatalogService::films</text>
+<text x="56" y="96" class="step-body" text-anchor="start">Ô trống lấy list; còn lại gọi FilmRepository::searchTitle.</text>
+<text x="56" y="120" class="step-body" text-anchor="start">Chuỗi được truyền từ widget, chưa phải ID phim.</text>
+<text x="56" y="140" class="step-code" text-anchor="start">refreshFilms(); catalog_.films(query, result, includeDeleted)</text>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="212" class="step-title" text-anchor="start">2. Chuẩn hóa tên và tách thành các từ tìm</text>
+<text x="56" y="240" class="step-body" text-anchor="start">Bỏ dấu, viết thường, đưa dấu phân cách thành khoảng trắng.</text>
+<text x="56" y="264" class="step-body" text-anchor="start">Mỗi từ ít nhất 3 codepoint; sort và bỏ từ lặp.</text>
+<text x="56" y="284" class="step-code" text-anchor="start">normalize(query); queryWords(normalized)</text>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="356" class="step-title" text-anchor="start">3. Với mỗi từ, tạo các key trigram riêng</text>
+<text x="56" y="384" class="step-body" text-anchor="start">nguyen tạo ngu, guy, uye, yen; trai tạo tra, rai.</text>
+<text x="56" y="408" class="step-body" text-anchor="start">Không tạo trigram băng qua khoảng trắng giữa các từ.</text>
+<text x="56" y="428" class="step-code" text-anchor="start">for (const auto&amp; word : words) makeTrigrams(word)</text>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#f7e8e3" stroke="#bf4520"/>
+<text x="56" y="500" class="step-title" text-anchor="start">4. Tra hash từng trigram và hợp posting trong từ</text>
+<text x="56" y="528" class="step-body" text-anchor="start">Key chuỗi dùng hash h1; bucket so equality để tìm key.</text>
+<text x="56" y="552" class="step-body" text-anchor="start">Union các vector Film*; key thiếu được bỏ qua.</text>
+<text x="56" y="572" class="step-code" text-anchor="start">postings_.find(gram); set_union(...)</text>
+<rect x="840" y="184" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="184" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="212" class="step-title" text-anchor="start">Một từ dưới 3 ký tự</text>
+<text x="856" y="240" class="step-body" text-anchor="start">Ném SearchWordTooShort.</text>
+<text x="856" y="264" class="step-body" text-anchor="start">UI báo lỗi, bảng rỗng.</text>
+<rect x="840" y="472" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="472" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="500" class="step-title" text-anchor="start">Posting là gì?</text>
+<text x="856" y="528" class="step-body" text-anchor="start">Danh sách Film* có trigram đó.</text>
+<text x="856" y="552" class="step-body" text-anchor="start">Không phải kết quả đã khớp.</text>
+<line x1="40" y1="652" x2="1240" y2="652" stroke="#bfc0c0"/>
+<text x="40" y="682" class="step-code" text-anchor="start">Chung trigram chỉ tạo ứng viên; thiếu một key khi fuzzy search không có nghĩa cả truy vấn thất bại.</text>
+</svg>
+</div>
+<p class="explanation">Ví dụ <code>Ng uoi Nhen</code> có từ <code>ng</code> dài 2 ký tự: truy vấn dừng ở bước 2, không tới hash posting. Thuật toán không tự ghép lại hai từ do nhập thừa khoảng trắng.</p>
+<p class="explanation">Index không lưu trigram thuộc từ thứ mấy của tên phim. Biết nhóm trigram nào thuộc từ đang tìm là do vòng lặp đang xử lý từng query word; matches ở hình sau mới kiểm từng từ của tên phim.</p>
+<p class="source">Đối chiếu mã: <a href="../../src/repositories/FilmRepository.cpp">searchTitle</a> · <a href="../../src/repositories/TrigramIndex.h">candidates</a> · <a href="../../src/shared/helpers/TextSearch.cpp">queryWords/makeTrigrams</a>
+</p>
+</section>
+<section id="search-matches">
+<h2>2. Từ ứng viên đến những phim thực sự khớp</h2>
+<p>Tiếp hình 1: mỗi query word đã có một tập ứng viên do hợp các posting của nó. Bây giờ áp yêu cầu mọi từ cùng khớp một phim.</p>
+<div class="diagram-container">
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="film-title-flow-search-matches-title film-title-flow-search-matches-desc">
+<title id="film-title-flow-search-matches-title">2. Từ ứng viên đến những phim thực sự khớp</title>
+<desc id="film-title-flow-search-matches-desc">Tiếp hình 1: mỗi query word đã có một tập ứng viên do hợp các posting của nó. Bây giờ áp yêu cầu mọi từ cùng khớp một phim.</desc>
+<defs>
+<marker id="film-title-flow-search-matches-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#4f5d75"/>
+</marker>
+<marker id="film-title-flow-search-matches-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#bf4520"/>
+</marker>
+<marker id="film-title-flow-search-matches-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#2e5aa8"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1280" height="720" fill="#f5f5f5"/>
+<path d="M 380 152 V 184" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#film-title-flow-search-matches-arrow)"/>
+<path d="M 380 296 V 328" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#film-title-flow-search-matches-arrow)"/>
+<path d="M 380 440 V 472" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#film-title-flow-search-matches-arrow)"/>
+<path d="M 720 240 H 840" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#film-title-flow-search-matches-arrow)"/>
+<rect x="756" y="212" width="48" height="20" rx="2" fill="#f5f5f5"/>
+<text x="780" y="228" class="edge-label" text-anchor="middle">Loại</text>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="68" class="step-title" text-anchor="start">1. Giao các tập ứng viên giữa các từ tìm</text>
+<text x="56" y="96" class="step-body" text-anchor="start">Tập nguyen giao tập trai; phim phải ở cả hai tập.</text>
+<text x="56" y="120" class="step-body" text-anchor="start">Ứng viên rỗng thì dừng; chưa kiểm thứ tự từ trong tên.</text>
+<text x="56" y="140" class="step-code" text-anchor="start">set_intersection(candidates, wordCandidates)</text>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="212" class="step-title" text-anchor="start">2. matches kiểm từng từ query với từng từ tên phim</text>
+<text x="56" y="240" class="step-body" text-anchor="start">Tên đã chuẩn hóa; khớp substring trong một từ, hoặc</text>
+<text x="56" y="264" class="step-body" text-anchor="start">sai tối đa một edit trên cả từ và có trigram chung.</text>
+<text x="56" y="284" class="step-code" text-anchor="start">wordMatches(queryWord, titleWord)</text>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="356" class="step-title" text-anchor="start">3. Service áp cờ xóa sau khi truy vấn khớp</text>
+<text x="56" y="384" class="step-body" text-anchor="start">Mặc định bỏ phim isDeleted=true; checkbox bật giữ cả hai.</text>
+<text x="56" y="408" class="step-body" text-anchor="start">Copy Film vào list kết quả tạm; lỗi giữ output cũ.</text>
+<text x="56" y="428" class="step-code" text-anchor="start">if (includeDeleted || !record-&gt;isDeleted()) ...</text>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#f7e8e3" stroke="#bf4520"/>
+<text x="56" y="500" class="step-title" text-anchor="start">4. Trả kết quả để UI hiển thị tên gốc</text>
+<text x="56" y="528" class="step-body" text-anchor="start">Swap output khi xong; bảng không hiển thị normalizedTitle.</text>
+<text x="56" y="552" class="step-body" text-anchor="start">Tra theo mã phim là nhánh khác, không chạy trigram.</text>
+<text x="56" y="572" class="step-code" text-anchor="start">result.swap(matches); refreshFilms()</text>
+<rect x="840" y="184" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="184" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="212" class="step-title" text-anchor="start">Một từ không có từ nào khớp</text>
+<text x="856" y="240" class="step-body" text-anchor="start">Loại phim khỏi kết quả.</text>
+<text x="856" y="264" class="step-body" text-anchor="start">Chung trigram chưa đủ.</text>
+<rect x="840" y="328" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="328" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="356" class="step-title" text-anchor="start">Không xóa khỏi index</text>
+<text x="856" y="384" class="step-body" text-anchor="start">Phim đã xóa vẫn có posting.</text>
+<text x="856" y="408" class="step-body" text-anchor="start">Chỉ lọc hiển thị tại service.</text>
+<line x1="40" y1="652" x2="1240" y2="652" stroke="#bfc0c0"/>
+<text x="40" y="682" class="step-code" text-anchor="start">Phân biệt hai phép toán: union ở trong một từ, intersection giữa các từ; sau đó mới matches.</text>
+</svg>
+</div>
+<p class="explanation">Ví dụ minh họa tập ID: từ thứ nhất cho {1,2,4}, từ thứ hai cho {2,4,5}; phép giao cho {2,4}. Hai phim này vẫn phải qua matches. Đây là ví dụ phép toán, không phải kết quả cố định của sample-reviewed.</p>
+<p class="explanation">Trong matches, substring có thể khớp <code>guy</code> với từ <code>nguyen</code>. Nếu không substring, withinOneEdit tìm vị trí khác đầu tiên rồi thử thay một ký tự, thêm/xóa một ký tự hoặc đảo hai ký tự cạnh nhau. Nhánh typo còn phải có một trigram chung; ví dụ <code>avatr</code> với <code>avatar</code>.</p>
+<p class="explanation">Với mỗi query word chỉ cần một title word khớp; mọi query word đều phải đạt. Vì vậy đổi thứ tự từ tìm được, nhưng không phải cứ chung một trigram là có kết quả.</p>
+<p class="source">Đối chiếu mã: <a href="../../src/shared/helpers/TextSearch.cpp">text_search::matches/withinOneEdit</a> · <a href="../../src/services/CatalogService.cpp">CatalogService::films</a>
+</p>
+</section>
+<section id="duplicate">
+<h2>3. Kiểm trùng tên: Bloom chỉ loại nhanh trường hợp chắc chắn mới</h2>
+<p>Luồng này do addFilm/updateFilm gọi, so tên gốc sau trim và tính cả phim đã xóa mềm. Nó không gọi fuzzy search để quyết định trùng.</p>
+<div class="diagram-container">
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="film-title-flow-duplicate-title film-title-flow-duplicate-desc">
+<title id="film-title-flow-duplicate-title">3. Kiểm trùng tên: Bloom chỉ loại nhanh trường hợp chắc chắn mới</title>
+<desc id="film-title-flow-duplicate-desc">Luồng này do addFilm/updateFilm gọi, so tên gốc sau trim và tính cả phim đã xóa mềm. Nó không gọi fuzzy search để quyết định trùng.</desc>
+<defs>
+<marker id="film-title-flow-duplicate-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#4f5d75"/>
+</marker>
+<marker id="film-title-flow-duplicate-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#bf4520"/>
+</marker>
+<marker id="film-title-flow-duplicate-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#2e5aa8"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1280" height="720" fill="#f5f5f5"/>
+<path d="M 380 152 V 184" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#film-title-flow-duplicate-arrow)"/>
+<path d="M 380 296 V 328" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#film-title-flow-duplicate-arrow)"/>
+<path d="M 380 440 V 472" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#film-title-flow-duplicate-arrow)"/>
+<path d="M 720 240 H 840" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#film-title-flow-duplicate-arrow)"/>
+<rect x="752" y="212" width="56" height="20" rx="2" fill="#f5f5f5"/>
+<text x="780" y="228" class="edge-label" text-anchor="middle">Bit 0</text>
+<path d="M 720 528 H 840" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#film-title-flow-duplicate-arrow)"/><rect x="752" y="500" width="56" height="20" rx="2" fill="#f5f5f5"/><text x="780" y="516" class="edge-label" text-anchor="middle">Trùng</text>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="68" class="step-title" text-anchor="start">1. Tạo Film candidate, kiểm giá trị và lấy tên đã trim</text>
+<text x="56" y="96" class="step-body" text-anchor="start">requireUniqueFilmTitle gọi titleExistsExact(title, excludedId).</text>
+<text x="56" y="120" class="step-body" text-anchor="start">ID đang sửa bị loại; thêm mới chưa có ID đó trong kho.</text>
+<text x="56" y="140" class="step-code" text-anchor="start">Film candidate(...); films_.titleExistsExact(title, id)</text>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="212" class="step-title" text-anchor="start">2. Bloom kiểm k vị trí bit cho tên gốc</text>
+<text x="56" y="240" class="step-body" text-anchor="start">Có một bit 0: trả false, chắc chắn không có tên này.</text>
+<text x="56" y="264" class="step-body" text-anchor="start">Đủ bit 1: chỉ có khả năng trùng, tiếp tục xác nhận.</text>
+<text x="56" y="284" class="step-code" text-anchor="start">titleBloom_.mightContain(title)</text>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="356" class="step-title" text-anchor="start">3. Nếu Bloom true, tạo trigram để chọn tập xác nhận</text>
+<text x="56" y="384" class="step-body" text-anchor="start">Không có trigram: scan toàn list và so title chính xác.</text>
+<text x="56" y="408" class="step-body" text-anchor="start">Có trigram: một key thiếu thì không thể trùng exact.</text>
+<text x="56" y="428" class="step-code" text-anchor="start">makeTrigrams(normalize(title)); smallestPosting(keys)</text>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#f7e8e3" stroke="#bf4520"/>
+<text x="56" y="500" class="step-title" text-anchor="start">4. So tên chính xác trong tập vừa chọn, bỏ excludedId</text>
+<text x="56" y="528" class="step-body" text-anchor="start">Tên bằng chính xác và khác ID mới trả true, báo trùng.</text>
+<text x="56" y="552" class="step-body" text-anchor="start">Không thấy exact match thì trả false, dù Bloom true.</text>
+<text x="56" y="572" class="step-code" text-anchor="start">film-&gt;id()!=excludedId &amp;&amp; film-&gt;title()==title</text>
+<rect x="840" y="184" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="184" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="212" class="step-title" text-anchor="start">Một bit 0: kết thúc kiểm trùng</text>
+<text x="856" y="240" class="step-body" text-anchor="start">Không cần tra posting.</text>
+<text x="856" y="264" class="step-body" text-anchor="start">Service cho xét ghi phim.</text>
+<rect x="840" y="328" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="328" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="356" class="step-title" text-anchor="start">Tên không có trigram</text>
+<text x="856" y="384" class="step-body" text-anchor="start">Ví dụ AB hoặc các từ ngắn.</text>
+<text x="856" y="408" class="step-body" text-anchor="start">So exact bằng list, không fuzzy.</text>
+<rect x="840" y="472" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="472" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="500" class="step-title" text-anchor="start">Nếu tìm thấy tên trùng</text>
+<text x="856" y="528" class="step-body" text-anchor="start">Ném FilmTitleExists.</text>
+<text x="856" y="552" class="step-body" text-anchor="start">UI giữ form và hiện lỗi.</text>
+<line x1="40" y1="652" x2="1240" y2="652" stroke="#bfc0c0"/>
+<text x="40" y="682" class="step-code" text-anchor="start">Cả phim chưa xóa và đã xóa mềm đều tham gia kiểm trùng; Bloom true không phải kết luận trùng.</text>
+</svg>
+</div>
+<p class="explanation">
+<strong>Không lọc isDeleted:</strong> phim xóa mềm vẫn tồn tại và chiếm tên theo chính sách hiện tại. Cả nhánh scan và nhánh posting đều chỉ so title và loại excludedId. Điều này khác nhánh hiển thị ở hình 2.</p>
+<p class="explanation">Tại sao posting ngắn nhất đủ? Hai tên bằng exact thì có cùng mọi trigram sau normalize; bản ghi trùng phải nằm trong từng posting, kể cả posting ngắn nhất. Duyệt một tập nhỏ rồi so exact là đủ; không cần dựng tập giao.</p>
+<p class="explanation">Nếu không trùng, service mới ghi repository. Add trả ID, update trả void; UI refresh danh sách. False positive của Bloom không làm từ chối nhầm vì luôn có bước so tên gốc.</p>
+<p class="source">Đối chiếu mã: <a href="../../src/repositories/FilmRepository.cpp">titleExistsExact</a> · <a href="../../src/services/CatalogService.cpp">requireUniqueFilmTitle</a> · <a href="../../src/gui/ErrorMessages.cpp">ErrorMessages</a>
+</p>
+</section>
+<section id="hash-bits">
+<h2>4. Tên phim thực sự đi qua hash và bit array ra sao?</h2>
+<p>n=1000 và p=0.01 là cấu hình tại FilmRepository. Bloom tính m lý thuyết 9586, làm tròn m=16384 bit (2 KiB), rồi tính lại k=11.</p>
+<div class="diagram-container">
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="film-title-flow-hash-bits-title film-title-flow-hash-bits-desc">
+<title id="film-title-flow-hash-bits-title">4. Tên phim thực sự đi qua hash và bit array ra sao?</title>
+<desc id="film-title-flow-hash-bits-desc">n=1000 và p=0.01 là cấu hình tại FilmRepository. Bloom tính m lý thuyết 9586, làm tròn m=16384 bit (2 KiB), rồi tính lại k=11.</desc>
+<defs>
+<marker id="film-title-flow-hash-bits-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#4f5d75"/>
+</marker>
+<marker id="film-title-flow-hash-bits-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#bf4520"/>
+</marker>
+<marker id="film-title-flow-hash-bits-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#2e5aa8"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1280" height="720" fill="#f5f5f5"/>
+<path d="M 380 152 V 184" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#film-title-flow-hash-bits-arrow)"/>
+<path d="M 380 296 V 328" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#film-title-flow-hash-bits-arrow)"/>
+<path d="M 380 440 V 472" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#film-title-flow-hash-bits-arrow)"/>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="68" class="step-title" text-anchor="start">1. Duyệt byte UTF-8 để tính hai polynomial hash</text>
+<text x="56" y="96" class="step-body" text-anchor="start">h1 dùng base 31, prime 1000000007; h2 dùng base 131,</text>
+<text x="56" y="120" class="step-body" text-anchor="start">prime 1000000009. Mỗi byte được cộng thêm 1.</text>
+<text x="56" y="140" class="step-code" text-anchor="start">h = (h * base + byte + 1) % prime</text>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="212" class="step-title" text-anchor="start">2. Đặt vị trí đầu và bước nhảy DoubleHashing</text>
+<text x="56" y="240" class="step-body" text-anchor="start">mask=m-1; position=h1 &amp; mask; step=h2 | 1.</text>
+<text x="56" y="264" class="step-body" text-anchor="start">Bước lẻ để tránh chu kỳ ngắn với m là lũy thừa hai.</text>
+<text x="56" y="284" class="step-code" text-anchor="start">position = (position + step) &amp; mask</text>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="356" class="step-title" text-anchor="start">3. Lặp k lần, sinh một vị trí rồi truy cập một bit</text>
+<text x="56" y="384" class="step-body" text-anchor="start">block=index/64; bit=index%64 trong một uint64_t.</text>
+<text x="56" y="408" class="step-body" text-anchor="start">Không hash lại tên k lần; không tạo mảng k vị trí.</text>
+<text x="56" y="428" class="step-code" text-anchor="start">block = index / 64; mask = 1ULL &lt;&lt; (index % 64)</text>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#f7e8e3" stroke="#bf4520"/>
+<text x="56" y="500" class="step-title" text-anchor="start">4. add bật bit; mightContain kiểm cùng các bit</text>
+<text x="56" y="528" class="step-body" text-anchor="start">add dùng OR; lookup dùng AND và dừng ngay gặp bit 0.</text>
+<text x="56" y="552" class="step-body" text-anchor="start">Tất cả bit 1 mới trả true để kiểm exact ở hình 3.</text>
+<text x="56" y="572" class="step-code" text-anchor="start">bits[block] |= mask; (bits[block] &amp; mask) != 0</text>
+<rect x="840" y="40" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="40" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="68" class="step-title" text-anchor="start">Hai kết quả, không phải 128 bit</text>
+<text x="856" y="96" class="step-body" text-anchor="start">Hai uint64 chứa số modulo.</text>
+<text x="856" y="120" class="step-body" text-anchor="start">Production không dùng Murmur.</text>
+<rect x="840" y="472" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="472" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="500" class="step-title" text-anchor="start">Không xóa riêng bit của phim</text>
+<text x="856" y="528" class="step-body" text-anchor="start">Nhiều tên có thể chung bit.</text>
+<text x="856" y="552" class="step-body" text-anchor="start">Tắt bit có thể gây âm tính giả.</text>
+<line x1="40" y1="652" x2="1240" y2="652" stroke="#bfc0c0"/>
+<text x="40" y="682" class="step-code" text-anchor="start">Sinh vị trí rồi dùng ngay; không cần 11 hàm hash riêng và không lưu 11 vị trí trong mảng trung gian.</text>
+</svg>
+</div>
+<p class="explanation">m lý thuyết = ceil(−n×ln(p)/(ln2)²); m thực tế là lũy thừa hai nhỏ nhất không nhỏ hơn giá trị đó. k = max(1, round(m/n×ln2)) tính bằng m thực tế. n là ngân sách số tên phân biệt dự kiến, không phải độ dài tên.</p>
+<p class="explanation">HashTable khóa chuỗi chỉ dùng h1 và luôn so equality trong bucket. Bloom dùng h1/h2 tạo k vị trí và chỉ giữ bit, nên có false positive. Hai nơi tái sử dụng cùng HashFunction nhưng không có cùng cấu trúc lưu trữ.</p>
+<p class="source">Đối chiếu mã: <a href="../../src/shared/hashing/HashFunction.cpp">HashFunction</a> · <a href="../../src/shared/hashing/DoubleHashing.cpp">DoubleHashing</a> · <a href="../../src/shared/data_structures/BloomFilter.cpp">BloomFilter</a> · <a href="../../src/shared/data_structures/BitArray.cpp">BitArray</a>
+</p>
+</section>
+<section id="write-index">
+<h2>5. Khi thêm hoặc đổi tên, các index được cập nhật cùng kho</h2>
+<p>FilmRepository::writeIndexed không ghi entity trước rồi tùy ý dựng lại index. Việc có thể cấp phát được chuẩn bị trước để lỗi không để entity và posting lệch nhau.</p>
+<div class="diagram-container">
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="film-title-flow-write-index-title film-title-flow-write-index-desc">
+<title id="film-title-flow-write-index-title">5. Khi thêm hoặc đổi tên, các index được cập nhật cùng kho</title>
+<desc id="film-title-flow-write-index-desc">FilmRepository::writeIndexed không ghi entity trước rồi tùy ý dựng lại index. Việc có thể cấp phát được chuẩn bị trước để lỗi không để entity và posting lệch nhau.</desc>
+<defs>
+<marker id="film-title-flow-write-index-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#4f5d75"/>
+</marker>
+<marker id="film-title-flow-write-index-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#bf4520"/>
+</marker>
+<marker id="film-title-flow-write-index-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#2e5aa8"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1280" height="720" fill="#f5f5f5"/>
+<path d="M 380 152 V 184" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#film-title-flow-write-index-arrow)"/>
+<path d="M 380 296 V 328" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#film-title-flow-write-index-arrow)"/>
+<path d="M 380 440 V 472" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#film-title-flow-write-index-arrow)"/>
+<path d="M 720 384 H 840" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#film-title-flow-write-index-arrow)"/>
+<rect x="760" y="356" width="40" height="20" rx="2" fill="#f5f5f5"/>
+<text x="780" y="372" class="edge-label" text-anchor="middle">Lỗi</text>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="68" class="step-title" text-anchor="start">1. Bật bit Bloom cho tên candidate trước</text>
+<text x="56" y="96" class="step-body" text-anchor="start">Nếu phần ghi sau lỗi, có thể dư bit nhưng không thiếu bit.</text>
+<text x="56" y="120" class="step-body" text-anchor="start">Dấu cũ khi đổi tên/xóa thật vẫn giữ an toàn.</text>
+<text x="56" y="140" class="step-code" text-anchor="start">titleBloom_.add(value.title())</text>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="212" class="step-title" text-anchor="start">2. Chuẩn bị các posting thay đổi và metadata ID</text>
+<text x="56" y="240" class="step-body" text-anchor="start">Tính trigram cũ/mới; dựng vector thay thế và slot cần.</text>
+<text x="56" y="264" class="step-body" text-anchor="start">Con trỏ candidate chỉ tạm, chưa là entity trong kho.</text>
+<text x="56" y="284" class="step-code" text-anchor="start">titleIndex_.write(value, normalizedTitle, store)</text>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="356" class="step-title" text-anchor="start">3. Gọi CRUD chung để lưu entity vào node</text>
+<text x="56" y="384" class="step-body" text-anchor="start">Insert tạo node/index ID; update copy rồi swap tại chỗ.</text>
+<text x="56" y="408" class="step-body" text-anchor="start">Store thành công trả địa chỉ entity thật trong kho.</text>
+<text x="56" y="428" class="step-code" text-anchor="start">Repository&lt;Film,IFilmRepository&gt;::insert/update</text>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#f7e8e3" stroke="#bf4520"/>
+<text x="56" y="500" class="step-title" text-anchor="start">4. Commit posting bằng địa chỉ entity đã lưu</text>
+<text x="56" y="528" class="step-body" text-anchor="start">Thay con trỏ tạm bằng pointer thật; swap các vector.</text>
+<text x="56" y="552" class="step-body" text-anchor="start">Gỡ posting rỗng, swap metadata; không cấp phát thêm.</text>
+<text x="56" y="572" class="step-code" text-anchor="start">posting-&gt;swap(change.records); recordTrigrams_.find(id)-&gt;swap(keys)</text>
+<rect x="840" y="328" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="328" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="356" class="step-title" text-anchor="start">CRUD hoặc chuẩn bị thất bại</text>
+<text x="856" y="384" class="step-body" text-anchor="start">Dọn slot/metadata mới tạo.</text>
+<text x="856" y="408" class="step-body" text-anchor="start">Entity cũ và index vẫn đúng.</text>
+<line x1="40" y1="652" x2="1240" y2="652" stroke="#bfc0c0"/>
+<text x="40" y="682" class="step-code" text-anchor="start">Bảo đảm entity/index đúng khi lỗi; Bloom được phép dư dấu, không được thiếu dấu của tên đang tồn tại.</text>
+</svg>
+</div>
+<p class="explanation">Xóa mềm chỉ đổi cờ nên tên vẫn trong index. Xóa thật gỡ posting trước khi hủy node, nhưng không tắt bit Bloom. replaceWith swap list, hash ID, trigram index và Bloom cùng nhau; load mới dựng lại tất cả từ TXT.</p>
+<p class="explanation">ScreeningRepository áp dụng cách chuẩn bị rồi commit tương tự cho ba hash posting ngày/phim/phòng. Nó không có trigram hoặc Bloom.</p>
+<p class="source">Đối chiếu mã: <a href="../../src/repositories/FilmRepository.cpp">FilmRepository::writeIndexed</a> · <a href="../../src/repositories/TrigramIndex.h">TrigramIndex::write</a> · <a href="../../src/repositories/ScreeningRepository.cpp">ScreeningRepository::writeIndexed</a>
+</p>
+</section>
+<footer>
+<a href="../05-algorithms.md">Chương giải thích và mã nguồn</a> · <a href="../README.md">Mục lục tài liệu</a>
+<br>Diagram Design · 1280×720 · hình chi tiết dùng chữ 16/12 px; kéo ngang từng hình trên màn hình nhỏ. Giữ phong cách đã duyệt, Google Fonts có font hệ thống dự phòng.</footer>
+</main>
+</body>
+</html>

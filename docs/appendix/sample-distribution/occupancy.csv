@@ -1,0 +1,5 @@
+group,completed_screenings,tickets,seats_offered,occupancy_percent
+Mon-Thu,1248,56212,138112,40.7
+Fri-Sun,1156,78484,127844,61.39
+Before 15:00,1092,43414,120848,35.92
+From 17:00,1080,73269,119520,61.3

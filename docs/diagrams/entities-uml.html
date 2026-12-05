@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entity trên RAM: association, bản sao và quyền sở hữu — PBL2</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+* { box-sizing:border-box; }
+body { margin:0; padding:32px; background:#f5f5f5; color:#2d3142; font-family:'Geist',system-ui,sans-serif; }
+.frame { width:100%; max-width:1360px; min-width:0; margin:auto; }
+h1 { font-family:'Instrument Serif','Noto Serif',serif; font-size:36px; font-weight:400; line-height:1.2; margin:12px 0 20px; }
+h2 { font-size:22px; line-height:1.4; margin:0 0 12px; }
+p,li,td,th { font-size:16px; line-height:1.7; overflow-wrap:anywhere; } p { max-width:1120px; }
+.eyebrow { color:#4f5d75; font:12px 'Geist Mono',ui-monospace,monospace; letter-spacing:.08em; }
+section { margin:40px 0; padding-top:24px; border-top:1px solid #bfc0c0; }
+.diagram-container { width:100%; overflow-x:auto; margin:20px 0; }
+svg { width:100%; min-width:1280px; display:block; }
+svg .step-title { font:600 16px 'Geist',system-ui,sans-serif; fill:#2d3142; }
+svg .step-body { font:400 16px 'Geist',system-ui,sans-serif; fill:#2d3142; }
+svg .step-code,svg .edge-label { font:400 12px 'Geist Mono',ui-monospace,monospace; fill:#4f5d75; }
+svg .name { font:600 14px 'Geist',system-ui,sans-serif; fill:#2d3142; }
+svg .code { font:400 12px 'Geist Mono',ui-monospace,monospace; fill:#4f5d75; }
+svg .label,svg .tag { font:400 8px 'Geist Mono',ui-monospace,monospace; fill:#5a6580; }
+code { font-family:'Geist Mono',ui-monospace,monospace; font-size:.88em; }
+a { color:#2e5aa8; text-underline-offset:3px; }
+nav { display:flex; flex-wrap:wrap; gap:12px 24px; margin:24px 0; }
+.explanation { margin:12px 0; }.source { color:#4f5d75; font-size:14px; }
+table { border-collapse:collapse; width:100%; max-width:1200px; margin:20px 0; }
+td,th { text-align:left; vertical-align:top; border-bottom:1px solid #bfc0c0; padding:12px; }
+footer { margin-top:32px; border-top:1px solid #bfc0c0; padding:20px 0; font-size:14px; line-height:1.7; color:#4f5d75; }
+@media(max-width:600px) { body { padding:16px; } h1 { font-size:28px; } }
+@media print { .diagram-container { overflow-x:visible; } svg { min-width:0; } }
+</style>
+</head>
+<body>
+<main class="frame">
+<p class="eyebrow">PBL2 · entities-uml · 05/12/2026 · đọc theo mã nguồn</p>
+<h1>Entity trên RAM: association, bản sao và quyền sở hữu</h1>
+<p>Dùng UML để tìm thuộc tính liên kết; dùng hình bộ nhớ để biết ai giữ dữ liệu thật và ai chỉ mượn địa chỉ. Các quan hệ được giải thích bằng vòng đời, không chỉ tên gọi.</p>
+<nav aria-label="Các phần trong trang">
+<a href="#associations">1. Đọc thuộc tính và đường UML</a>
+<a href="#ownership">2. Đối tượng và con trỏ trong RAM</a>
+</nav>
+<section id="associations">
+<h2>1. Thuộc tính nào tạo association?</h2>
+<p>Mỗi ô là class thật; vùng trên là thuộc tính, vùng dưới là hành vi chọn lọc. Dấu − là private, dấu + là public. Giữa năm entity chỉ dùng association.</p>
+<div class="diagram-container">
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="entities-uml-title entities-uml-desc">
+<title id="entities-uml-title">Association giữa các entity</title>
+<desc id="entities-uml-desc">Seat trỏ Auditorium, Screening trỏ Film và Auditorium, Ticket trỏ Screening và Seat, không sở hữu cha.</desc>
+<defs>
+<marker id="entities-uml-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#4f5d75"/>
+</marker>
+<marker id="entities-uml-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#bf4520"/>
+</marker>
+<marker id="entities-uml-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#2e5aa8"/>
+</marker>
+<marker id="entities-uml-triangle" markerWidth="14" markerHeight="12" refX="13" refY="6" orient="auto">
+<polygon points="1 1,13 6,1 11" fill="#f5f5f5" stroke="#4f5d75"/>
+</marker>
+<marker id="entities-uml-open" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+<path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#4f5d75"/>
+</marker>
+<marker id="entities-uml-compose" markerWidth="14" markerHeight="10" refX="13" refY="5" orient="auto">
+<polygon points="1 5,7 1,13 5,7 9" fill="#2d3142" stroke="#2d3142"/>
+</marker>
+<marker id="entities-uml-aggregate" markerWidth="14" markerHeight="10" refX="13" refY="5" orient="auto">
+<polygon points="1 5,7 1,13 5,7 9" fill="#f5f5f5" stroke="#2d3142"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1280" height="720" rx="6" fill="#f5f5f5" stroke="none"/>
+<path d="M 480 160 L 380 160" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#entities-uml-open)"/>
+<rect x="436" y="140" width="40" height="12" rx="2" fill="#f5f5f5" stroke="none"/>
+<text x="456" y="150" class="label" text-anchor="middle">0..*</text>
+<rect x="388" y="140" width="24" height="12" rx="2" fill="#f5f5f5" stroke="none"/>
+<text x="400" y="150" class="label" text-anchor="middle">1</text>
+<path d="M 900 192 L 800 192" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#entities-uml-open)"/>
+<rect x="856" y="172" width="40" height="12" rx="2" fill="#f5f5f5" stroke="none"/>
+<text x="876" y="182" class="label" text-anchor="middle">0..*</text>
+<rect x="808" y="172" width="24" height="12" rx="2" fill="#f5f5f5" stroke="none"/>
+<text x="820" y="182" class="label" text-anchor="middle">1</text>
+<path d="M 640 284 V 424 Q 640 432 632 432 H 380" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#entities-uml-open)"/>
+<rect x="648" y="308" width="40" height="12" rx="2" fill="#f5f5f5" stroke="none"/>
+<text x="668" y="318" class="label" text-anchor="middle">0..*</text>
+<rect x="396" y="412" width="24" height="12" rx="2" fill="#f5f5f5" stroke="none"/>
+<text x="408" y="422" class="label" text-anchor="middle">1</text>
+<path d="M 900 524 L 380 524" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#entities-uml-open)"/>
+<rect x="852" y="504" width="40" height="12" rx="2" fill="#f5f5f5" stroke="none"/>
+<text x="872" y="514" class="label" text-anchor="middle">0..*</text>
+<rect x="396" y="504" width="24" height="12" rx="2" fill="#f5f5f5" stroke="none"/>
+<text x="408" y="514" class="label" text-anchor="middle">1</text>
+<path d="M 1040 284 L 1040 400" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#entities-uml-open)"/>
+<rect x="1048" y="308" width="40" height="12" rx="2" fill="#f5f5f5" stroke="none"/>
+<text x="1068" y="318" class="label" text-anchor="middle">0..*</text>
+<rect x="1048" y="380" width="24" height="12" rx="2" fill="#f5f5f5" stroke="none"/>
+<text x="1060" y="390" class="label" text-anchor="middle">1</text>
+<rect x="80" y="80" width="300" height="204" rx="6" fill="#fff" stroke="#2d3142"/>
+<text x="230" y="108" class="name" text-anchor="middle">Film</text>
+<line x1="80" y1="124" x2="380" y2="124" stroke="#bfc0c0"/>
+<text x="96" y="150" class="code" text-anchor="start">- id_: EntityId</text>
+<text x="96" y="170" class="code" text-anchor="start">- title_: string</text>
+<text x="96" y="190" class="code" text-anchor="start">- normalizedTitle_: u32string</text>
+<text x="96" y="210" class="code" text-anchor="start">- durationMinutes_: int64</text>
+<text x="96" y="230" class="code" text-anchor="start">- isDeleted_: bool</text>
+<line x1="80" y1="244" x2="380" y2="244" stroke="#bfc0c0"/>
+<text x="96" y="270" class="code" text-anchor="start">+ Film(id,title,duration,deleted)</text>
+<rect x="480" y="80" width="320" height="204" rx="6" fill="#f7e8e3" stroke="#bf4520"/>
+<text x="640" y="108" class="name" text-anchor="middle">Screening</text>
+<line x1="480" y1="124" x2="800" y2="124" stroke="#bfc0c0"/>
+<text x="496" y="150" class="code" text-anchor="start">- id_: EntityId</text>
+<text x="496" y="170" class="code" text-anchor="start">- film_: const Film*</text>
+<text x="496" y="190" class="code" text-anchor="start">- auditorium_: const Auditorium*</text>
+<text x="496" y="210" class="code" text-anchor="start">- startTime_: string</text>
+<text x="496" y="230" class="code" text-anchor="start">- ticketPrice_: int64</text>
+<line x1="480" y1="244" x2="800" y2="244" stroke="#bfc0c0"/>
+<text x="496" y="270" class="code" text-anchor="start">+ Screening(id,film,room,time,price)</text>
+<rect x="900" y="80" width="300" height="204" rx="6" fill="#fff" stroke="#2d3142"/>
+<text x="1050" y="108" class="name" text-anchor="middle">Ticket</text>
+<line x1="900" y1="124" x2="1200" y2="124" stroke="#bfc0c0"/>
+<text x="916" y="150" class="code" text-anchor="start">- id_: EntityId</text>
+<text x="916" y="170" class="code" text-anchor="start">- screening_: const Screening*</text>
+<text x="916" y="190" class="code" text-anchor="start">- seat_: const Seat*</text>
+<text x="916" y="210" class="code" text-anchor="start">- soldAt_: string</text>
+<text x="916" y="230" class="code" text-anchor="start">- unitPrice_: int64</text>
+<line x1="900" y1="244" x2="1200" y2="244" stroke="#bfc0c0"/>
+<text x="916" y="270" class="code" text-anchor="start">- setSeat(seat): void</text>
+<rect x="80" y="400" width="300" height="204" rx="6" fill="#fff" stroke="#2d3142"/>
+<text x="230" y="428" class="name" text-anchor="middle">Auditorium</text>
+<line x1="80" y1="444" x2="380" y2="444" stroke="#bfc0c0"/>
+<text x="96" y="470" class="code" text-anchor="start">- id_: EntityId</text>
+<text x="96" y="490" class="code" text-anchor="start">- name_: string</text>
+<text x="96" y="510" class="code" text-anchor="start">- rowCount_: int64</text>
+<text x="96" y="530" class="code" text-anchor="start">- seatsPerRow_: int64</text>
+<text x="96" y="550" class="code" text-anchor="start">- isDeleted_: bool</text>
+<line x1="80" y1="564" x2="380" y2="564" stroke="#bfc0c0"/>
+<text x="96" y="590" class="code" text-anchor="start">+ capacity(): int64</text>
+<rect x="900" y="400" width="300" height="184" rx="6" fill="#fff" stroke="#2d3142"/>
+<text x="1050" y="428" class="name" text-anchor="middle">Seat</text>
+<line x1="900" y1="444" x2="1200" y2="444" stroke="#bfc0c0"/>
+<text x="916" y="470" class="code" text-anchor="start">- id_: EntityId</text>
+<text x="916" y="490" class="code" text-anchor="start">- auditorium_: const Auditorium*</text>
+<text x="916" y="510" class="code" text-anchor="start">- rowNumber_: int64</text>
+<text x="916" y="530" class="code" text-anchor="start">- seatNumber_: int64</text>
+<line x1="900" y1="544" x2="1200" y2="544" stroke="#bfc0c0"/>
+<text x="916" y="570" class="code" text-anchor="start">+ Seat(id,room,row,column)</text>
+<line x1="40" y1="652" x2="1240" y2="652" stroke="#bfc0c0"/>
+<path d="M 40 680 L 80 680" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#entities-uml-triangle)"/>
+<text x="92" y="684" class="code" text-anchor="start">Kế thừa</text>
+<path d="M 240 680 L 280 680" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#entities-uml-triangle)"/>
+<text x="292" y="684" class="code" text-anchor="start">Hiện thực</text>
+<path d="M 440 680 L 480 680" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#entities-uml-compose)"/>
+<text x="492" y="684" class="code" text-anchor="start">Composition</text>
+<path d="M 640 680 L 680 680" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#entities-uml-aggregate)"/>
+<text x="692" y="684" class="code" text-anchor="start">Aggregation</text>
+<path d="M 840 680 L 880 680" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#entities-uml-open)"/>
+<text x="892" y="684" class="code" text-anchor="start">Association</text>
+<path d="M 1040 680 L 1080 680" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#entities-uml-open)"/>
+<text x="1092" y="684" class="code" text-anchor="start">Dependency</text>
+</svg>
+</div>
+<p class="explanation">Seat::auditorium_ giữ const Auditorium*. Screening giữ const Film*/Auditorium*; Ticket giữ const Screening*/Seat*. Constructor nhận reference rồi giữ địa chỉ; không tạo hoặc sở hữu cha. Film/Room không giữ danh sách con; service tìm con qua repository.</p>
+<p class="explanation">Đường Ticket → Seat nghĩa là một vé tham chiếu một ghế, một ghế có thể thuộc nhiều vé của các suất khác nhau. Không có nghĩa hủy vé sẽ hủy ghế, hoặc có thể xóa ghế tùy ý mà vé vẫn an toàn.</p>
+<p class="explanation">normalizedTitle_ của Film là dữ liệu tìm kiếm dẫn xuất, không ghi TXT. Chỉ Film/Auditorium có isDeleted_. Ticket chốt soldAt_/unitPrice_; Seat không có sold vì trạng thái đó phụ thuộc suất.</p>
+<p class="explanation">Getter thông thường không chép hết vào hình. Constructor Ticket tạo liên kết suất/ghế. setSeat private chỉ TicketRepository gọi nhờ friend để relink trước khi thay kho; không phải setter công khai cho UI.</p>
+<p class="source">Đối chiếu mã: <a href="../../src/entities/Film.h">Film</a> · <a href="../../src/entities/Auditorium.h">Auditorium</a> · <a href="../../src/entities/Seat.h">Seat</a> · <a href="../../src/entities/Screening.h">Screening</a> · <a href="../../src/entities/Ticket.h">Ticket</a>
+</p>
+</section>
+<section id="ownership">
+<h2>2. Đối tượng thực sự nằm ở đâu?</h2>
+<p>Theo một Seat ID 9 để phân biệt entity trong node, con trỏ hash và con trỏ quan hệ tới phòng.</p>
+<div class="diagram-container">
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="entities-uml-ownership-title entities-uml-ownership-desc">
+<title id="entities-uml-ownership-title">Ai sở hữu Seat, ai chỉ giữ địa chỉ?</title>
+<desc id="entities-uml-ownership-desc">Repository sở hữu list và index; index và Seat mượn địa chỉ entity trong node, không sở hữu cha.</desc>
+<defs>
+<marker id="entities-uml-ownership-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#4f5d75"/>
+</marker>
+<marker id="entities-uml-ownership-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#bf4520"/>
+</marker>
+<marker id="entities-uml-ownership-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#2e5aa8"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1280" height="720" fill="#f5f5f5"/>
+<path d="M 300 152 V 256" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#entities-uml-ownership-arrow)"/>
+<rect x="316" y="196" width="64" height="20" rx="2" fill="#f5f5f5"/>
+<text x="348" y="212" class="edge-label" text-anchor="middle">Sở hữu</text>
+<path d="M 560 96 H 720" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#entities-uml-ownership-arrow)"/>
+<rect x="608" y="68" width="64" height="20" rx="2" fill="#f5f5f5"/>
+<text x="640" y="84" class="edge-label" text-anchor="middle">Sở hữu</text>
+<path d="M 720 128 H 648 Q 640 128 640 136 V 304 Q 640 312 632 312 H 560" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#entities-uml-ownership-arrow)"/>
+<path d="M 560 344 H 720" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#entities-uml-ownership-arrow)"/>
+<rect x="608" y="316" width="64" height="20" rx="2" fill="#f5f5f5"/>
+<text x="640" y="332" class="edge-label" text-anchor="middle">Mượn B</text>
+<rect x="40" y="40" width="520" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="40" width="520" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="68" class="step-title" text-anchor="start">Repository&lt;Seat&gt;</text>
+<text x="56" y="96" class="step-body" text-anchor="start">Sở hữu records_ và index_ bằng member.</text>
+<text x="56" y="120" class="step-body" text-anchor="start">Hủy kho sẽ hủy list/node và hash Entry.</text>
+<text x="56" y="140" class="step-code" text-anchor="start">records_: LinkedList&lt;Seat&gt;</text>
+<rect x="720" y="40" width="520" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="720" y="40" width="520" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="736" y="68" class="step-title" text-anchor="start">Hash ID của kho ghế</text>
+<text x="736" y="96" class="step-body" text-anchor="start">Entry có key=9 và value=địa chỉ A.</text>
+<text x="736" y="120" class="step-body" text-anchor="start">Hash không tạo thêm Seat thứ hai.</text>
+<text x="736" y="140" class="step-code" text-anchor="start">index_: HashTable&lt;EntityId,Seat*&gt;</text>
+<rect x="40" y="256" width="520" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="256" width="520" height="112" rx="6" fill="#f7e8e3" stroke="#bf4520"/>
+<text x="56" y="284" class="step-title" text-anchor="start">Node records_: Seat ID 9 tại A</text>
+<text x="56" y="312" class="step-body" text-anchor="start">Node chứa giá trị Seat, không phải Seat*.</text>
+<text x="56" y="336" class="step-body" text-anchor="start">auditorium_ trong Seat giữ địa chỉ B.</text>
+<text x="56" y="356" class="step-code" text-anchor="start">Node { Seat value; Node* previous; Node* next; }</text>
+<rect x="720" y="256" width="520" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="720" y="256" width="520" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="736" y="284" class="step-title" text-anchor="start">Phòng ID 2 tại B trong kho phòng</text>
+<text x="736" y="312" class="step-body" text-anchor="start">Do AuditoriumRepository sở hữu.</text>
+<text x="736" y="336" class="step-body" text-anchor="start">Sống độc lập với vòng đời của Seat.</text>
+<text x="736" y="356" class="step-code" text-anchor="start">Seat::auditorium_ = &amp;auditorium</text>
+<line x1="40" y1="652" x2="1240" y2="652" stroke="#bfc0c0"/>
+<text x="40" y="682" class="step-code" text-anchor="start">A/B là nhãn địa chỉ minh họa, không phải ID. Nối lại con trỏ trước khi hủy node cũ.</text>
+</svg>
+</div>
+<p class="explanation">Copy Seat sao chép ID/hàng/cột theo giá trị và sao chép địa chỉ auditorium_; không clone Auditorium. Hủy Seat không hủy phòng. Đây là association không sở hữu, khác composition giữa repository với list/node.</p>
+<p class="explanation">const pointer/reference không kéo dài vòng đời cha. Xóa mềm giữ node nên liên kết còn nguyên; xóa thật phải được service kiểm trước. Khi thay kho ghế, <a href="room-change-flow.html">RoomStorage relink vé</a> trước lúc hủy kho cũ.</p>
+<p class="explanation">Thứ tự member không tự tạo index, FK hay cột TXT. Xem <a href="txt-lifecycle.html">luồng nạp/lưu</a> để thấy các bước này được thực hiện bằng code ở đâu.</p>
+<p class="source">Đối chiếu mã: <a href="../../src/shared/data_structures/LinkedList.h">Node chứa T</a> · <a href="../../src/repositories/Repository.h">records_/index_</a>
+</p>
+</section>
+<footer>
+<a href="../03-oop-design.md">Chương giải thích và mã nguồn</a> · <a href="../README.md">Mục lục tài liệu</a>
+<br>Diagram Design · 1280×720 · hình chi tiết dùng chữ 16/12 px; kéo ngang từng hình trên màn hình nhỏ. Giữ phong cách đã duyệt, Google Fonts có font hệ thống dự phòng.</footer>
+</main>
+</body>
+</html>

@@ -8,10 +8,11 @@
 #include "repositories/SeatRepository.h"
 #include "repositories/RoomStorage.h"
 #include "services/CatalogService.h"
+#include "shared/errors/ApplicationError.h"
 #include "services/ScreeningService.h"
 #include "services/TicketService.h"
-#include "helper/DateTimeHelper.h"
-#include "helper/SeatMap.h"
+#include "shared/helpers/DateTimeHelper.h"
+#include "services/SeatMap.h"
 
 #include <cassert>
 #include <chrono>
@@ -98,15 +99,15 @@ void testCatalog() { // FR-FILM-*, FR-ROOM-*, SAT-01, SAT-13.
         }
     }
     f.markSaved();
-    expectThrow([&] { f.catalog.addRoom("", 3, 4); });
+    expectThrow<ApplicationError>([&] { f.catalog.addRoom("", 3, 4); });
     expectThrow([&] { f.catalog.addRoom("Invalid", 0, 4); });
     expectThrow<std::overflow_error>([&] {
         f.catalog.addRoom("Too large", std::numeric_limits<std::int64_t>::max(), 2);
     });
-    expectThrow([&] { f.catalog.addFilm(" ", 10); });
+    expectThrow<ApplicationError>([&] { f.catalog.addFilm(" ", 10); });
     expectThrow([&] { f.catalog.updateFilm(1, "Film", -1); });
-    expectThrow<std::out_of_range>([&] { f.catalog.eraseFilm(999); });
-    expectThrow<std::out_of_range>([&] { f.catalog.updateRoom(999, "X", 1, 1); });
+    expectThrow<ApplicationError>([&] { f.catalog.eraseFilm(999); });
+    expectThrow<ApplicationError>([&] { f.catalog.updateRoom(999, "X", 1, 1); });
     expectThrow([&] { f.catalog.room(0); });
     assert(!f.rooms.isDirty() && !f.seats.isDirty() && !f.films.isDirty());
 
@@ -137,10 +138,10 @@ void testCatalog() { // FR-FILM-*, FR-ROOM-*, SAT-01, SAT-13.
     f.catalog.eraseFilm(otherFilm);
     f.schedule.add(1, 1, "2026-11-01 18:00", 80000);
     f.markSaved();
-    expectThrow([&] { f.catalog.eraseFilm(1); });
-    expectThrow([&] { f.catalog.updateFilm(1, "Changed", 100); });
-    expectThrow([&] { f.catalog.updateRoom(1, "Changed", 3, 4); });
-    expectThrow([&] { f.catalog.eraseRoom(1); });
+    expectThrow<ApplicationError>([&] { f.catalog.eraseFilm(1); });
+    expectThrow<ApplicationError>([&] { f.catalog.updateFilm(1, "Changed", 100); });
+    expectThrow<ApplicationError>([&] { f.catalog.updateRoom(1, "Changed", 3, 4); });
+    expectThrow<ApplicationError>([&] { f.catalog.eraseRoom(1); });
     assert(!f.films.isDirty() && !f.rooms.isDirty() && !f.seats.isDirty());
     f.catalog.updateFilm(1, "Allowed rename", 90);
     assert(f.catalog.film(1).title() == "Allowed rename");
@@ -152,12 +153,12 @@ void testCatalogNameUniqueness() {
     const Seat* originalSeat = f.seats.findById(13);
     f.markSaved();
     for (const char* title : {"Film", " Film "}) {
-        expectThrow([&] { f.catalog.addFilm(title, 90); });
-        expectThrow([&] { f.catalog.updateFilm(otherFilm, title, 90); });
+        expectThrow<ApplicationError>([&] { f.catalog.addFilm(title, 90); });
+        expectThrow<ApplicationError>([&] { f.catalog.updateFilm(otherFilm, title, 90); });
     }
     for (const char* name : {"Room", " Room "}) {
-        expectThrow([&] { f.catalog.addRoom(name, 1, 1); });
-        expectThrow([&] { f.catalog.updateRoom(2, name, 2, 2); });
+        expectThrow<ApplicationError>([&] { f.catalog.addRoom(name, 1, 1); });
+        expectThrow<ApplicationError>([&] { f.catalog.updateRoom(2, name, 2, 2); });
     }
     assert(f.films.size() == 2 && f.films.nextId() == 3);
     assert(f.catalog.film(otherFilm).title() == "Another");
@@ -186,13 +187,13 @@ void testCatalogNameUniqueness() {
     assert(f.films.findById(1) == film && &show->film() == film);
     assert(f.sales.find(ticketId).sale.film.title() == "Scheduled rename");
     f.markSaved();
-    expectThrow([&] { f.catalog.updateFilm(1, "Another renamed", 120); });
-    expectThrow([&] { f.catalog.updateFilm(1, "Unique film", 100); });
-    expectThrow([&] { f.catalog.updateRoom(1, "Unique room", 3, 4); });
-    expectThrow([&] { f.schedule.update(showId, 1, 1, "2026-11-02 18:00", 90000); });
-    expectThrow([&] { f.catalog.eraseFilm(1); });
-    expectThrow([&] { f.catalog.eraseRoom(1); });
-    expectThrow([&] { f.schedule.erase(showId); });
+    expectThrow<ApplicationError>([&] { f.catalog.updateFilm(1, "Another renamed", 120); });
+    expectThrow<ApplicationError>([&] { f.catalog.updateFilm(1, "Unique film", 100); });
+    expectThrow<ApplicationError>([&] { f.catalog.updateRoom(1, "Unique room", 3, 4); });
+    expectThrow<ApplicationError>([&] { f.schedule.update(showId, 1, 1, "2026-11-02 18:00", 90000); });
+    expectThrow<ApplicationError>([&] { f.catalog.eraseFilm(1); });
+    expectThrow<ApplicationError>([&] { f.catalog.eraseRoom(1); });
+    expectThrow<ApplicationError>([&] { f.schedule.erase(showId); });
     assert(f.catalog.film(1).title() == "Scheduled rename");
     assert(f.catalog.film(1).durationMinutes() == 120 && f.catalog.room(1).name() == "Room");
     assert(f.sales.find(ticketId).ticket.unitPrice() == 80000);
@@ -220,17 +221,17 @@ void testDeletionPolicy() {
 
     // History remains protected, not just future screenings.
     currentTime = "2026-11-02 10:00";
-    expectThrow([&] { f.catalog.eraseFilm(1); });
-    expectThrow([&] { f.catalog.eraseRoom(1); });
-    expectThrow([&] { f.schedule.erase(firstShow); });
+    expectThrow<ApplicationError>([&] { f.catalog.eraseFilm(1); });
+    expectThrow<ApplicationError>([&] { f.catalog.eraseRoom(1); });
+    expectThrow<ApplicationError>([&] { f.schedule.erase(firstShow); });
     for (EntityId id : {EntityId(0), EntityId(-1)}) {
         expectThrow([&] { f.catalog.eraseFilm(id); });
         expectThrow([&] { f.catalog.eraseRoom(id); });
         expectThrow([&] { f.schedule.erase(id); });
     }
-    expectThrow<std::out_of_range>([&] { f.catalog.eraseFilm(999); });
-    expectThrow<std::out_of_range>([&] { f.catalog.eraseRoom(999); });
-    expectThrow<std::out_of_range>([&] { f.schedule.erase(999); });
+    expectThrow<ApplicationError>([&] { f.catalog.eraseFilm(999); });
+    expectThrow<ApplicationError>([&] { f.catalog.eraseRoom(999); });
+    expectThrow<ApplicationError>([&] { f.schedule.erase(999); });
     assert(f.films.findById(1) == film && f.rooms.findById(1) == room);
     assert(f.screenings.findById(firstShow) == show && f.tickets.findById(1) == ticket);
     assert(f.films.size() == 1 && f.rooms.size() == 3 && f.seats.size() == 15);
@@ -265,8 +266,8 @@ void testDeletionPolicy() {
     Fixture unsold;
     const EntityId unsoldShow = unsold.schedule.add(1, 1, "2026-11-01 18:00", 80000);
     unsold.markSaved();
-    expectThrow([&] { unsold.catalog.eraseFilm(1); });
-    expectThrow([&] { unsold.catalog.eraseRoom(1); });
+    expectThrow<ApplicationError>([&] { unsold.catalog.eraseFilm(1); });
+    expectThrow<ApplicationError>([&] { unsold.catalog.eraseRoom(1); });
     assert(!unsold.films.isDirty() && !unsold.rooms.isDirty() && !unsold.seats.isDirty());
     currentTime = "2026-11-02 10:00";
     unsold.schedule.erase(unsoldShow); // An unsold historical screening may be deleted.
@@ -280,6 +281,145 @@ void testDeletionPolicy() {
     assert(unsold.rooms.empty() && unsold.seats.empty());
 }
 
+void testSoftDeletion() {
+    Fixture f;
+    const EntityId screeningId = f.schedule.add(1, 1, "2026-11-01 18:00", 80000);
+    const EntityId ticketId = f.sales.sell(screeningId, 1, true);
+    const Film* film = f.films.findById(1);
+    const Auditorium* room = f.rooms.findById(1);
+    const Seat* seat = f.seats.findById(1);
+    const Screening* screening = f.screenings.findById(screeningId);
+    const Ticket* ticket = f.tickets.findById(ticketId);
+    f.markSaved();
+    f.catalog.softDeleteFilm(1);
+    f.catalog.softDeleteRoom(1);
+    assert(film == f.films.findById(1) && film->isDeleted());
+    assert(room == f.rooms.findById(1) && room->isDeleted());
+    assert(f.seats.findById(1) == seat && f.seats.size() == 14 && !f.seats.isDirty());
+    assert(f.screenings.findById(screeningId) == screening && !f.screenings.isDirty());
+    assert(f.tickets.findById(ticketId) == ticket && &ticket->seat() == seat && !f.tickets.isDirty());
+    assert(f.films.size() == 1 && f.films.nextId() == 2);
+    assert(f.rooms.size() == 2 && f.rooms.nextId() == 3);
+    assert(f.films.isDirty() && f.rooms.isDirty());
+    LinkedList<Film> films;
+    f.catalog.films("Film", films);
+    assert(films.empty());
+    f.catalog.films("Film", films, true);
+    assert(films.size() == 1 && (*films.begin()).isDeleted());
+    f.catalog.films("", films);
+    assert(films.empty());
+    LinkedList<const Film*> indexed;
+    f.films.searchTitle("Film", indexed);
+    assert(indexed.size() == 1 && *indexed.begin() == film);
+    assert(f.films.titleExistsExact("Film"));
+    LinkedList<Auditorium> rooms;
+    f.catalog.rooms(rooms);
+    assert(rooms.size() == 1);
+    f.catalog.rooms(rooms, true);
+    assert(rooms.size() == 2);
+    LinkedList<Screening> screenings;
+    f.schedule.list("2026-11-01", 1, 1, true, screenings);
+    assert(screenings.size() == 1);
+    assert(f.sales.find(ticketId).sale.film.isDeleted());
+    assert(f.sales.seatMap(screeningId)->at(0, 0).sold);
+    assert(f.catalog.seatMap(1)->at(0, 0).seatId == 1);
+    assert(f.sales.revenue("2026-10-19").amount == 80000);
+    LinkedList<TicketDetails> daily;
+    f.sales.listBySaleDate("2026-10-19", daily);
+    assert(daily.size() == 1);
+    assert(f.sales.sell(screeningId, 2, true) == 2);
+    expectThrow<ApplicationError>([&] { f.sales.sell(screeningId, 1, true); });
+    expectThrow<ApplicationError>([&] { f.schedule.erase(screeningId); });
+    expectThrow<ApplicationError>([&] { f.schedule.update(screeningId, 1, 1, "2026-11-01 21:00", 90000); });
+    expectThrow<ApplicationError>([&] { f.catalog.eraseFilm(1); });
+    expectThrow<ApplicationError>([&] { f.catalog.eraseRoom(1); });
+    expectThrow<ApplicationError>([&] { f.catalog.addFilm(" Film ", 90); });
+    expectThrow<ApplicationError>([&] { f.catalog.addRoom("Room", 1, 1); });
+    expectThrow<ApplicationError>([&] { f.catalog.updateFilm(1, "Film", 90); });
+    expectThrow<ApplicationError>([&] { f.catalog.updateRoom(1, "Room", 3, 4); });
+    f.catalog.updateFilm(1, "Renamed", 120);
+    assert(film->isDeleted() && film->title() == "Renamed");
+    f.catalog.softDeleteRoom(2);
+    f.catalog.updateRoom(2, "Still deleted", 1, 2);
+    assert(f.catalog.room(2).isDeleted());
+    const EntityId shortTitle = f.catalog.addFilm("Up", 90);
+    f.catalog.softDeleteFilm(shortTitle);
+    expectThrow<ApplicationError>([&] { f.catalog.addFilm("Up", 90); });
+    f.catalog.updateFilm(shortTitle, "Up", 91);
+    assert(f.catalog.film(shortTitle).isDeleted());
+    f.markSaved();
+    allocationsBeforeFailure = 0;
+    f.catalog.softDeleteFilm(1);
+    f.catalog.softDeleteRoom(1);
+    allocationsBeforeFailure = -1;
+    assert(!f.films.isDirty() && !f.rooms.isDirty());
+    expectThrow([&] { f.catalog.softDeleteFilm(0); });
+    expectThrow<ApplicationError>([&] { f.catalog.softDeleteFilm(999); });
+    expectThrow([&] { f.catalog.softDeleteRoom(-1); });
+    expectThrow<ApplicationError>([&] { f.catalog.softDeleteRoom(999); });
+    assert(!f.films.isDirty() && !f.rooms.isDirty());
+    f.catalog.eraseFilm(shortTitle);
+    assert(!f.films.titleExistsExact("Up"));
+    assert(f.catalog.addFilm("Up", 90) > shortTitle);
+    currentTime = "2026-11-01 18:00";
+    expectThrow<ApplicationError>([&] { f.sales.sell(screeningId, 3, true); });
+}
+
+void testDeletedScreeningParents() {
+    Fixture f;
+    const EntityId activeFilm = f.catalog.addFilm("Active", 90);
+    const EntityId hiddenFilm = f.catalog.addFilm("Hidden", 90);
+    const EntityId hiddenRoom = f.catalog.addRoom("Hidden room", 1, 1);
+    const EntityId id = f.schedule.add(1, 1, "2026-11-01 18:00", 80000);
+    f.catalog.softDeleteFilm(1);
+    // The old screening still occupies its room even though its film is hidden.
+    expectThrow<ApplicationError>([&] { f.schedule.add(activeFilm, 1, "2026-11-01 18:30", 80000); });
+    f.catalog.softDeleteRoom(1);
+    f.catalog.softDeleteFilm(hiddenFilm);
+    f.catalog.softDeleteRoom(hiddenRoom);
+    expectThrow<ApplicationError>([&] { f.schedule.add(1, 2, "2026-11-01 21:00", 80000); });
+    expectThrow<ApplicationError>([&] { f.schedule.add(activeFilm, 1, "2026-11-01 21:00", 80000); });
+    f.schedule.update(id, 1, 1, "2026-11-01 21:00", 90000);
+    expectThrow<ApplicationError>([&] { f.schedule.update(id, hiddenFilm, 1, "2026-11-01 21:00", 90000); });
+    expectThrow<ApplicationError>([&] { f.schedule.update(id, 1, hiddenRoom, "2026-11-01 21:00", 90000); });
+    f.schedule.update(id, activeFilm, 1, "2026-11-01 21:00", 90000);
+    f.schedule.update(id, activeFilm, 2, "2026-11-01 21:00", 90000);
+    expectThrow<ApplicationError>([&] { f.schedule.update(id, 1, 2, "2026-11-01 21:00", 90000); });
+    expectThrow<ApplicationError>([&] { f.schedule.update(id, activeFilm, 1, "2026-11-01 21:00", 90000); });
+}
+
+void testSoftDeleteAllocationRollback() {
+    for (bool deletingRoom : {false, true}) {
+        bool completed = false;
+        for (int failAt = 0; failAt < 300; ++failAt) {
+            Fixture f;
+            const Film* film = f.films.findById(1);
+            const Auditorium* room = f.rooms.findById(1);
+            const Seat* seat = f.seats.findById(1);
+            f.markSaved();
+            allocationsBeforeFailure = failAt;
+            try {
+                if (deletingRoom) f.catalog.softDeleteRoom(1);
+                else f.catalog.softDeleteFilm(1);
+                completed = true;
+            } catch (const std::bad_alloc&) {
+            }
+            allocationsBeforeFailure = -1;
+            assert(f.films.findById(1) == film && f.rooms.findById(1) == room);
+            assert(f.seats.findById(1) == seat && !f.seats.isDirty());
+            assert(f.films.nextId() == 2 && f.rooms.nextId() == 3);
+            assert(f.films.titleExistsExact("Film"));
+            if (completed) {
+                assert(deletingRoom ? room->isDeleted() : film->isDeleted());
+                break;
+            }
+            assert(!film->isDeleted() && !room->isDeleted());
+            assert(!f.films.isDirty() && !f.rooms.isDirty());
+        }
+        assert(completed);
+    }
+}
+
 void testScheduling() { // FR-SHOW-*, SAT-02, SAT-03.
     Fixture f;
     const auto first = f.schedule.add(1, 1, "2026-11-01 23:00", 80000);
@@ -287,12 +427,12 @@ void testScheduling() { // FR-SHOW-*, SAT-02, SAT-03.
     f.markSaved();
     for (const char* start : {"2026-11-01 23:00", "2026-11-01 22:00",
                               "2026-11-01 20:46", "2026-11-02 01:14"}) {
-        expectThrow([&] { f.schedule.add(1, 1, start, 80000); });
+        expectThrow<ApplicationError>([&] { f.schedule.add(1, 1, start, 80000); });
     }
-    expectThrow([&] { f.schedule.add(1, 1, currentTime, 80000); });
-    expectThrow([&] { f.schedule.add(1, 1, "2026-10-19 09:59", 80000); });
-    expectThrow<std::out_of_range>([&] { f.schedule.add(999, 1, "2026-11-02 18:00", 80000); });
-    expectThrow<std::out_of_range>([&] { f.schedule.add(1, 999, "2026-11-02 18:00", 80000); });
+    expectThrow<ApplicationError>([&] { f.schedule.add(1, 1, currentTime, 80000); });
+    expectThrow<ApplicationError>([&] { f.schedule.add(1, 1, "2026-10-19 09:59", 80000); });
+    expectThrow<ApplicationError>([&] { f.schedule.add(999, 1, "2026-11-02 18:00", 80000); });
+    expectThrow<ApplicationError>([&] { f.schedule.add(1, 999, "2026-11-02 18:00", 80000); });
     expectThrow([&] { f.schedule.add(1, 1, "2026-11-31 18:00", 80000); });
     expectThrow([&] { f.schedule.add(1, 1, "2026-11-02 18:00", 0); });
     assert(!f.screenings.isDirty() && f.screenings.size() == 1 && f.screenings.nextId() == 2);
@@ -302,7 +442,7 @@ void testScheduling() { // FR-SHOW-*, SAT-02, SAT-03.
     f.schedule.update(first, 1, 1, "2026-11-01 23:00", 85000);
     assert(f.schedule.find(first).ticketPrice() == 85000);
     f.markSaved();
-    expectThrow([&] { f.schedule.update(after, 1, 1, "2026-11-02 01:14", 90000); });
+    expectThrow<ApplicationError>([&] { f.schedule.update(after, 1, 1, "2026-11-02 01:14", 90000); });
     assert(!f.screenings.isDirty() && f.schedule.find(after).startTime() == "2026-11-02 01:15");
     f.schedule.erase(otherRoom);
     assert(!f.screenings.findById(otherRoom));
@@ -317,7 +457,7 @@ void testScheduling() { // FR-SHOW-*, SAT-02, SAT-03.
     expectThrow([&] { f.schedule.list("2026-02-30", 0, 0, false, screenings); });
     expectThrow([&] { f.schedule.list("", -1, 0, false, screenings); });
     assert(screenings.size() == 3);
-    expectThrow<std::out_of_range>([&] { f.schedule.erase(999); });
+    expectThrow<ApplicationError>([&] { f.schedule.erase(999); });
 }
 
 void testLookupValidation() {
@@ -332,17 +472,17 @@ void testLookupValidation() {
         expectThrow([&] { f.sales.preview(show, id); });
         expectThrow([&] { f.sales.seatMap(id); });
     }
-    expectThrow<std::out_of_range>([&] { f.catalog.film(999); });
-    expectThrow<std::out_of_range>([&] { f.catalog.room(999); });
-    expectThrow<std::out_of_range>([&] { f.schedule.find(999); });
-    expectThrow<std::out_of_range>([&] { f.sales.seatMap(999); });
+    expectThrow<ApplicationError>([&] { f.catalog.film(999); });
+    expectThrow<ApplicationError>([&] { f.catalog.room(999); });
+    expectThrow<ApplicationError>([&] { f.schedule.find(999); });
+    expectThrow<ApplicationError>([&] { f.sales.seatMap(999); });
     assert(&f.catalog.film(1) == f.films.findById(1));
     assert(&f.catalog.room(1) == f.rooms.findById(1));
     assert(&f.schedule.find(show) == f.screenings.findById(show));
     assert(&f.schedule.find(show).film() == f.films.findById(1));
     assert(&f.schedule.find(show).auditorium() == f.rooms.findById(1));
-    expectThrow([&] { f.catalog.eraseFilm(1); });
-    expectThrow([&] { f.catalog.eraseRoom(1); });
+    expectThrow<ApplicationError>([&] { f.catalog.eraseFilm(1); });
+    expectThrow<ApplicationError>([&] { f.catalog.eraseRoom(1); });
     assert(f.tickets.empty());
 }
 
@@ -374,6 +514,45 @@ void testQueryResultOwnership() {
     assert(!f.films.isDirty());
 }
 
+void testTicketResultReferences() {
+    Fixture f;
+    const EntityId show = f.schedule.add(1, 1, "2026-11-01 18:00", 80000);
+    const SaleDetails preview = f.sales.preview(show, 1);
+    assert(&preview.film == f.films.findById(1));
+    assert(&preview.room == f.rooms.findById(1));
+    assert(&preview.screening == f.screenings.findById(show));
+    assert(&preview.seat == f.seats.findById(1));
+    assert(&preview.screening.film() == &preview.film);
+    assert(&preview.screening.auditorium() == &preview.room);
+    assert(&preview.seat.auditorium() == &preview.room);
+
+    const SaleDetails copied = preview;
+    f.catalog.updateFilm(1, "Renamed", 120);
+    assert(preview.film.title() == "Renamed" && preview.screening.film().title() == "Renamed");
+    assert(&copied.film == &preview.film && &copied.screening == &preview.screening);
+
+    f.schedule.update(show, 1, 1, "2026-11-01 19:00", 90000);
+    const SaleDetails refreshed = f.sales.preview(show, 1);
+    assert(refreshed.endTime == "2026-11-01 21:00");
+    assert(&refreshed.screening == f.screenings.findById(show));
+
+    const EntityId ticketId = f.sales.sell(show, 1, true);
+    const TicketDetails found = f.sales.find(ticketId);
+    assert(&found.ticket == f.tickets.findById(ticketId));
+    assert(&found.ticket.screening() == &found.sale.screening);
+    assert(&found.ticket.seat() == &found.sale.seat);
+
+    LinkedList<TicketDetails> daily;
+    f.sales.listBySaleDate("2026-10-19", daily);
+    assert(daily.size() == 1);
+    const TicketDetails& listed = *daily.begin();
+    assert(&listed.ticket == &found.ticket && &listed.sale.film == &found.sale.film);
+    f.catalog.softDeleteFilm(1);
+    assert(found.sale.film.isDeleted() && listed.sale.screening.film().isDeleted());
+    daily.clear();
+    assert(f.tickets.findById(ticketId) == &found.ticket);
+}
+
 void testDateTimeHelper() {
     const date_time::Clock clock = fakeClock;
     assert(clock() == currentTime);
@@ -387,6 +566,8 @@ void testDateTimeHelper() {
     const std::int64_t leapDay = date_time::toMinutes("2000-02-28 23:59");
     assert(date_time::fromMinutes(date_time::addMinutes(leapDay, 1)) == "2000-02-29 00:00");
     assert(date_time::fromMinutes(date_time::addMinutes(leapDay, -1)) == "2000-02-28 23:58");
+    const std::int64_t nonLeapDay = date_time::toMinutes("1900-02-28 23:59");
+    assert(date_time::fromMinutes(date_time::addMinutes(nonLeapDay, 1)) == "1900-03-01 00:00");
     assert(date_time::addMinutes(0, maximum) == maximum);
     assert(date_time::addMinutes(maximum, -maximum) == 0);
     date_time::validateDate("2000-02-29");
@@ -445,17 +626,17 @@ void testSales() { // SAT-04/05/06/07/10/11/13, FR-SALE-*, FR-QUERY-*, FR-REPORT
     const auto preview = f.sales.preview(first, 1);
     assert(preview.film.title() == "Film" && preview.room.id() == 1);
     assert(preview.endTime == "2026-11-01 20:00" && preview.screening.ticketPrice() == 80000);
-    expectThrow([&] { f.sales.sell(first, 1, false); });
+    expectThrow<ApplicationError>([&] { f.sales.sell(first, 1, false); });
     assert(f.tickets.empty() && !f.tickets.isDirty() && !f.sales.seatMap(first)->at(0, 0).sold);
-    expectThrow([&] { f.sales.sell(first, 13, true); });
-    expectThrow<std::out_of_range>([&] { f.sales.sell(first, 999, true); });
-    expectThrow<std::out_of_range>([&] { f.sales.sell(999, 1, true); });
+    expectThrow<ApplicationError>([&] { f.sales.sell(first, 13, true); });
+    expectThrow<ApplicationError>([&] { f.sales.sell(first, 999, true); });
+    expectThrow<ApplicationError>([&] { f.sales.sell(999, 1, true); });
     assert(f.tickets.empty());
     const auto ticket = f.sales.sell(first, 1, true);
     assert(ticket == 1 && f.tickets.isDirty());
     assert(f.sales.seatMap(first)->at(0, 0).sold && !f.sales.seatMap(second)->at(0, 0).sold);
     f.markSaved();
-    expectThrow([&] { f.sales.sell(first, 1, true); });
+    expectThrow<ApplicationError>([&] { f.sales.sell(first, 1, true); });
     assert(f.tickets.size() == 1 && !f.tickets.isDirty() && f.tickets.nextId() == 2);
     assert(f.sales.sell(second, 1, true) == 2);
     auto report = f.sales.revenue("2026-10-19");
@@ -477,12 +658,12 @@ void testSales() { // SAT-04/05/06/07/10/11/13, FR-SALE-*, FR-QUERY-*, FR-REPORT
     assert(found.ticket.unitPrice() == 80000 && found.ticket.soldAt() == "2026-10-19 10:00");
     assert(found.sale.seat.rowNumber() == 1 && found.sale.seat.seatNumber() == 1);
     expectThrow([&] { f.sales.find(0); });
-    expectThrow<std::out_of_range>([&] { f.sales.find(999); });
+    expectThrow<ApplicationError>([&] { f.sales.find(999); });
     expectThrow([&] { f.sales.revenue("2026-02-30"); });
     expectThrow([&] { f.sales.listBySaleDate("2026-02-30", tickets); });
     f.markSaved();
-    expectThrow([&] { f.schedule.erase(first); });
-    expectThrow([&] { f.schedule.update(first, 1, 1, "2026-11-02 18:00", 1); });
+    expectThrow<ApplicationError>([&] { f.schedule.erase(first); });
+    expectThrow<ApplicationError>([&] { f.schedule.update(first, 1, 1, "2026-11-02 18:00", 1); });
     assert(!f.screenings.isDirty());
     f.catalog.updateFilm(1, "Current title", 120);
     assert(f.sales.find(ticket).sale.film.title() == "Current title");
@@ -490,9 +671,9 @@ void testSales() { // SAT-04/05/06/07/10/11/13, FR-SALE-*, FR-QUERY-*, FR-REPORT
     currentTime = "2026-11-01 17:59";
     f.sales.preview(first, 2);
     currentTime = "2026-11-01 18:00";
-    expectThrow([&] { f.sales.sell(first, 2, true); });
+    expectThrow<ApplicationError>([&] { f.sales.sell(first, 2, true); });
     currentTime = "2026-11-01 18:01";
-    expectThrow([&] { f.sales.sell(first, 2, true); });
+    expectThrow<ApplicationError>([&] { f.sales.sell(first, 2, true); });
     assert(f.tickets.size() == 2 && !f.tickets.isDirty());
     assert(f.sales.find(ticket).ticket.id() == ticket);
     currentTime = "bad clock";
@@ -615,7 +796,7 @@ void testInvalidMapsAndReconfirmation() {
     f.schedule.update(show, 1, 1, "2026-11-01 18:00", 90000);
     const auto ticket = f.sales.sell(show, 1, true);
     assert(f.sales.find(ticket).ticket.unitPrice() == 90000);
-    expectThrow([&] { f.sales.sell(show, 1, true); });
+    expectThrow<ApplicationError>([&] { f.sales.sell(show, 1, true); });
 
     f.seats.erase(2);
     expectThrow([&] { f.catalog.seatMap(1); });
@@ -632,7 +813,7 @@ void testInvalidMapsAndReconfirmation() {
     f.seats.erase(15);
     f.seats.insert(Seat(16, f.catalog.room(1), 4, 1));
     expectThrow([&] { f.sales.seatMap(show); });
-    expectThrow([&] { f.sales.sell(show, 16, true); });
+    expectThrow<ApplicationError>([&] { f.sales.sell(show, 16, true); });
     f.seats.erase(16);
     f.tickets.insert(Ticket(2, f.schedule.find(show), *f.seats.findById(1),
                             "2026-10-19 10:00", 90000));
@@ -705,9 +886,13 @@ int main() {
     testCatalog();
     testCatalogNameUniqueness();
     testDeletionPolicy();
+    testSoftDeletion();
+    testDeletedScreeningParents();
+    testSoftDeleteAllocationRollback();
     testScheduling();
     testLookupValidation();
     testQueryResultOwnership();
+    testTicketResultReferences();
     testDateTimeHelper();
     testCalendarAndOverflow();
     testSales();

@@ -6,6 +6,8 @@
 
 class CinemaDatabase;
 class CatalogService;
+class ScreeningService;
+class TicketService;
 class QCloseEvent;
 class QComboBox;
 class QCheckBox;
@@ -15,8 +17,6 @@ class QLineEdit;
 class QPushButton;
 class QTableWidget;
 class QTabWidget;
-class ScreeningService;
-class TicketService;
 
 bool loadCinemaDatabase(CinemaDatabase& data, QWidget* parent = nullptr);
 
@@ -67,12 +67,14 @@ private:
 
     QComboBox* filmSearchMode_;
     QLineEdit* filmSearch_;
+    QCheckBox* filmIncludeDeleted_;
     QTableWidget* filmTable_;
     QLabel* filmResults_;
     QPushButton* filmEdit_;
     QPushButton* filmRemove_;
 
     QTableWidget* roomTable_;
+    QCheckBox* roomIncludeDeleted_;
     QTableWidget* roomSeatTable_;
     QLabel* roomResults_;
     QPushButton* roomEdit_;

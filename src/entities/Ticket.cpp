@@ -1,8 +1,8 @@
 #include "entities/Ticket.h"
-#include "helper/FieldValidation.h"
+#include "shared/helpers/FieldValidation.h"
 #include "entities/Screening.h"
 #include "entities/Seat.h"
-#include "helper/DateTimeHelper.h"
+#include "shared/helpers/DateTimeHelper.h"
 
 #include <stdexcept>
 

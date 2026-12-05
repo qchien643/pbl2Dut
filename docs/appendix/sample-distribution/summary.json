@@ -1,0 +1,33 @@
+{
+  "as_of": "2026-11-28 17:03",
+  "films": 1000,
+  "screenings": 2790,
+  "tickets": 136463,
+  "duplicate_normalized_titles": 0,
+  "chapter_suffix_titles": 0,
+  "distinct_full_title_roots": 1000,
+  "largest_title_root_count": 1,
+  "sale_days": 97,
+  "sale_weeks": 14,
+  "sale_months": 4,
+  "largest_day_share_percent": 1.568,
+  "first_sale": "2026-08-24",
+  "last_sale": "2026-11-28",
+  "today_tickets": 1177,
+  "today_revenue_vnd": 98170000,
+  "advance_sale_tickets": 55494,
+  "future_sales": 0,
+  "completed_screenings": 2404,
+  "future_screenings": 384,
+  "future_with_tickets": 118,
+  "future_without_tickets": 266,
+  "sold_out_completed": 1,
+  "price_distribution": {
+    "60000": 28413,
+    "70000": 23408,
+    "80000": 36855,
+    "90000": 38462,
+    "100000": 9325
+  },
+  "warnings": []
+}

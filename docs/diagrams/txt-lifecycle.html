@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đọc TXT, tạo kho RAM, nối FK và lưu trở lại — PBL2</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+* { box-sizing:border-box; }
+body { margin:0; padding:32px; background:#f5f5f5; color:#2d3142; font-family:'Geist',system-ui,sans-serif; }
+.frame { width:100%; max-width:1360px; min-width:0; margin:auto; }
+h1 { font-family:'Instrument Serif','Noto Serif',serif; font-size:36px; font-weight:400; line-height:1.2; margin:12px 0 20px; }
+h2 { font-size:22px; line-height:1.4; margin:0 0 12px; }
+p,li,td,th { font-size:16px; line-height:1.7; overflow-wrap:anywhere; } p { max-width:1120px; }
+.eyebrow { color:#4f5d75; font:12px 'Geist Mono',ui-monospace,monospace; letter-spacing:.08em; }
+section { margin:40px 0; padding-top:24px; border-top:1px solid #bfc0c0; }
+.diagram-container { width:100%; overflow-x:auto; margin:20px 0; }
+svg { width:100%; min-width:1280px; display:block; }
+svg .step-title { font:600 16px 'Geist',system-ui,sans-serif; fill:#2d3142; }
+svg .step-body { font:400 16px 'Geist',system-ui,sans-serif; fill:#2d3142; }
+svg .step-code,svg .edge-label { font:400 12px 'Geist Mono',ui-monospace,monospace; fill:#4f5d75; }
+svg .name { font:600 14px 'Geist',system-ui,sans-serif; fill:#2d3142; }
+svg .code { font:400 12px 'Geist Mono',ui-monospace,monospace; fill:#4f5d75; }
+svg .label,svg .tag { font:400 8px 'Geist Mono',ui-monospace,monospace; fill:#5a6580; }
+code { font-family:'Geist Mono',ui-monospace,monospace; font-size:.88em; }
+a { color:#2e5aa8; text-underline-offset:3px; }
+nav { display:flex; flex-wrap:wrap; gap:12px 24px; margin:24px 0; }
+.explanation { margin:12px 0; }.source { color:#4f5d75; font-size:14px; }
+table { border-collapse:collapse; width:100%; max-width:1200px; margin:20px 0; }
+td,th { text-align:left; vertical-align:top; border-bottom:1px solid #bfc0c0; padding:12px; }
+footer { margin-top:32px; border-top:1px solid #bfc0c0; padding:20px 0; font-size:14px; line-height:1.7; color:#4f5d75; }
+@media(max-width:600px) { body { padding:16px; } h1 { font-size:28px; } }
+@media print { .diagram-container { overflow-x:visible; } svg { min-width:0; } }
+</style>
+</head>
+<body>
+<main class="frame">
+<p class="eyebrow">PBL2 · txt-lifecycle · 05/12/2026 · đọc theo mã nguồn</p>
+<h1>Đọc TXT, tạo kho RAM, nối FK và lưu trở lại</h1>
+<p>Đọc lần lượt sáu phần. Mỗi phần cho biết dữ liệu đang ở dạng nào, ai sở hữu nó, tra index nào và lỗi dừng ở đâu. Các đoạn code trong hình là điểm lần theo source, không thay cho phần giải thích.</p>
+<nav aria-label="Các phần trong trang">
+<a href="#load-order">Tạo kho trước, nạp cha trước con</a>
+<a href="#parse-row">Dòng TXT trở thành Row như thế nào?</a>
+<a href="#resolve-fk">FK số 2 được đổi thành con trỏ phòng</a>
+<a href="#insert-index">Repository tạo node và ghi hash ID</a>
+<a href="#save-write">Từ entity và con trỏ quay lại TXT</a>
+<a href="#save-install">Cài file mới, hoặc rollback và giữ phiên</a>
+</nav>
+<section id="load-order">
+<h2>1. Tạo kho trước, nạp cha trước con</h2>
+<p>Repository không được tạo mới cho mỗi dòng. Constructor CinemaDatabase tạo sẵn năm kho rỗng; <code>load</code> dùng thêm một database tạm để không cài dữ liệu dở dang.</p>
+<div class="diagram-container">
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="txt-lifecycle-load-order-title txt-lifecycle-load-order-desc">
+<title id="txt-lifecycle-load-order-title">1. Tạo kho trước, nạp cha trước con</title>
+<desc id="txt-lifecycle-load-order-desc">Repository không được tạo mới cho mỗi dòng. Constructor CinemaDatabase tạo sẵn năm kho rỗng; load dùng thêm một database tạm để không cài dữ liệu dở dang.</desc>
+<defs>
+<marker id="txt-lifecycle-load-order-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#4f5d75"/>
+</marker>
+<marker id="txt-lifecycle-load-order-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#bf4520"/>
+</marker>
+<marker id="txt-lifecycle-load-order-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#2e5aa8"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1280" height="720" fill="#f5f5f5"/>
+<path d="M 380 152 V 184" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-load-order-arrow)"/>
+<path d="M 380 296 V 328" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-load-order-arrow)"/>
+<path d="M 380 440 V 472" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-load-order-arrow)"/>
+<path d="M 720 96 H 840" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-load-order-arrow)"/>
+<rect x="760" y="68" width="40" height="20" rx="2" fill="#f5f5f5"/>
+<text x="780" y="84" class="edge-label" text-anchor="middle">Lỗi</text>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="68" class="step-title" text-anchor="start">1. Kiểm điều kiện mở bộ dữ liệu</text>
+<text x="56" y="96" class="step-body" text-anchor="start">Chỉ load vào database mới; kiểm đủ năm file.</text>
+<text x="56" y="120" class="step-body" text-anchor="start">Chặn .cms-save chưa xử lý; rỗng phải xác nhận.</text>
+<text x="56" y="140" class="step-code" text-anchor="start">CinemaDatabase::load(confirmEmpty)</text>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="212" class="step-title" text-anchor="start">2. Tạo database tạm với năm repository rỗng</text>
+<text x="56" y="240" class="step-body" text-anchor="start">Mỗi kho có LinkedList sở hữu entity và hash ID riêng.</text>
+<text x="56" y="264" class="step-body" text-anchor="start">Các entity sẽ được thêm vào kho của staged.</text>
+<text x="56" y="284" class="step-code" text-anchor="start">CinemaDatabase staged(directory_)</text>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="356" class="step-title" text-anchor="start">3. Nạp từng bảng và hoàn tất index trước bảng sau</text>
+<text x="56" y="384" class="step-body" text-anchor="start">Film, Auditorium, Seat, Screening, rồi Ticket.</text>
+<text x="56" y="408" class="step-body" text-anchor="start">Với mỗi bảng: đọc hết Row, sau đó chuyển từng Row.</text>
+<text x="56" y="428" class="step-code" text-anchor="start">readTable(path, header); for (const Row&amp; row : rows)</text>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#f7e8e3" stroke="#bf4520"/>
+<text x="56" y="500" class="step-title" text-anchor="start">4. Kiểm cả bộ rồi chuyển kho sang database chính</text>
+<text x="56" y="528" class="step-body" text-anchor="start">validate xong mới swap list và index của năm kho.</text>
+<text x="56" y="552" class="step-body" text-anchor="start">Node giữ địa chỉ; markSaved và ready=true sau cùng.</text>
+<text x="56" y="572" class="step-code" text-anchor="start">staged.validate(); repo.replaceWith(...); markSaved()</text>
+<rect x="840" y="40" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="40" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="68" class="step-title" text-anchor="start">Nếu dữ liệu không hợp lệ</text>
+<text x="856" y="96" class="step-body" text-anchor="start">Báo lỗi, không mở phiên sửa.</text>
+<text x="856" y="120" class="step-body" text-anchor="start">Không tự bỏ file hoặc backup.</text>
+<rect x="840" y="328" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="328" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="356" class="step-title" text-anchor="start">Tại sao đúng thứ tự?</text>
+<text x="856" y="384" class="step-body" text-anchor="start">Con chỉ tra được cha khi cha</text>
+<text x="856" y="408" class="step-body" text-anchor="start">đã ở trong node và hash ID.</text>
+<rect x="840" y="472" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="472" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="500" class="step-title" text-anchor="start">Không tạo bản sao node</text>
+<text x="856" y="528" class="step-body" text-anchor="start">swap chuyển quyền sở hữu;</text>
+<text x="856" y="552" class="step-body" text-anchor="start">các con trỏ vẫn giữ địa chỉ.</text>
+<line x1="40" y1="652" x2="1240" y2="652" stroke="#bfc0c0"/>
+<text x="40" y="682" class="step-code" text-anchor="start">Đọc các hình 2–4 để thấy việc chuyển một Row, nối FK và tạo index; không chỉ một lời gọi read*.</text>
+</svg>
+</div>
+<p class="explanation">
+<strong>Phụ thuộc cụ thể:</strong> Film và Auditorium không có FK; Seat tra phòng; Screening tra phim và phòng; Ticket tra suất và ghế. Khi nạp một cha thành công, cả đối tượng trong list lẫn cặp ID → địa chỉ trong hash đã sẵn sàng cho bảng con.</p>
+<p class="explanation">Ví dụ ghế dùng trong các hình dưới là dòng <code>9|2|1|3</code>. Phòng ID 2 phải được nạp xong trước đó. Đây là ví dụ minh họa định dạng, không khẳng định dòng này có trong snapshot.</p>
+<p class="explanation">Trong <code>load</code>, mỗi khối xử lý xong một bảng thì vector Row của bảng ấy bị hủy. Lỗi parse/FK/trùng PK hoặc validate hủy database staged; database chính chưa nhận các kho. Nạp lịch sử không chạy lại quy tắc bắt suất ở tương lai.</p>
+<p class="source">Đối chiếu mã: <a href="../../src/persistence/CinemaDatabase.cpp">CinemaDatabase::load</a> · <a href="../../src/persistence/CinemaDatabase.h">Constructor các kho</a>
+</p>
+</section>
+<section id="parse-row">
+<h2>2. Dòng TXT trở thành Row như thế nào?</h2>
+<p>TextFile chỉ xử lý văn bản và cấu trúc bảng; chưa tạo Seat, chưa tìm phòng và chưa chạm vào repository.</p>
+<div class="diagram-container">
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="txt-lifecycle-parse-row-title txt-lifecycle-parse-row-desc">
+<title id="txt-lifecycle-parse-row-title">2. Dòng TXT trở thành Row như thế nào?</title>
+<desc id="txt-lifecycle-parse-row-desc">TextFile chỉ xử lý văn bản và cấu trúc bảng; chưa tạo Seat, chưa tìm phòng và chưa chạm vào repository.</desc>
+<defs>
+<marker id="txt-lifecycle-parse-row-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#4f5d75"/>
+</marker>
+<marker id="txt-lifecycle-parse-row-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#bf4520"/>
+</marker>
+<marker id="txt-lifecycle-parse-row-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#2e5aa8"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1280" height="720" fill="#f5f5f5"/>
+<path d="M 380 152 V 184" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-parse-row-arrow)"/>
+<path d="M 380 296 V 328" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-parse-row-arrow)"/>
+<path d="M 380 440 V 472" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-parse-row-arrow)"/>
+<path d="M 720 240 H 840" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-parse-row-arrow)"/>
+<rect x="760" y="212" width="40" height="20" rx="2" fill="#f5f5f5"/>
+<text x="780" y="228" class="edge-label" text-anchor="middle">Lỗi</text>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="68" class="step-title" text-anchor="start">1. Mở file và kiểm header theo tên cột</text>
+<text x="56" y="96" class="step-body" text-anchor="start">Đọc UTF-8, nhận BOM/CRLF, tách header bằng dấu |.</text>
+<text x="56" y="120" class="step-body" text-anchor="start">Từ chối cột lạ, trùng hoặc thiếu; cho phép đảo cột.</text>
+<text x="56" y="140" class="step-code" text-anchor="start">readTable(path, seatHeader)</text>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="212" class="step-title" text-anchor="start">2. Tách mỗi dòng dữ liệu thành các chuỗi</text>
+<text x="56" y="240" class="step-body" text-anchor="start">Dòng 9|2|1|3 thành bốn trường 9, 2, 1, 3.</text>
+<text x="56" y="264" class="step-body" text-anchor="start">Số trường phải đúng bằng số cột trong header.</text>
+<text x="56" y="284" class="step-code" text-anchor="start">getline(input, line); splitFields(line)</text>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#f7e8e3" stroke="#bf4520"/>
+<text x="56" y="356" class="step-title" text-anchor="start">3. Gắn tên cột với giá trị trong một Row</text>
+<text x="56" y="384" class="step-body" text-anchor="start">seat_id là chuỗi 9; auditorium_id là chuỗi 2.</text>
+<text x="56" y="408" class="step-body" text-anchor="start">row_number là chuỗi 1; seat_number là chuỗi 3.</text>
+<text x="56" y="428" class="step-code" text-anchor="start">Row = map&lt;string,string&gt;; row.emplace(header[i], fields[i])</text>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="500" class="step-title" text-anchor="start">4. Trả vector&lt;Row&gt;, load mới duyệt các Row</text>
+<text x="56" y="528" class="step-body" text-anchor="start">Dữ liệu vẫn là chuỗi; EntityFile mới chuyển kiểu.</text>
+<text x="56" y="552" class="step-body" text-anchor="start">Mỗi Row sau đó đi vào readSeat(row, staged.rooms).</text>
+<text x="56" y="572" class="step-code" text-anchor="start">rows.push_back(row); return rows</text>
+<rect x="840" y="184" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="184" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="212" class="step-title" text-anchor="start">Dòng sai định dạng</text>
+<text x="856" y="240" class="step-body" text-anchor="start">Ném lỗi kèm tên file/dòng.</text>
+<text x="856" y="264" class="step-body" text-anchor="start">Không trả bảng đọc dở.</text>
+<line x1="40" y1="652" x2="1240" y2="652" stroke="#bfc0c0"/>
+<text x="40" y="682" class="step-code" text-anchor="start">Đầu ra hình này: vector các map tên cột → chuỗi, không phải danh sách entity.</text>
+</svg>
+</div>
+<p class="explanation">Thứ tự member trong Seat.h không điều khiển parser. Header ánh xạ tên cột sang chuỗi; <code>readSeat</code> chủ động lấy <code>row.at("seat_id")</code> và các tên cột khác. Không có reflection hay ModelMapping trong code hiện tại.</p>
+<p class="explanation">Row/map và vector ở đây chỉ là dữ liệu văn bản tạm. Chúng không sở hữu các Seat/Auditorium dùng trong nghiệp vụ.</p>
+<p class="source">Đối chiếu mã: <a href="../../src/persistence/TextFile.cpp">TextFile::readTable/splitFields</a> · <a href="../../src/persistence/TextFile.h">Row</a>
+</p>
+</section>
+<section id="resolve-fk">
+<h2>3. FK số 2 được đổi thành con trỏ phòng</h2>
+<p>Phần này nằm trong EntityFile::readSeat và Repository::findById. Tra FK không scan TXT và không tạo một phòng mới.</p>
+<div class="diagram-container">
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="txt-lifecycle-resolve-fk-title txt-lifecycle-resolve-fk-desc">
+<title id="txt-lifecycle-resolve-fk-title">3. FK số 2 được đổi thành con trỏ phòng</title>
+<desc id="txt-lifecycle-resolve-fk-desc">Phần này nằm trong EntityFile::readSeat và Repository::findById. Tra FK không scan TXT và không tạo một phòng mới.</desc>
+<defs>
+<marker id="txt-lifecycle-resolve-fk-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#4f5d75"/>
+</marker>
+<marker id="txt-lifecycle-resolve-fk-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#bf4520"/>
+</marker>
+<marker id="txt-lifecycle-resolve-fk-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#2e5aa8"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1280" height="720" fill="#f5f5f5"/>
+<path d="M 380 152 V 184" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-resolve-fk-arrow)"/>
+<path d="M 380 296 V 328" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-resolve-fk-arrow)"/>
+<path d="M 380 440 V 472" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-resolve-fk-arrow)"/>
+<path d="M 720 384 H 840" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-resolve-fk-arrow)"/>
+<rect x="752" y="356" width="56" height="20" rx="2" fill="#f5f5f5"/>
+<text x="780" y="372" class="edge-label" text-anchor="middle">Thiếu</text>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="68" class="step-title" text-anchor="start">1. Lấy và chuyển kiểu các giá trị định danh</text>
+<text x="56" y="96" class="step-body" text-anchor="start">seat_id thành số 9; auditorium_id thành số 2.</text>
+<text x="56" y="120" class="step-body" text-anchor="start">Kiểm ID phòng dương trước khi tra kho phòng.</text>
+<text x="56" y="140" class="step-code" text-anchor="start">id=number(row.at(&quot;seat_id&quot;)); roomId=number(...)</text>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="212" class="step-title" text-anchor="start">2. Tra hash ID của repository phòng</text>
+<text x="56" y="240" class="step-body" text-anchor="start">findById(2) gọi index_.find(2); số dùng Identity.</text>
+<text x="56" y="264" class="step-body" text-anchor="start">Chọn bucket bằng hash(2) % bucketCount.</text>
+<text x="56" y="284" class="step-code" text-anchor="start">const Auditorium* room = rooms.findById(roomId)</text>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#f7e8e3" stroke="#bf4520"/>
+<text x="56" y="356" class="step-title" text-anchor="start">3. So khóa trong bucket để lấy đúng địa chỉ</text>
+<text x="56" y="384" class="step-body" text-anchor="start">Duyệt Entry của bucket, tìm entry.key == 2.</text>
+<text x="56" y="408" class="step-body" text-anchor="start">Trả entry.value: con trỏ tới phòng trong node.</text>
+<text x="56" y="428" class="step-code" text-anchor="start">HashTable&lt;EntityId, Auditorium*&gt;; key=2, value=&amp;room</text>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="500" class="step-title" text-anchor="start">4. Gọi constructor Seat với phòng đã tìm thấy</text>
+<text x="56" y="528" class="step-body" text-anchor="start">Chuyển hàng=1, ghế=3; Seat giữ địa chỉ phòng, không clone.</text>
+<text x="56" y="552" class="step-body" text-anchor="start">Entity cục bộ chưa thuộc kho ghế; tiếp sang insert.</text>
+<text x="56" y="572" class="step-code" text-anchor="start">Seat(9, *room, 1, 3); auditorium_ = &amp;auditorium</text>
+<rect x="840" y="328" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="328" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="356" class="step-title" text-anchor="start">Không tìm được phòng</text>
+<text x="856" y="384" class="step-body" text-anchor="start">findById trả nullptr.</text>
+<text x="856" y="408" class="step-body" text-anchor="start">readSeat ném lỗi FK thiếu.</text>
+<line x1="40" y1="652" x2="1240" y2="652" stroke="#bfc0c0"/>
+<text x="40" y="682" class="step-code" text-anchor="start">FK trên TXT là ID; association trên RAM là địa chỉ của entity cha đã được repository sở hữu.</text>
+</svg>
+</div>
+<p class="explanation">
+<code>index_</code> chứa con trỏ phòng. HashTable::find trả địa chỉ của value trong Entry; Repository::findById lấy value đó và trả <code>const Auditorium*</code> cho reader. Hai lớp gọi nhau, không có một index FK riêng trong Seat.</p>
+<p class="explanation">Trong RAM, Seat chỉ lưu <code>const Auditorium* auditorium_</code>, không giữ thêm roomId như cột TXT. Getter auditoriumId() đọc ID qua con trỏ này; writer dùng getter để ghi lại số 2.</p>
+<p class="source">Đối chiếu mã: <a href="../../src/persistence/EntityFile.cpp">EntityFile::readSeat</a> · <a href="../../src/repositories/Repository.h">Repository::findById</a> · <a href="../../src/shared/data_structures/HashTable.h">HashTable::find</a> · <a href="../../src/entities/Seat.cpp">Seat constructor</a>
+</p>
+</section>
+<section id="insert-index">
+<h2>4. Repository tạo node và ghi hash ID</h2>
+<p>Sau readSeat, load có một Seat cục bộ. insert mới tạo bản sao tồn tại lâu dài trong LinkedList của kho ghế.</p>
+<div class="diagram-container">
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="txt-lifecycle-insert-index-title txt-lifecycle-insert-index-desc">
+<title id="txt-lifecycle-insert-index-title">4. Repository tạo node và ghi hash ID</title>
+<desc id="txt-lifecycle-insert-index-desc">Sau readSeat, load có một Seat cục bộ. insert mới tạo bản sao tồn tại lâu dài trong LinkedList của kho ghế.</desc>
+<defs>
+<marker id="txt-lifecycle-insert-index-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#4f5d75"/>
+</marker>
+<marker id="txt-lifecycle-insert-index-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#bf4520"/>
+</marker>
+<marker id="txt-lifecycle-insert-index-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#2e5aa8"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1280" height="720" fill="#f5f5f5"/>
+<path d="M 380 152 V 184" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-insert-index-arrow)"/>
+<path d="M 380 296 V 328" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-insert-index-arrow)"/>
+<path d="M 380 440 V 472" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-insert-index-arrow)"/>
+<path d="M 720 384 H 840" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-insert-index-arrow)"/>
+<rect x="760" y="356" width="40" height="20" rx="2" fill="#f5f5f5"/>
+<text x="780" y="372" class="edge-label" text-anchor="middle">Lỗi</text>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="68" class="step-title" text-anchor="start">1. Kiểm ID ghế rồi tạo node chứa bản sao Seat</text>
+<text x="56" y="96" class="step-body" text-anchor="start">ID phải dương và chưa có trong hash ID ghế.</text>
+<text x="56" y="120" class="step-body" text-anchor="start">pushBack copy Seat vào Node::value và nối cuối list.</text>
+<text x="56" y="140" class="step-code" text-anchor="start">T&amp; record = records_.pushBack(value)</text>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#f7e8e3" stroke="#bf4520"/>
+<text x="56" y="212" class="step-title" text-anchor="start">2. Lấy địa chỉ entity trong node vừa tạo</text>
+<text x="56" y="240" class="step-body" text-anchor="start">record tham chiếu tới Seat trong node, không phải biến tạm.</text>
+<text x="56" y="264" class="step-body" text-anchor="start">Bản sao Seat vẫn trỏ tới cùng phòng ID 2.</text>
+<text x="56" y="284" class="step-code" text-anchor="start">const Seat* storedSeat = &amp;record</text>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="356" class="step-title" text-anchor="start">3. Thêm cặp 9 → &amp;record vào hash ID ghế</text>
+<text x="56" y="384" class="step-body" text-anchor="start">HashTable kiểm trùng; rehash nếu đầy rồi thêm Entry.</text>
+<text x="56" y="408" class="step-body" text-anchor="start">Bucket chứa Entry; Entry chỉ mượn địa chỉ Seat.</text>
+<text x="56" y="428" class="step-code" text-anchor="start">index_.insert(id, &amp;record)</text>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="500" class="step-title" text-anchor="start">4. Hoàn tất ghi kho và tiếp tục Row kế tiếp</text>
+<text x="56" y="528" class="step-body" text-anchor="start">Cập nhật highestId và dirty chỉ sau khi insert thành công.</text>
+<text x="56" y="552" class="step-body" text-anchor="start">Biến Seat cục bộ hủy; Seat trong node vẫn sống.</text>
+<text x="56" y="572" class="step-code" text-anchor="start">highestId_ = max(highestId_, id); dirty_ = true</text>
+<rect x="840" y="328" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="328" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="356" class="step-title" text-anchor="start">Hash từ chối hoặc ném lỗi</text>
+<text x="856" y="384" class="step-body" text-anchor="start">Xóa node vừa pushBack.</text>
+<text x="856" y="408" class="step-body" text-anchor="start">Return false hoặc ném tiếp.</text>
+<rect x="840" y="472" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="472" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="500" class="step-title" text-anchor="start">Sau khi load cả bộ xong</text>
+<text x="856" y="528" class="step-body" text-anchor="start">markSaved đặt dirty=false.</text>
+<text x="856" y="552" class="step-body" text-anchor="start">Không ghi TXT trong insert.</text>
+<line x1="40" y1="652" x2="1240" y2="652" stroke="#bfc0c0"/>
+<text x="40" y="682" class="step-code" text-anchor="start">Hai list khác nhau: records_ chứa Seat; từng bucket hash chứa Entry {ID, Seat*}.</text>
+</svg>
+</div>
+<p class="explanation">Dòng <code>const Seat* storedSeat = &record</code> trong hình chỉ đặt tên cho địa chỉ để giải thích; code thực tế truyền <code>&record</code> trực tiếp vào index_.insert. LinkedList cấp phát Node bằng new; không cấp phát một Seat riêng rồi giữ Seat* làm dữ liệu chính.</p>
+<p class="explanation">FilmRepository còn bật Bloom và chuẩn bị trigram posting trước CRUD; sau khi có địa chỉ entity thật mới commit posting. ScreeningRepository chuẩn bị ba posting ngày/phim/phòng trước CRUD. Các kho khác không có những index phụ này; xem <a href="film-title-flow.html">luồng tên phim</a> và <a href="repository-service-uml.html">kho chuyên biệt</a>.</p>
+<p class="explanation">Khi nạp xong năm bảng, validate kiểm con trỏ trỏ đúng entity trong kho, đủ vị trí ghế, cặp suất–ghế duy nhất và soldAt trước startTime. replaceWith swap cả list/hash/index phụ; không copy từng entity nên association không đổi địa chỉ.</p>
+<p class="source">Đối chiếu mã: <a href="../../src/repositories/Repository.h">Repository::insert/replaceWith</a> · <a href="../../src/shared/data_structures/LinkedList.h">LinkedList::pushBack</a>
+</p>
+</section>
+<section id="save-write">
+<h2>5. Từ entity và con trỏ quay lại TXT</h2>
+<p>UI gọi save khi Lưu và thoát; đây không phải một phần của insert hoặc sell. Các file mới phải ghi/đóng hoàn tất trước khi chạm bộ file đang dùng.</p>
+<div class="diagram-container">
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="txt-lifecycle-save-write-title txt-lifecycle-save-write-desc">
+<title id="txt-lifecycle-save-write-title">5. Từ entity và con trỏ quay lại TXT</title>
+<desc id="txt-lifecycle-save-write-desc">UI gọi save khi Lưu và thoát; đây không phải một phần của insert hoặc sell. Các file mới phải ghi/đóng hoàn tất trước khi chạm bộ file đang dùng.</desc>
+<defs>
+<marker id="txt-lifecycle-save-write-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#4f5d75"/>
+</marker>
+<marker id="txt-lifecycle-save-write-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#bf4520"/>
+</marker>
+<marker id="txt-lifecycle-save-write-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#2e5aa8"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1280" height="720" fill="#f5f5f5"/>
+<path d="M 380 152 V 184" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-save-write-arrow)"/>
+<path d="M 380 296 V 328" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-save-write-arrow)"/>
+<path d="M 380 440 V 472" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-save-write-arrow)"/>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="68" class="step-title" text-anchor="start">1. Kiểm phiên và tạo khu vực ghi tạm</text>
+<text x="56" y="96" class="step-body" text-anchor="start">Kiểm ready, yêu cầu phục hồi, validate RAM, số file.</text>
+<text x="56" y="120" class="step-body" text-anchor="start">Tạo .cms-save/new và .cms-save/old.</text>
+<text x="56" y="140" class="step-code" text-anchor="start">CinemaDatabase::save()</text>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="212" class="step-title" text-anchor="start">2. Ghi header rồi duyệt từng entity của từng kho</text>
+<text x="56" y="240" class="step-body" text-anchor="start">openOutput ghi header; write* xuất các getter.</text>
+<text x="56" y="264" class="step-body" text-anchor="start">Phim/suất lấy list pointer; phòng/ghế/vé dùng iterator.</text>
+<text x="56" y="284" class="step-code" text-anchor="start">for (const Seat&amp; seat : seats) writeSeat(output, seat)</text>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#f7e8e3" stroke="#bf4520"/>
+<text x="56" y="356" class="step-title" text-anchor="start">3. Getter FK chuyển con trỏ cha về ID để ghi</text>
+<text x="56" y="384" class="step-body" text-anchor="start">Seat ID 9 đọc auditoriumId() từ phòng đang trỏ tới.</text>
+<text x="56" y="408" class="step-body" text-anchor="start">Writer xuất lại 9|2|1|3; không ghi địa chỉ RAM.</text>
+<text x="56" y="428" class="step-code" text-anchor="start">seat.id(), seat.auditoriumId(), rowNumber(), seatNumber()</text>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="500" class="step-title" text-anchor="start">4. Đóng đủ năm file và backup trọn bộ cũ</text>
+<text x="56" y="528" class="step-body" text-anchor="start">close có thể ném lỗi flush; không bỏ qua lỗi ghi.</text>
+<text x="56" y="552" class="step-body" text-anchor="start">Copy đủ file gốc vào old trước bước install.</text>
+<text x="56" y="572" class="step-code" text-anchor="start">output.close(); copy_file(originals[i], backups[i])</text>
+<rect x="840" y="184" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="184" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="212" class="step-title" text-anchor="start">Giữ cả phim/phòng đã xóa</text>
+<text x="856" y="240" class="step-body" text-anchor="start">Writer không lọc isDeleted.</text>
+<text x="856" y="264" class="step-body" text-anchor="start">Cờ ghi bằng 0 hoặc 1.</text>
+<rect x="840" y="472" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="472" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="500" class="step-title" text-anchor="start">Đến đây chưa cài file mới</text>
+<text x="856" y="528" class="step-body" text-anchor="start">Nếu lỗi, bộ gốc còn nguyên.</text>
+<text x="856" y="552" class="step-body" text-anchor="start">Phiên rỗng không có bộ old.</text>
+<line x1="40" y1="652" x2="1240" y2="652" stroke="#bfc0c0"/>
+<text x="40" y="682" class="step-code" text-anchor="start">Hình tiếp theo bắt đầu sau khi đã ghi/đóng đủ new và hoàn tất backup old.</text>
+</svg>
+</div>
+<p class="explanation">Chỉ dữ liệu gốc được xuất: không ghi normalizedTitle, index/Bloom, SeatMap hay tổng doanh thu. Mở lại sẽ dựng lại các dữ liệu dẫn xuất từ TXT.</p>
+<p class="explanation">Thứ tự getter trong writeSeat và hằng seatHeader quy định thứ tự cột xuất. Writer là code riêng từng model, không tự suy từ thứ tự member trong file .h.</p>
+<p class="source">Đối chiếu mã: <a href="../../src/persistence/CinemaDatabase.cpp">CinemaDatabase::save</a> · <a href="../../src/persistence/EntityFile.cpp">EntityFile::writeSeat/write*</a>
+</p>
+</section>
+<section id="save-install">
+<h2>6. Cài file mới, hoặc rollback và giữ phiên</h2>
+<p>Không chỉ thao tác rename mới có thể lỗi: phần try bao phủ write, backup, install và archive. Đường lỗi trong hình áp dụng cho các bước đó.</p>
+<div class="diagram-container">
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="txt-lifecycle-save-install-title txt-lifecycle-save-install-desc">
+<title id="txt-lifecycle-save-install-title">6. Cài file mới, hoặc rollback và giữ phiên</title>
+<desc id="txt-lifecycle-save-install-desc">Không chỉ thao tác rename mới có thể lỗi: phần try bao phủ write, backup, install và archive. Đường lỗi trong hình áp dụng cho các bước đó.</desc>
+<defs>
+<marker id="txt-lifecycle-save-install-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#4f5d75"/>
+</marker>
+<marker id="txt-lifecycle-save-install-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#bf4520"/>
+</marker>
+<marker id="txt-lifecycle-save-install-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#2e5aa8"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1280" height="720" fill="#f5f5f5"/>
+<path d="M 380 152 V 184" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-save-install-arrow)"/>
+<path d="M 380 296 V 328" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-save-install-arrow)"/>
+<path d="M 720 96 H 840" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-save-install-arrow)"/>
+<rect x="760" y="68" width="40" height="20" rx="2" fill="#f5f5f5"/>
+<text x="780" y="84" class="edge-label" text-anchor="middle">Lỗi</text>
+<path d="M 720 240 H 840" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-save-install-arrow)"/>
+<rect x="760" y="212" width="40" height="20" rx="2" fill="#f5f5f5"/>
+<text x="780" y="228" class="edge-label" text-anchor="middle">Lỗi</text>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="68" class="step-title" text-anchor="start">1. Cài lần lượt từng file đã chuẩn bị</text>
+<text x="56" y="96" class="step-body" text-anchor="start">Rename new/file sang file gốc; tăng installed sau mỗi lần.</text>
+<text x="56" y="120" class="step-body" text-anchor="start">Biến installed cho biết chính xác file nào đã bị thay.</text>
+<text x="56" y="140" class="step-code" text-anchor="start">rename(temporary[i], originals[i]); ++installed</text>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="212" class="step-title" text-anchor="start">2. Lưu stage thành thư mục backup có số</text>
+<text x="56" y="240" class="step-body" text-anchor="start">Chỉ sau khi cài đủ năm file mới archive .cms-save.</text>
+<text x="56" y="264" class="step-body" text-anchor="start">Rename lỗi ở đây cũng phải rollback năm file đã cài.</text>
+<text x="56" y="284" class="step-code" text-anchor="start">rename(stage, archive)</text>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#f7e8e3" stroke="#bf4520"/>
+<text x="56" y="356" class="step-title" text-anchor="start">3. Đánh dấu các kho đã được lưu thành công</text>
+<text x="56" y="384" class="step-body" text-anchor="start">Bỏ ownsStage; đặt hadFiles=true; markSaved.</text>
+<text x="56" y="408" class="step-body" text-anchor="start">UI mới được đóng sau khi save trả thành công.</text>
+<text x="56" y="428" class="step-code" text-anchor="start">films.markSaved(); ...; tickets.markSaved()</text>
+<rect x="840" y="40" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="40" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="68" class="step-title" text-anchor="start">Có lỗi: rollback file đã cài</text>
+<text x="856" y="96" class="step-body" text-anchor="start">Phục hồi từ old; phiên rỗng</text>
+<text x="856" y="120" class="step-body" text-anchor="start">thì bỏ file mới đã cài.</text>
+<rect x="840" y="184" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="184" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="212" class="step-title" text-anchor="start">Một restore lỗi vẫn thử tiếp</text>
+<text x="856" y="240" class="step-body" text-anchor="start">recoveryRequired=true nếu lỗi.</text>
+<text x="856" y="264" class="step-body" text-anchor="start">Giữ RAM và .cms-save.</text>
+<rect x="840" y="328" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="328" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="356" class="step-title" text-anchor="start">UI bắt exception và giữ mở</text>
+<text x="856" y="384" class="step-body" text-anchor="start">Không markSaved khi lỗi.</text>
+<text x="856" y="408" class="step-body" text-anchor="start">Phục hồi hoặc thử lưu lại.</text>
+<line x1="40" y1="652" x2="1240" y2="652" stroke="#bfc0c0"/>
+<text x="40" y="682" class="step-code" text-anchor="start">Mũi Lỗi mô tả nhảy vào catch, không phải tiếp tục đường thành công; RAM không bị xóa khi save lỗi.</text>
+</svg>
+</div>
+<p class="explanation">
+<strong>Rollback:</strong> chỉ xử lý các chỉ số nhỏ hơn installed. Với bộ cũ, copy backup sang file tạm rồi rename về file gốc. Mỗi restore có try/catch riêng để một lỗi không làm bỏ qua các file còn lại; sau vòng lặp ném lại lỗi lưu kèm tình trạng phục hồi.</p>
+<p class="explanation">
+<strong>Trong cùng phiên:</strong> retryRecovery khôi phục đủ bộ old (hoặc bỏ file tạo mới của phiên rỗng), sau đó mới bỏ cờ phục hồi. Lần save tiếp dọn stage do chính phiên sở hữu rồi thử lại.</p>
+<p class="explanation">
+<strong>Sau khi khởi động lại:</strong> gặp .cms-save thì load chặn để kiểm tra/phục hồi cả bộ. Không tự xóa stage/backup. Cơ chế này không bảo đảm crash-atomic năm file, fsync hoặc nhiều tiến trình cùng sửa.</p>
+<p class="source">Đối chiếu mã: <a href="../../src/persistence/CinemaDatabase.cpp">save/retryRecovery</a> · <a href="../../src/gui/CinemaWindow.cpp">closeEvent</a>
+</p>
+</section>
+<footer>
+<a href="../02-data.md">Chương giải thích và mã nguồn</a> · <a href="../README.md">Mục lục tài liệu</a>
+<br>Diagram Design · 1280×720 · hình chi tiết dùng chữ 16/12 px; kéo ngang từng hình trên màn hình nhỏ. Giữ phong cách đã duyệt, Google Fonts có font hệ thống dự phòng.</footer>
+</main>
+</body>
+</html>

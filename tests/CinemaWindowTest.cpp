@@ -2,11 +2,13 @@
 #undef NDEBUG
 #endif
 
-#include "database/CinemaDatabase.h"
+#include "persistence/CinemaDatabase.h"
+#include "shared/errors/ApplicationError.h"
 #include "services/CatalogService.h"
 #include "services/ScreeningService.h"
 #include "services/TicketService.h"
 #include "gui/CinemaWindow.h"
+#include "gui/ErrorMessages.h"
 
 #include <QApplication>
 #include <QComboBox>
@@ -243,18 +245,15 @@ void testFilmsAndClose() {
     table->selectRow(0);
     answerConfirmation(true);
     remove->click();
-    assert(data.films.findById(1));
-    assert(child<QLabel>(window, "filmResults")->text().contains(QString::fromUtf8(u8"Không thể xóa")));
-    assert(child<QLabel>(window, "filmResults")->text().contains(QString::fromUtf8(u8"Hãy xóa hết suất")));
-    assert(remove->accessibleDescription() == child<QLabel>(window, "filmResults")->text());
+    assert(data.films.findById(1)->isDeleted() && table->rowCount() == 0);
     search->setText("2");
     table->selectRow(0);
     answerConfirmation(false);
     remove->click();
-    assert(data.films.findById(2));
+    assert(!data.films.findById(2)->isDeleted());
     answerConfirmation(true);
     remove->click();
-    assert(!data.films.findById(2));
+    assert(data.films.findById(2)->isDeleted() && table->rowCount() == 0);
 
     mode->setCurrentIndex(0);
     search->clear();
@@ -278,7 +277,7 @@ void testFilmsAndClose() {
         child<QPushButton>(*box, "confirmYes")->click();
     });
     child<QPushButton>(window, "exitButton")->click();
-    assert(window.isVisible() && data.isDirty() && data.films.size() == 1);
+    assert(window.isVisible() && data.isDirty() && data.films.size() == 2);
     assert(!std::filesystem::exists(path(directory) / "films.txt"));
     std::filesystem::remove(path(directory) / ".cms-save");
     answerConfirmation(true);
@@ -286,7 +285,8 @@ void testFilmsAndClose() {
     assert(!window.isVisible() && !data.isDirty());
     CinemaDatabase reopened(path(directory));
     reopened.load();
-    assert(reopened.films.size() == 1 && reopened.films.findById(1)->title() == "Scheduled rename");
+    assert(reopened.films.size() == 2 && reopened.films.findById(1)->title() == "Scheduled rename");
+    assert(reopened.films.findById(1)->isDeleted() && reopened.films.findById(2)->isDeleted());
     CatalogService nextCatalog(reopened.films, reopened.rooms, reopened.seats,
                                reopened.screenings, reopened.roomStorage);
     ScreeningService nextScreenings(reopened.films, reopened.rooms, reopened.screenings, reopened.tickets);
@@ -296,6 +296,63 @@ void testFilmsAndClose() {
     answerConfirmation(true);
     child<QPushButton>(next, "exitButton")->click();
     assert(!next.isVisible() && std::filesystem::exists(path(directory) / ".cms-backup-2"));
+}
+
+void testShortTitleDuplicates() {
+    QTemporaryDir directory;
+    assert(directory.isValid());
+    CinemaDatabase data(path(directory));
+    data.load(true);
+    CatalogService catalog(data.films, data.rooms, data.seats, data.screenings, data.roomStorage);
+    ScreeningService screenings(data.films, data.rooms, data.screenings, data.tickets);
+    TicketService tickets(data.seats, data.screenings, data.tickets);
+    CinemaWindow window(data, catalog, screenings, tickets);
+    window.show();
+    child<QTabWidget>(window, "mainTabs")->setCurrentWidget(child<QWidget>(window, "filmTab"));
+    auto* add = child<QPushButton>(window, "addFilm");
+    auto* table = child<QTableWidget>(window, "filmTable");
+    fillDialog("Up", "90");
+    add->click();
+    assert(table->rowCount() == 1 && data.films.titleExistsExact("Up"));
+    QTimer::singleShot(0, [] {
+        auto* dialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+        assert(dialog);
+        child<QLineEdit>(*dialog, "filmTitle")->setText(" Up ");
+        child<QLineEdit>(*dialog, "filmDuration")->setText("90");
+        child<QPushButton>(*dialog, "filmSubmit")->click();
+        assert(dialog->isVisible());
+        assert(child<QLineEdit>(*dialog, "filmTitle")->text() == " Up ");
+        assert(child<QLabel>(*dialog, "filmError")->text().contains(QString::fromUtf8(u8"Tên phim đã tồn tại")));
+        dialog->reject();
+    });
+    add->click();
+    assert(data.films.size() == 1);
+    table->selectRow(0);
+    fillDialog("Up", "91");
+    child<QPushButton>(window, "editFilm")->click();
+    assert(data.films.findById(1)->durationMinutes() == 91);
+    table->selectRow(0);
+    answerConfirmation(true);
+    child<QPushButton>(window, "deleteFilm")->click();
+    assert(data.films.size() == 1 && data.films.findById(1)->isDeleted());
+    assert(table->rowCount() == 0 && data.films.titleExistsExact("Up"));
+    QTimer::singleShot(0, [] {
+        auto* dialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+        assert(dialog);
+        child<QLineEdit>(*dialog, "filmTitle")->setText("Up");
+        child<QLineEdit>(*dialog, "filmDuration")->setText("92");
+        child<QPushButton>(*dialog, "filmSubmit")->click();
+        assert(dialog->isVisible());
+        assert(child<QLabel>(*dialog, "filmError")->text().contains(QString::fromUtf8(u8"đã đánh dấu xóa")));
+        dialog->reject();
+    });
+    add->click();
+    assert(table->rowCount() == 0 && data.films.size() == 1);
+    answerConfirmation(true);
+    assert(window.close());
+    CinemaDatabase reopened(path(directory));
+    reopened.load();
+    assert(reopened.films.titleExistsExact("Up"));
 }
 
 void testCompleteWorkflow() {
@@ -348,19 +405,20 @@ void testCompleteWorkflow() {
     child<QPushButton>(window, "addRoom")->click();
     assert(data.rooms.size() == 2 && data.seats.size() == 5);
     roomTable->selectRow(rowForId(roomTable, 2));
-    const Seat* keptSeat = data.seats.findById(1);
+    const EntityId keptSeatId = catalog.seatMap(1)->at(0, 0).seatId;
+    const Seat* keptSeat = data.seats.findById(keptSeatId);
     answerConfirmation(false);
     child<QPushButton>(window, "deleteRoom")->click();
     assert(data.rooms.size() == 2 && data.seats.size() == 5);
     QTimer::singleShot(0, [] {
         auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
-        assert(box && box->text().contains(QString::fromUtf8(u8"toàn bộ 1 ghế")));
+        assert(box && box->text().contains(QString::fromUtf8(u8"vẫn được giữ")));
         assert(box->defaultButton() == child<QPushButton>(*box, "confirmCancel"));
         child<QPushButton>(*box, "confirmYes")->click();
     });
     child<QPushButton>(window, "deleteRoom")->click();
-    assert(data.rooms.size() == 1 && data.seats.size() == 4);
-    assert(data.seats.findById(1) == keptSeat);
+    assert(data.rooms.size() == 2 && data.rooms.findById(2)->isDeleted() && data.seats.size() == 5);
+    assert(data.seats.findById(keptSeatId) == keptSeat);
 
     tabs->setCurrentWidget(child<QWidget>(window, "screeningTab"));
     fillScreeningDialog(QDateTime(QDate(2099, 1, 1), QTime(18, 0)), "80000");
@@ -437,9 +495,21 @@ void testCompleteWorkflow() {
     roomTable->selectRow(rowForId(roomTable, 1));
     answerConfirmation(true);
     child<QPushButton>(window, "deleteRoom")->click();
-    assert(data.rooms.size() == 1);
-    assert(child<QLabel>(window, "roomResults")->text().contains(QString::fromUtf8(u8"đã có suất")));
-    assert(child<QLabel>(window, "roomResults")->text().contains(QString::fromUtf8(u8"Hãy xóa hết suất")));
+    assert(data.rooms.size() == 2 && data.rooms.findById(1)->isDeleted());
+    assert(roomTable->rowCount() == 0 && roomSeats->rowCount() == 0);
+    assert(data.seats.findById(keptSeatId) == keptSeat && data.tickets.size() == 1);
+    tabs->setCurrentWidget(child<QWidget>(window, "filmTab"));
+    auto* filmTable = child<QTableWidget>(window, "filmTable");
+    filmTable->selectRow(rowForId(filmTable, 1));
+    answerConfirmation(true);
+    child<QPushButton>(window, "deleteFilm")->click();
+    assert(data.films.findById(1)->isDeleted() && data.screenings.size() == 1);
+    tabs->setCurrentWidget(child<QWidget>(window, "queryTab"));
+    child<QLineEdit>(window, "ticketId")->setText("1");
+    child<QPushButton>(window, "lookupTicket")->click();
+    assert(dailyTickets->rowCount() == 1 && child<QLabel>(window, "ticketResult")->text().contains("Film"));
+    assert(child<QLabel>(window, "reportCount")->text() == "1");
+    assert(child<QLabel>(window, "reportRevenue")->text().contains("85"));
 
     if (const auto screenshot = qEnvironmentVariable("PBL2_COMPLETE_UI_SCREENSHOT"); !screenshot.isEmpty()) {
         const char* tabNames[] = {"saleTab", "filmTab", "roomTab", "screeningTab", "queryTab"};
@@ -463,12 +533,107 @@ void testCompleteWorkflow() {
     assert(window.close());
     CinemaDatabase reopened(path(directory));
     reopened.load();
-    assert(reopened.films.size() == 1 && reopened.rooms.size() == 1);
-    assert(reopened.seats.size() == 4 && reopened.screenings.size() == 1 && reopened.tickets.size() == 1);
+    assert(reopened.films.size() == 1 && reopened.rooms.size() == 2);
+    assert(reopened.films.findById(1)->isDeleted() && reopened.rooms.findById(1)->isDeleted());
+    assert(reopened.seats.size() == 5 && reopened.screenings.size() == 1 && reopened.tickets.size() == 1);
+}
+
+void testDeletedChoices() {
+    QTemporaryDir directory;
+    assert(directory.isValid());
+    CinemaDatabase data(path(directory));
+    data.load(true);
+    CatalogService catalog(data.films, data.rooms, data.seats, data.screenings, data.roomStorage);
+    ScreeningService screenings(data.films, data.rooms, data.screenings, data.tickets, uiClock);
+    TicketService tickets(data.seats, data.screenings, data.tickets, uiClock);
+    catalog.addFilm("Hidden", 90);
+    catalog.addFilm("Active", 90);
+    catalog.addRoom("Hidden room", 1, 1);
+    catalog.addRoom("Active room", 1, 1);
+    screenings.add(1, 1, "2099-01-01 18:00", 50000);
+    catalog.softDeleteFilm(1);
+    catalog.softDeleteRoom(1);
+    CinemaWindow window(data, catalog, screenings, tickets);
+    window.show();
+    auto* tabs = child<QTabWidget>(window, "mainTabs");
+    tabs->setCurrentWidget(child<QWidget>(window, "filmTab"));
+    auto* films = child<QTableWidget>(window, "filmTable");
+    auto* includeFilms = child<QCheckBox>(window, "filmIncludeDeleted");
+    assert(!includeFilms->isChecked() && films->rowCount() == 1);
+    child<QLineEdit>(window, "filmSearch")->setText("Hidden");
+    assert(films->rowCount() == 0);
+    includeFilms->setChecked(true);
+    assert(films->rowCount() == 1 && films->item(0, 3)->text() == QString::fromUtf8(u8"Đã xóa"));
+    films->selectRow(0);
+    assert(!child<QPushButton>(window, "deleteFilm")->isEnabled());
+    child<QComboBox>(window, "searchMode")->setCurrentIndex(1);
+    child<QLineEdit>(window, "filmSearch")->setText("1");
+    assert(films->rowCount() == 1);
+    includeFilms->setChecked(false);
+    assert(films->rowCount() == 0);
+    includeFilms->setChecked(true);
+    assert(films->rowCount() == 1);
+    child<QLineEdit>(window, "filmSearch")->clear();
+    assert(films->rowCount() == 2);
+    tabs->setCurrentWidget(child<QWidget>(window, "roomTab"));
+    auto* rooms = child<QTableWidget>(window, "roomTable");
+    assert(rooms->rowCount() == 1);
+    child<QCheckBox>(window, "roomIncludeDeleted")->setChecked(true);
+    rooms->selectRow(rowForId(rooms, 1));
+    assert(rooms->rowCount() == 2 && !child<QPushButton>(window, "deleteRoom")->isEnabled());
+    assert(child<QTableWidget>(window, "roomSeatTable")->rowCount() == 1);
+
+    tabs->setCurrentWidget(child<QWidget>(window, "screeningTab"));
+    for (const char* name : {"screeningFilmFilter", "screeningRoomFilter", "saleFilmFilter", "saleRoomFilter"}) {
+        auto* combo = child<QComboBox>(window, name);
+        assert(combo->count() == 3 && combo->findData(qlonglong(1)) >= 0);
+        assert(combo->itemText(combo->findData(qlonglong(1))).contains(QString::fromUtf8(u8"Đã xóa")));
+        combo->setCurrentIndex(combo->findData(qlonglong(1)));
+    }
+    assert(child<QTableWidget>(window, "screeningTable")->rowCount() == 1);
+    child<QCheckBox>(window, "saleUseDate")->setChecked(false);
+    assert(child<QTableWidget>(window, "saleScreeningTable")->rowCount() == 1);
+    QTimer::singleShot(0, [] {
+        auto* dialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+        assert(dialog);
+        assert(child<QComboBox>(*dialog, "screeningFilm")->count() == 1);
+        assert(child<QComboBox>(*dialog, "screeningFilm")->currentData().toLongLong() == 2);
+        assert(child<QComboBox>(*dialog, "screeningRoom")->currentData().toLongLong() == 2);
+        dialog->reject();
+    });
+    child<QPushButton>(window, "addScreening")->click();
+    child<QTableWidget>(window, "screeningTable")->selectRow(0);
+    QTimer::singleShot(0, [] {
+        auto* dialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+        assert(dialog);
+        assert(child<QComboBox>(*dialog, "screeningFilm")->currentData().toLongLong() == 1);
+        assert(child<QComboBox>(*dialog, "screeningRoom")->currentData().toLongLong() == 1);
+        child<QLineEdit>(*dialog, "screeningPrice")->setText("60000");
+        child<QPushButton>(*dialog, "screeningSubmit")->click();
+    });
+    child<QPushButton>(window, "editScreening")->click();
+    assert(screenings.find(1).ticketPrice() == 60000);
+    // Refreshing combos after a deletion must keep a filter on the old marked ID.
+    tabs->setCurrentWidget(child<QWidget>(window, "filmTab"));
+    films->selectRow(rowForId(films, 2));
+    answerConfirmation(true);
+    child<QPushButton>(window, "deleteFilm")->click();
+    assert(child<QComboBox>(window, "screeningFilmFilter")->currentData().toLongLong() == 1);
+    assert(child<QComboBox>(window, "saleFilmFilter")->currentData().toLongLong() == 1);
+    tabs->setCurrentWidget(child<QWidget>(window, "screeningTab"));
+    QTimer::singleShot(0, [] {
+        auto* dialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+        assert(dialog && !child<QPushButton>(*dialog, "screeningSubmit")->isEnabled());
+        assert(!child<QLabel>(*dialog, "screeningError")->isHidden());
+        dialog->reject();
+    });
+    child<QPushButton>(window, "addScreening")->click();
+    answerConfirmation(true);
+    assert(window.close());
 }
 
 void testLargeSampleSearch() {
-    const auto sample = std::filesystem::path(__FILE__).parent_path().parent_path() / "data" / "sample";
+    const auto sample = std::filesystem::path(__FILE__).parent_path().parent_path() / "data" / "sample-reviewed";
     QTemporaryDir directory;
     assert(directory.isValid());
     for (const char* file : {"films.txt", "auditoriums.txt", "seats.txt", "screenings.txt", "tickets.txt"})
@@ -485,7 +650,9 @@ void testLargeSampleSearch() {
     assert(table->rowCount() == 1000);
     for (const char* query : {"nguyen trai", "trai nguyen", "nguy", "guy", "nguyn trai"}) {
         search->setText(query);
-        assert(table->rowCount() == 50 && rowForId(table, 1) >= 0);
+        LinkedList<const Film*> expected;
+        data.films.searchTitleSequential(query, expected);
+        assert(table->rowCount() == static_cast<int>(expected.size()) && rowForId(table, 1) >= 0);
     }
     table->selectRow(rowForId(table, 1));
     const Film* address = data.films.findById(1);
@@ -493,16 +660,97 @@ void testLargeSampleSearch() {
     child<QPushButton>(window, "editFilm")->click();
     assert(data.films.findById(1) == address);
     search->setText("nguyen trai");
-    assert(table->rowCount() == 49 && rowForId(table, 1) < 0);
+    LinkedList<const Film*> expectedAfterRename;
+    data.films.searchTitleSequential("nguyen trai", expectedAfterRename);
+    assert(table->rowCount() == static_cast<int>(expectedAfterRename.size()) && rowForId(table, 1) < 0);
     search->setText("huyen thoai moi");
     assert(rowForId(table, 1) >= 0);
+    catalog.softDeleteFilm(1);
+    catalog.softDeleteRoom(1);
+    assert(data.seats.size() == 664 && data.tickets.size() == 136463);
     answerConfirmation(true);
     assert(window.close());
     CinemaDatabase reopened(path(directory));
     assert(reopened.load() == CinemaDatabase::LoadResult::Loaded);
+    assert(reopened.films.findById(1)->isDeleted() && reopened.rooms.findById(1)->isDeleted());
     LinkedList<const Film*> result;
     reopened.films.searchTitle("huyen thoai moi", result);
     assert(result.size() == 1 && (*result.begin())->id() == 1);
+}
+
+struct CinemaDatabaseTestAccess {
+    static void hook(CinemaDatabase& data, void (*callback)(const char*, std::size_t)) {
+        data.beforeFileStep_ = callback;
+    }
+};
+
+void failInstallAndRecovery(const char* phase, std::size_t index) {
+    if ((std::string(phase) == "install" && index == 2)
+        || (std::string(phase) == "restore" && index == 0)) {
+        throw std::runtime_error("Injected disk failure");
+    }
+}
+
+void testSaveRecovery() {
+    QTemporaryDir directory;
+    assert(directory.isValid());
+    CinemaDatabase data(path(directory));
+    data.load(true);
+    CatalogService catalog(data.films, data.rooms, data.seats, data.screenings, data.roomStorage);
+    ScreeningService screenings(data.films, data.rooms, data.screenings, data.tickets);
+    TicketService tickets(data.seats, data.screenings, data.tickets);
+    catalog.addFilm("Original", 90);
+    data.save();
+    catalog.updateFilm(1, "Kept in RAM", 90);
+    CinemaWindow window(data, catalog, screenings, tickets);
+    window.show();
+    CinemaDatabaseTestAccess::hook(data, failInstallAndRecovery);
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        QTimer::singleShot(0, [] {
+            auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            assert(box);
+            dismissError();
+            child<QPushButton>(*box, "confirmYes")->click();
+        });
+        assert(!window.close() && window.isVisible());
+        assert(data.needsManualRecovery() && data.isDirty());
+        assert(data.films.findById(1)->title() == "Kept in RAM");
+        assert(std::filesystem::is_regular_file(path(directory) / ".cms-save" / "old" / "films.txt"));
+    }
+    CinemaDatabaseTestAccess::hook(data, nullptr);
+    answerConfirmation(true);
+    assert(window.close() && !data.isDirty() && !data.needsManualRecovery());
+    CinemaDatabase reopened(path(directory));
+    reopened.load();
+    assert(reopened.films.findById(1)->title() == "Kept in RAM");
+}
+
+void testErrorMessages() {
+    const ApplicationError first{ErrorCode::SeatAlreadySold, "Old diagnostic"};
+    const ApplicationError renamed{ErrorCode::SeatAlreadySold, "A completely different diagnostic"};
+    assert(errorText(first) == errorText(renamed));
+    assert(errorText(first) == errorMessage(ErrorCode::SeatAlreadySold));
+    assert(errorText(ApplicationError{ErrorCode::NotFound, "Seat is already sold"})
+           == errorMessage(ErrorCode::NotFound)); // Message text never selects behavior.
+    assert(errorText(std::runtime_error("Disk is full"), ErrorCode::StorageError).contains("Disk is full"));
+    assert(errorText(ApplicationError{ErrorCode::WriteFailed, "Rejected"}).contains("Rejected"));
+    assert(errorText(std::runtime_error("Unexpected failure")).contains("Unexpected failure"));
+    assert(errorText(std::runtime_error("Seat is already sold")).contains("Seat is already sold"));
+    const std::exception& throughBase = first;
+    assert(errorText(throughBase) == errorMessage(ErrorCode::SeatAlreadySold));
+    assert(errorText(ApplicationError(ErrorCode::EmptyName, "Bad name in TXT"), ErrorCode::StorageError)
+           .contains("Bad name in TXT"));
+    for (ErrorCode code : {ErrorCode::NotFound, ErrorCode::FilmTitleExists, ErrorCode::RoomNameExists,
+                          ErrorCode::FilmDurationLocked, ErrorCode::FilmReferenced, ErrorCode::RoomReferenced,
+                          ErrorCode::DeletedScreeningParent, ErrorCode::ScreeningOverlap,
+                          ErrorCode::ScreeningNotFuture, ErrorCode::ScreeningHasTickets,
+                          ErrorCode::CashConfirmationRequired, ErrorCode::InvalidScreeningSeat,
+                          ErrorCode::ScreeningStarted, ErrorCode::SeatAlreadySold, ErrorCode::WriteFailed,
+                          ErrorCode::EmptyName, ErrorCode::InvalidName, ErrorCode::SearchWordTooShort,
+                          ErrorCode::StorageError, ErrorCode::UnexpectedError}) {
+        assert(!errorMessage(code).isEmpty());
+        assert(errorMessage(code) != errorMessage(static_cast<ErrorCode>(999)));
+    }
 }
 
 int main(int argc, char* argv[]) {
@@ -510,9 +758,13 @@ int main(int argc, char* argv[]) {
     QApplication::setStyle("Fusion");
     app.setPalette(app.style()->standardPalette());
     app.setQuitOnLastWindowClosed(false);
+    testErrorMessages();
+    testSaveRecovery();
     testStartup();
     testFilmsAndClose();
+    testShortTitleDuplicates();
     testCompleteWorkflow();
+    testDeletedChoices();
     testLargeSampleSearch();
     std::cout << "CinemaWindow checks passed\n";
 }

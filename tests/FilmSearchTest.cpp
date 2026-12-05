@@ -3,7 +3,9 @@
 #endif
 
 #include "repositories/FilmRepository.h"
-#include "helper/TextNormalization.h"
+#include "shared/errors/ApplicationError.h"
+#include "repositories/Repository.h"
+#include "shared/helpers/TextNormalization.h"
 
 #include <algorithm>
 #include <cassert>
@@ -53,10 +55,12 @@ void testRequirementsAndUnicode()
         output.pushBack(films.findById(1));
         bool failed = false;
         try { films.searchTitle(invalid, output); }
+        catch (const ApplicationError& error) { assert(error.code() == ErrorCode::SearchWordTooShort); failed = true; }
         catch (const std::invalid_argument&) { failed = true; }
         assert(failed && output.size() == 1 && *output.begin() == films.findById(1));
         failed = false;
         try { films.searchTitleSequential(invalid, output); }
+        catch (const ApplicationError& error) { assert(error.code() == ErrorCode::SearchWordTooShort); failed = true; }
         catch (const std::invalid_argument&) { failed = true; }
         assert(failed && output.size() == 1 && *output.begin() == films.findById(1));
     }
@@ -67,6 +71,33 @@ void testRequirementsAndUnicode()
         std::vector<EntityId> ids;
         for (const Film* film : sequential) ids.push_back(film->id());
         assert(search(films, query) == ids);
+    }
+}
+
+void testUtf8Boundaries()
+{
+    assert(text_normalization::normalize(u8"A ¢ € 🎬") == U"a ¢ € 🎬");
+    assert(text_normalization::normalize(std::string("A\0B", 3)) == U"a b");
+    assert(text_normalization::normalize(u8"A\u0301 / Đ") == U"a d");
+
+    const std::string invalidSequences[] = {
+        "\x80", "\xc2", "\xe2\x82", "\xf0\x9f\x8e", // Stray/truncated bytes.
+        "\xe2\x28\xa1",                            // Invalid continuation.
+        "\xc0\xaf", "\xe0\x80\x80", "\xf0\x80\x80\x80", // Overlong encodings.
+        "\xed\xa0\x80", "\xf4\x90\x80\x80"       // Surrogate/outside Unicode.
+    };
+    for (const std::string& text : invalidSequences)
+    {
+        bool rejected = false;
+        try
+        {
+            text_normalization::normalize(text);
+        }
+        catch (const std::invalid_argument&)
+        {
+            rejected = true;
+        }
+        assert(rejected);
     }
 }
 
@@ -132,8 +163,10 @@ void testDifferential()
         for (const auto& query : queries)
         {
             std::vector<EntityId> expected;
-            for (const Film& film : films)
-                assert(film.normalizedTitle() == text_normalization::normalize(film.title()));
+            LinkedList<const Film*> records;
+            films.list(records);
+            for (const Film* film : records)
+                assert(film->normalizedTitle() == text_normalization::normalize(film->title()));
             LinkedList<const Film*> sequential;
             films.searchTitleSequential(query, sequential);
             for (const Film* film : sequential) expected.push_back(film->id());
@@ -143,10 +176,89 @@ void testDifferential()
     }
 }
 
+void testExactTitleLookup()
+{
+    FilmRepository films;
+    const std::string titles[] = {"Avatar", "Avatar 2", "avatar", "Up", "U2 3D", "---",
+                                   u8"Nguyễn Trãi", "Nguyen Trai", u8"Nguye\u0302\u0303n Tra\u0303i"};
+    EntityId id = 0;
+    for (const auto& title : titles) assert(films.insert(Film(++id, title, 90)));
+    for (const auto& title : titles) assert(films.titleExistsExact(title));
+    assert(!films.titleExistsExact("Avatar", 1));
+    assert(!films.titleExistsExact("AVATAR"));
+    assert(!films.titleExistsExact("Avatr"));
+    assert(!films.titleExistsExact("Nguyen  Trai"));
+    assert(films.insert(Film(++id, "Avatar", 90)));
+    assert(films.titleExistsExact("Avatar", 1)); // Another ID with the same title.
+    assert(films.erase(id));
+    assert(films.update(1, Film(1, "Renamed", 90)));
+    assert(!films.titleExistsExact("Avatar")); // Bits remain; postings still contain Avatar 2.
+    assert(films.titleExistsExact("Renamed"));
+    assert(films.erase(1) && !films.titleExistsExact("Renamed")); // Missing posting after erase.
+    assert(films.insert(Film(1, "Avatar", 90)) && films.titleExistsExact("Avatar"));
+    assert(films.erase(4) && !films.titleExistsExact("Up")); // No trigram: scan fallback.
+
+    TrigramIndex<Film> index;
+    const Film avatar(1, "Avatar", 90), avani(2, "Avani", 90), katana(3, "Katana", 90);
+    for (const Film* film : {&avatar, &avani, &katana})
+        index.write(*film, film->normalizedTitle(), [film] { return film; });
+    const auto* smallest = index.smallestPosting({"ava", "vat", "ata", "tar"});
+    assert(smallest && smallest->size() == 1 && smallest->front() == &avatar);
+    assert(!index.smallestPosting({"ava", "zzz"}) && !index.smallestPosting({}));
+}
+
+void testBloomFalsePositiveAndDifferential()
+{
+    FilmRepository films;
+    BloomFilter shadow(1000, .01);
+    for (EntityId id = 1; id <= 1000; ++id)
+    {
+        const std::string title = "Present film " + std::to_string(id);
+        assert(films.insert(Film(id, title, 90)));
+        shadow.add(title);
+    }
+    bool falsePositive = false;
+    for (unsigned i = 0; i < 100000 && !falsePositive; ++i)
+    {
+        const std::string title = "Absent film " + std::to_string(i);
+        if (shadow.mightContain(title))
+        {
+            falsePositive = true;
+            assert(!films.titleExistsExact(title));
+        }
+    }
+    assert(falsePositive);
+    const std::string titles[] = {"Up", "54", "---", "Avatar", "Avatar 2", "avatar",
+                                  "Nguyen Trai", u8"Nguyễn Trãi", "Another title"};
+    std::mt19937 random(643);
+    for (unsigned step = 0; step < 100; ++step)
+    {
+        const EntityId id = 1 + random() % 1000;
+        if (step % 3 == 0) films.erase(id);
+        else films.update(id, Film(id, titles[random() % 9], 90));
+        for (const auto& title : titles)
+            for (EntityId excluded : {EntityId{0}, id})
+            {
+                bool expected = false;
+                LinkedList<const Film*> records;
+                films.list(records);
+                for (const Film* film : records)
+                    if (film->id() != excluded && film->title() == title) expected = true;
+                assert(films.titleExistsExact(title, excluded) == expected);
+            }
+    }
+    LinkedList<const Film*> records;
+    films.list(records);
+    for (const Film* film : records) assert(films.titleExistsExact(film->title()));
+}
+
 int main()
 {
     testRequirementsAndUnicode();
+    testUtf8Boundaries();
     testCrud();
     testDifferential();
+    testExactTitleLookup();
+    testBloomFalsePositiveAndDifferential();
     std::cout << "Film search checks passed\n";
 }

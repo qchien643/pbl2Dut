@@ -1,6 +1,6 @@
 #include "entities/Seat.h"
 #include "entities/Auditorium.h"
-#include "helper/FieldValidation.h"
+#include "shared/helpers/FieldValidation.h"
 
 Seat::Seat(EntityId id, const Auditorium& auditorium,
            std::int64_t rowNumber, std::int64_t seatNumber)

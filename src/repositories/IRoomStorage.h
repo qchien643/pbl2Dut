@@ -1,6 +1,6 @@
 #pragma once
 
-#include "DataStructures/LinkedList.h"
+#include "shared/data_structures/LinkedList.h"
 #include "entities/Auditorium.h"
 #include "entities/Seat.h"
 

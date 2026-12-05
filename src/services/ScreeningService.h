@@ -6,7 +6,8 @@
 #include "entities/Ticket.h"
 #include "repositories/IRepository.h"
 #include "repositories/IFilmRepository.h"
-#include "helper/DateTimeHelper.h"
+#include "repositories/IScreeningRepository.h"
+#include "shared/helpers/DateTimeHelper.h"
 
 #include <cstdint>
 #include <string>
@@ -15,7 +16,7 @@ class ScreeningService
 {
 public:
     ScreeningService(const IFilmRepository& films, const IRepository<Auditorium>& rooms,
-                     IRepository<Screening>& screenings, const IRepository<Ticket>& tickets,
+                     IScreeningRepository& screenings, const IRepository<Ticket>& tickets,
                      date_time::Clock clock = date_time::localMinuteNow);
 
     EntityId add(EntityId filmId, EntityId roomId, std::string startTime, std::int64_t price);
@@ -37,7 +38,7 @@ private:
 
     const IFilmRepository& films_;
     const IRepository<Auditorium>& rooms_;
-    IRepository<Screening>& screenings_;
+    IScreeningRepository& screenings_;
     const IRepository<Ticket>& tickets_;
     date_time::Clock clock_;
 };

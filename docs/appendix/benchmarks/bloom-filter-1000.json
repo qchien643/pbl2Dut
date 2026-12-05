@@ -1,0 +1,374 @@
+{
+  "seed": 20261130,
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+  "python": "3.14.4",
+  "film_file": "data/sample-reviewed/films.txt",
+  "film_sha256": "ad625e53074ec8766073bc46268625470f8f9d439dbc78b035b274adde1fcc9d",
+  "source_sha256": "b969dfd73358c8c495ce07afbfaf52d8f1af49fb319f5ddbdd099233f69337c1",
+  "negative_queries_sha256": "fff007dba6b7b09abc79c87a7bb152c90c4ba84f6bc7deb4c888abb80086bc2a",
+  "films": 1000,
+  "unique_exact_titles": 1000,
+  "mean_codepoints": 15.222,
+  "median_codepoints": 14.0,
+  "p95_codepoints": 31,
+  "min_codepoints": 2,
+  "max_codepoints": 62,
+  "mean_utf8_bytes": 15.504,
+  "split_sizes": {
+    "calibration/real_unseen": 94,
+    "holdout/real_unseen": 95,
+    "calibration/near_miss": 5000,
+    "holdout/near_miss": 5000,
+    "calibration/random_same_length": 10000,
+    "holdout/random_same_length": 10000
+  },
+  "selection_rule": "Calibration Wilson upper95 FPR <=1% overall/near/random; smallest m; smallest k within 10% of fastest gated median at that m",
+  "selected_m_bits": 16384,
+  "selected_k": 3,
+  "bit_array_bytes": 2048,
+  "eligible": [
+    [
+      16384,
+      3,
+      2596.924
+    ],
+    [
+      16384,
+      4,
+      2686.338
+    ],
+    [
+      16384,
+      5,
+      2419.613
+    ],
+    [
+      16384,
+      6,
+      2496.677
+    ],
+    [
+      16384,
+      7,
+      2485.727
+    ],
+    [
+      16384,
+      8,
+      2637.204
+    ],
+    [
+      16384,
+      9,
+      2479.524
+    ],
+    [
+      16384,
+      10,
+      2800.885
+    ],
+    [
+      16384,
+      11,
+      2587.87
+    ],
+    [
+      16384,
+      12,
+      3114.74
+    ],
+    [
+      32768,
+      2,
+      2845.777
+    ],
+    [
+      32768,
+      3,
+      2633.547
+    ],
+    [
+      32768,
+      4,
+      2678.775
+    ],
+    [
+      32768,
+      5,
+      2545.167
+    ],
+    [
+      32768,
+      6,
+      2435.051
+    ],
+    [
+      32768,
+      7,
+      2361.861
+    ],
+    [
+      32768,
+      8,
+      2402.173
+    ],
+    [
+      32768,
+      9,
+      2601.39
+    ],
+    [
+      32768,
+      10,
+      2459.102
+    ],
+    [
+      32768,
+      11,
+      2537.74
+    ],
+    [
+      32768,
+      12,
+      2479.133
+    ]
+  ],
+  "final_selected_rows": [
+    {
+      "type": "scan",
+      "m_bits": "0",
+      "k": "0",
+      "split": "calibration",
+      "group": "10pct_duplicates",
+      "tp": "0",
+      "fn": "0",
+      "fp": "0",
+      "tn": "0",
+      "median_ns": "26906.588"
+    },
+    {
+      "type": "confusion",
+      "m_bits": "16384",
+      "k": "3",
+      "split": "calibration",
+      "group": "all",
+      "tp": "1000",
+      "fn": "0",
+      "fp": "78",
+      "tn": "15016",
+      "median_ns": "0.000"
+    },
+    {
+      "type": "confusion",
+      "m_bits": "16384",
+      "k": "3",
+      "split": "calibration",
+      "group": "near_miss",
+      "tp": "0",
+      "fn": "0",
+      "fp": "27",
+      "tn": "4973",
+      "median_ns": "0.000"
+    },
+    {
+      "type": "confusion",
+      "m_bits": "16384",
+      "k": "3",
+      "split": "calibration",
+      "group": "random_same_length",
+      "tp": "0",
+      "fn": "0",
+      "fp": "51",
+      "tn": "9949",
+      "median_ns": "0.000"
+    },
+    {
+      "type": "confusion",
+      "m_bits": "16384",
+      "k": "3",
+      "split": "calibration",
+      "group": "real_unseen",
+      "tp": "0",
+      "fn": "0",
+      "fp": "0",
+      "tn": "94",
+      "median_ns": "0.000"
+    },
+    {
+      "type": "confusion",
+      "m_bits": "16384",
+      "k": "3",
+      "split": "holdout",
+      "group": "all",
+      "tp": "1000",
+      "fn": "0",
+      "fp": "90",
+      "tn": "15005",
+      "median_ns": "0.000"
+    },
+    {
+      "type": "confusion",
+      "m_bits": "16384",
+      "k": "3",
+      "split": "holdout",
+      "group": "near_miss",
+      "tp": "0",
+      "fn": "0",
+      "fp": "26",
+      "tn": "4974",
+      "median_ns": "0.000"
+    },
+    {
+      "type": "confusion",
+      "m_bits": "16384",
+      "k": "3",
+      "split": "holdout",
+      "group": "random_same_length",
+      "tp": "0",
+      "fn": "0",
+      "fp": "64",
+      "tn": "9936",
+      "median_ns": "0.000"
+    },
+    {
+      "type": "confusion",
+      "m_bits": "16384",
+      "k": "3",
+      "split": "holdout",
+      "group": "real_unseen",
+      "tp": "0",
+      "fn": "0",
+      "fp": "0",
+      "tn": "95",
+      "median_ns": "0.000"
+    },
+    {
+      "type": "bloom",
+      "m_bits": "16384",
+      "k": "3",
+      "split": "calibration",
+      "group": "10pct_duplicates",
+      "tp": "0",
+      "fn": "0",
+      "fp": "0",
+      "tn": "0",
+      "median_ns": "17.763"
+    },
+    {
+      "type": "gated",
+      "m_bits": "16384",
+      "k": "3",
+      "split": "calibration",
+      "group": "10pct_duplicates",
+      "tp": "0",
+      "fn": "0",
+      "fp": "0",
+      "tn": "0",
+      "median_ns": "2717.968"
+    },
+    {
+      "type": "scan",
+      "m_bits": "16384",
+      "k": "3",
+      "split": "holdout",
+      "group": "0pct_duplicates",
+      "tp": "0",
+      "fn": "0",
+      "fp": "0",
+      "tn": "0",
+      "median_ns": "26703.574"
+    },
+    {
+      "type": "gated",
+      "m_bits": "16384",
+      "k": "3",
+      "split": "holdout",
+      "group": "0pct_duplicates",
+      "tp": "0",
+      "fn": "0",
+      "fp": "0",
+      "tn": "0",
+      "median_ns": "177.427"
+    },
+    {
+      "type": "scan",
+      "m_bits": "16384",
+      "k": "3",
+      "split": "holdout",
+      "group": "10pct_duplicates",
+      "tp": "0",
+      "fn": "0",
+      "fp": "0",
+      "tn": "0",
+      "median_ns": "26627.244"
+    },
+    {
+      "type": "gated",
+      "m_bits": "16384",
+      "k": "3",
+      "split": "holdout",
+      "group": "10pct_duplicates",
+      "tp": "0",
+      "fn": "0",
+      "fp": "0",
+      "tn": "0",
+      "median_ns": "2614.865"
+    },
+    {
+      "type": "scan",
+      "m_bits": "16384",
+      "k": "3",
+      "split": "holdout",
+      "group": "50pct_duplicates",
+      "tp": "0",
+      "fn": "0",
+      "fp": "0",
+      "tn": "0",
+      "median_ns": "26186.872"
+    },
+    {
+      "type": "gated",
+      "m_bits": "16384",
+      "k": "3",
+      "split": "holdout",
+      "group": "50pct_duplicates",
+      "tp": "0",
+      "fn": "0",
+      "fp": "0",
+      "tn": "0",
+      "median_ns": "13483.794"
+    },
+    {
+      "type": "scan",
+      "m_bits": "16384",
+      "k": "3",
+      "split": "holdout",
+      "group": "100pct_duplicates",
+      "tp": "0",
+      "fn": "0",
+      "fp": "0",
+      "tn": "0",
+      "median_ns": "26195.778"
+    },
+    {
+      "type": "gated",
+      "m_bits": "16384",
+      "k": "3",
+      "split": "holdout",
+      "group": "100pct_duplicates",
+      "tp": "0",
+      "fn": "0",
+      "fp": "0",
+      "tn": "0",
+      "median_ns": "26295.899"
+    }
+  ],
+  "limits": [
+    "Synthetic negatives are not observed UI traffic",
+    "Small real-unseen sample",
+    "Single machine and std::hash implementation",
+    "Static filter; no mutation/aging experiment",
+    "Wilson bounds assume independent samples; related synthetic names weaken that model",
+    "Timing excludes validation, repository writes and index maintenance"
+  ]
+}

@@ -1,8 +1,8 @@
 #include "entities/Screening.h"
 #include "entities/Auditorium.h"
-#include "helper/FieldValidation.h"
+#include "shared/helpers/FieldValidation.h"
 #include "entities/Film.h"
-#include "helper/DateTimeHelper.h"
+#include "shared/helpers/DateTimeHelper.h"
 
 Screening::Screening(EntityId id, const Film& film, const Auditorium& auditorium,
                      std::string startTime, std::int64_t ticketPrice)

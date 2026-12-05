@@ -1,9 +1,9 @@
 #pragma once
 
-#include "DataStructures/HashTable.h"
-#include "DataStructures/LinkedList.h"
+#include "shared/data_structures/HashTable.h"
+#include "shared/data_structures/LinkedList.h"
 #include "entities/EntityId.h"
-#include "helper/FieldValidation.h"
+#include "shared/helpers/FieldValidation.h"
 #include "repositories/IRepository.h"
 
 #include <cstddef>
@@ -12,11 +12,9 @@
 #include <type_traits>
 #include <utility>
 
-class TicketRepository;
-
-// Share one CRUD interface when an entity-specific interface also extends it.
-template <typename T>
-class Repository : public virtual IRepository<T>
+// ponytail: inherited storage; inject it only when its implementation must be selected separately.
+template <typename T, typename Contract = IRepository<T>>
+class Repository : public Contract
 {
 public:
     using value_type = T;
@@ -28,185 +26,186 @@ public:
     Repository(Repository&&) = delete;
     Repository& operator=(Repository&&) = delete;
 
-    bool empty() const;
-    std::size_t size() const;
-    bool isDirty() const;
-    void markSaved();
+    std::size_t size() const noexcept override;
+    bool isDirty() const noexcept override;
+    void markSaved() noexcept override;
+    EntityId highestId() const noexcept override;
+    void markReplaced(EntityId previousHighestId) noexcept override;
 
     EntityId nextId() const override;
-    const T* findById(EntityId id) const override;
+    const T* findById(EntityId id) const noexcept override;
     bool insert(const T& value) override;
     bool update(EntityId id, const T& value) override;
-    bool erase(EntityId id) override;
+    bool erase(EntityId id) noexcept override;
     void list(LinkedList<const T*>& result) const override;
 
     typename LinkedList<T>::ConstIterator begin() const;
     typename LinkedList<T>::ConstIterator end() const;
     void replaceWith(Repository& replacement) noexcept;
 
-private:
-    friend class TicketRepository;
+protected:
+    // Internal relinking only; ordinary edits use update() to keep indexes/dirty in sync.
     T* findMutableById(EntityId id);
 
+private:
     LinkedList<T> records_;
     HashTable<EntityId, T*> index_;
     EntityId highestId_ = 0;
     bool dirty_ = false;
 };
 
-template <typename T>
-T* Repository<T>::findMutableById(EntityId id)
+template <typename T, typename Contract>
+std::size_t Repository<T, Contract>::size() const noexcept
 {
-    T** indexed = this->index_.find(id);
-    return indexed == nullptr ? nullptr : *indexed;
+    return records_.size();
 }
 
-template <typename T>
-bool Repository<T>::empty() const
+template <typename T, typename Contract>
+bool Repository<T, Contract>::isDirty() const noexcept
 {
-    return this->records_.empty();
+    return dirty_;
 }
 
-template <typename T>
-std::size_t Repository<T>::size() const
+template <typename T, typename Contract>
+void Repository<T, Contract>::markSaved() noexcept
 {
-    return this->records_.size();
+    dirty_ = false;
 }
 
-template <typename T>
-bool Repository<T>::isDirty() const
+template <typename T, typename Contract>
+EntityId Repository<T, Contract>::highestId() const noexcept
 {
-    return this->dirty_;
+    return highestId_;
 }
 
-template <typename T>
-void Repository<T>::markSaved()
+template <typename T, typename Contract>
+void Repository<T, Contract>::markReplaced(EntityId previousHighestId) noexcept
 {
-    this->dirty_ = false;
+    if (highestId_ < previousHighestId)
+    {
+        highestId_ = previousHighestId;
+    }
+    dirty_ = true;
 }
 
-template <typename T>
-EntityId Repository<T>::nextId() const
+template <typename T, typename Contract>
+EntityId Repository<T, Contract>::nextId() const
 {
-    if (this->highestId_ == std::numeric_limits<EntityId>::max())
+    if (highestId_ == std::numeric_limits<EntityId>::max())
     {
         throw std::overflow_error("Entity ID exhausted");
     }
-    return this->highestId_ + 1;
+    return highestId_ + 1;
 }
 
-template <typename T>
-const T* Repository<T>::findById(EntityId id) const
+template <typename T, typename Contract>
+const T* Repository<T, Contract>::findById(EntityId id) const noexcept
 {
     // The hash table stores T*, so find() returns the address of that pointer.
-    T* const* indexed = this->index_.find(id);
+    T* const* indexed = index_.find(id);
     if (indexed == nullptr)
     {
         return nullptr;
     }
-    const T* record = *indexed;
-    return record;
+    return *indexed;
 }
 
-template <typename T>
-bool Repository<T>::insert(const T& value)
+template <typename T, typename Contract>
+bool Repository<T, Contract>::insert(const T& value)
 {
     const EntityId id = value.id();
     field_validation::requirePositiveNumber(id, "Entity ID");
-    if (this->index_.find(id) != nullptr)
+    if (index_.find(id) != nullptr)
     {
         return false;
     }
 
-    T& record = this->records_.pushBack(value);
+    T& record = records_.pushBack(value);
     try
     {
-        if (!this->index_.insert(id, &record))
+        if (!index_.insert(id, &record))
         {
-            this->records_.erase(&record);
+            records_.erase(&record);
             return false;
         }
     }
     catch (...)
     {
         // Undo the list insertion if the index cannot be updated.
-        this->records_.erase(&record);
+        records_.erase(&record);
         throw;
     }
 
-    if (id > this->highestId_)
+    if (id > highestId_)
     {
-        this->highestId_ = id;
+        highestId_ = id;
     }
-    this->dirty_ = true;
+    dirty_ = true;
     return true;
 }
 
-template <typename T>
-bool Repository<T>::update(EntityId id, const T& value)
+template <typename T, typename Contract>
+bool Repository<T, Contract>::update(EntityId id, const T& value)
 {
     static_assert(std::is_nothrow_swappable_v<T>, "Repository update requires noexcept swap");
     if (id != value.id())
     {
         throw std::invalid_argument("Cannot change an entity ID");
     }
-    T** indexed = this->index_.find(id);
-    if (indexed == nullptr)
-    {
-        return false;
-    }
-    T* record = *indexed;
-
-    // Copy first: a failed copy leaves the stored object unchanged.
-    T replacement(value);
-    using std::swap;
-    swap(*record, replacement);
-    this->dirty_ = true;
-    return true;
-}
-
-template <typename T>
-bool Repository<T>::erase(EntityId id)
-{
-    const T* record = this->findById(id);
+    T* record = findMutableById(id);
     if (record == nullptr)
     {
         return false;
     }
 
-    this->index_.erase(id);
-    this->records_.erase(record);
-    this->dirty_ = true;
+    // Copy first: a failed copy leaves the stored object unchanged.
+    T replacement(value);
+    using std::swap;
+    swap(*record, replacement);
+    dirty_ = true;
     return true;
 }
 
-template <typename T>
-void Repository<T>::list(LinkedList<const T*>& result) const
+template <typename T, typename Contract>
+bool Repository<T, Contract>::erase(EntityId id) noexcept
+{
+    const T* record = findById(id);
+    if (record == nullptr)
+    {
+        return false;
+    }
+
+    index_.erase(id);
+    records_.erase(record);
+    dirty_ = true;
+    return true;
+}
+
+template <typename T, typename Contract>
+void Repository<T, Contract>::list(LinkedList<const T*>& result) const
 {
     LinkedList<const T*> matches;
-    for (const T& record : *this)
+    for (const T& record : records_)
     {
         matches.pushBack(&record);
     }
     result.swap(matches);
 }
 
-template <typename T>
-typename LinkedList<T>::ConstIterator Repository<T>::begin() const
+template <typename T, typename Contract>
+typename LinkedList<T>::ConstIterator Repository<T, Contract>::begin() const
 {
-    const LinkedList<T>& records = this->records_;
-    return records.begin();
+    return records_.begin();
 }
 
-template <typename T>
-typename LinkedList<T>::ConstIterator Repository<T>::end() const
+template <typename T, typename Contract>
+typename LinkedList<T>::ConstIterator Repository<T, Contract>::end() const
 {
-    const LinkedList<T>& records = this->records_;
-    return records.end();
+    return records_.end();
 }
 
-template <typename T>
-void Repository<T>::replaceWith(Repository& replacement) noexcept
+template <typename T, typename Contract>
+void Repository<T, Contract>::replaceWith(Repository& replacement) noexcept
 {
     if (this == &replacement)
     {
@@ -214,14 +213,17 @@ void Repository<T>::replaceWith(Repository& replacement) noexcept
     }
 
     // Move the list and its index together so every pointer stays valid.
-    const EntityId previousHighest = this->highestId_;
-    this->records_.swap(replacement.records_);
-    this->index_.swap(replacement.index_);
-    std::swap(this->highestId_, replacement.highestId_);
-    std::swap(this->dirty_, replacement.dirty_);
-    if (this->highestId_ < previousHighest)
-    {
-        this->highestId_ = previousHighest;
-    }
-    this->dirty_ = true;
+    const EntityId previousHighest = highestId_;
+    records_.swap(replacement.records_);
+    index_.swap(replacement.index_);
+    std::swap(highestId_, replacement.highestId_);
+    std::swap(dirty_, replacement.dirty_);
+    markReplaced(previousHighest);
+}
+
+template <typename T, typename Contract>
+T* Repository<T, Contract>::findMutableById(EntityId id)
+{
+    T** indexed = index_.find(id);
+    return indexed == nullptr ? nullptr : *indexed;
 }

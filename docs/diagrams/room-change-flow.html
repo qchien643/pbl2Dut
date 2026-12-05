@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sửa phòng: dựng kho ghế mới và chuyển liên kết an toàn — PBL2</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+* { box-sizing:border-box; }
+body { margin:0; padding:32px; background:#f5f5f5; color:#2d3142; font-family:'Geist',system-ui,sans-serif; }
+.frame { width:100%; max-width:1360px; min-width:0; margin:auto; }
+h1 { font-family:'Instrument Serif','Noto Serif',serif; font-size:36px; font-weight:400; line-height:1.2; margin:12px 0 20px; }
+h2 { font-size:22px; line-height:1.4; margin:0 0 12px; }
+p,li,td,th { font-size:16px; line-height:1.7; overflow-wrap:anywhere; } p { max-width:1120px; }
+.eyebrow { color:#4f5d75; font:12px 'Geist Mono',ui-monospace,monospace; letter-spacing:.08em; }
+section { margin:40px 0; padding-top:24px; border-top:1px solid #bfc0c0; }
+.diagram-container { width:100%; overflow-x:auto; margin:20px 0; }
+svg { width:100%; min-width:1280px; display:block; }
+svg .step-title { font:600 16px 'Geist',system-ui,sans-serif; fill:#2d3142; }
+svg .step-body { font:400 16px 'Geist',system-ui,sans-serif; fill:#2d3142; }
+svg .step-code,svg .edge-label { font:400 12px 'Geist Mono',ui-monospace,monospace; fill:#4f5d75; }
+svg .name { font:600 14px 'Geist',system-ui,sans-serif; fill:#2d3142; }
+svg .code { font:400 12px 'Geist Mono',ui-monospace,monospace; fill:#4f5d75; }
+svg .label,svg .tag { font:400 8px 'Geist Mono',ui-monospace,monospace; fill:#5a6580; }
+code { font-family:'Geist Mono',ui-monospace,monospace; font-size:.88em; }
+a { color:#2e5aa8; text-underline-offset:3px; }
+nav { display:flex; flex-wrap:wrap; gap:12px 24px; margin:24px 0; }
+.explanation { margin:12px 0; }.source { color:#4f5d75; font-size:14px; }
+table { border-collapse:collapse; width:100%; max-width:1200px; margin:20px 0; }
+td,th { text-align:left; vertical-align:top; border-bottom:1px solid #bfc0c0; padding:12px; }
+footer { margin-top:32px; border-top:1px solid #bfc0c0; padding:20px 0; font-size:14px; line-height:1.7; color:#4f5d75; }
+@media(max-width:600px) { body { padding:16px; } h1 { font-size:28px; } }
+@media print { .diagram-container { overflow-x:visible; } svg { min-width:0; } }
+</style>
+</head>
+<body>
+<main class="frame">
+<p class="eyebrow">PBL2 · room-change-flow · 05/12/2026 · đọc theo mã nguồn</p>
+<h1>Sửa phòng: dựng kho ghế mới và chuyển liên kết an toàn</h1>
+<p>Hai hình lần theo CatalogService, RoomStorage và TicketRepository. Đọc rõ ghế nào giữ ID, ghế nào có ID mới và vì sao một vé của phòng khác cũng phải thay Seat*.</p>
+<nav aria-label="Các phần trong trang">
+<a href="#prepare">Kiểm nghiệp vụ và dựng kho ghế mới trước</a>
+<a href="#commit">Lưu phòng, nối lại các con trỏ rồi mới thay kho</a>
+</nav>
+<section id="prepare">
+<h2>1. Kiểm nghiệp vụ và dựng kho ghế mới trước</h2>
+<p>Sửa phòng khác xóa mềm phòng. Quy trình dưới đây chỉ chạy khi phòng không có bất kỳ suất nào, kể cả suất lịch sử.</p>
+<div class="diagram-container">
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="room-change-flow-prepare-title room-change-flow-prepare-desc">
+<title id="room-change-flow-prepare-title">1. Kiểm nghiệp vụ và dựng kho ghế mới trước</title>
+<desc id="room-change-flow-prepare-desc">Sửa phòng khác xóa mềm phòng. Quy trình dưới đây chỉ chạy khi phòng không có bất kỳ suất nào, kể cả suất lịch sử.</desc>
+<defs>
+<marker id="room-change-flow-prepare-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#4f5d75"/>
+</marker>
+<marker id="room-change-flow-prepare-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#bf4520"/>
+</marker>
+<marker id="room-change-flow-prepare-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#2e5aa8"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1280" height="720" fill="#f5f5f5"/>
+<path d="M 380 152 V 184" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#room-change-flow-prepare-arrow)"/>
+<path d="M 380 296 V 328" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#room-change-flow-prepare-arrow)"/>
+<path d="M 380 440 V 472" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#room-change-flow-prepare-arrow)"/>
+<path d="M 720 96 H 840" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#room-change-flow-prepare-arrow)"/>
+<rect x="764" y="68" width="32" height="20" rx="2" fill="#f5f5f5"/>
+<text x="780" y="84" class="edge-label" text-anchor="middle">Có</text>
+<path d="M 720 528 H 840" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#room-change-flow-prepare-arrow)"/>
+<rect x="760" y="500" width="40" height="20" rx="2" fill="#f5f5f5"/>
+<text x="780" y="516" class="edge-label" text-anchor="middle">Lỗi</text>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="68" class="step-title" text-anchor="start">1. Tra phòng và kiểm mọi suất đang tham chiếu</text>
+<text x="56" y="96" class="step-body" text-anchor="start">requireRoomUnused lấy list suất, kiểm liên kết tới phòng.</text>
+<text x="56" y="120" class="step-body" text-anchor="start">Có suất thì dừng, chưa đổi phòng hoặc ghế.</text>
+<text x="56" y="140" class="step-code" text-anchor="start">CatalogService::updateRoom(); requireRoomUnused(id)</text>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="212" class="step-title" text-anchor="start">2. Tạo candidate phòng và kiểm tên duy nhất</text>
+<text x="56" y="240" class="step-body" text-anchor="start">Giữ isDeleted cũ; tên không trùng phòng khác kể cả đã xóa.</text>
+<text x="56" y="264" class="step-body" text-anchor="start">Kích thước và sức chứa phải hợp lệ.</text>
+<text x="56" y="284" class="step-code" text-anchor="start">Auditorium candidate(...); requireUniqueRoomName(candidate)</text>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="356" class="step-title" text-anchor="start">3. Sinh đầy đủ ghế của phòng theo kích thước mới</text>
+<text x="56" y="384" class="step-body" text-anchor="start">Sinh ID ghế mới; tính hàng/cột từ vị trí trong hình chữ nhật.</text>
+<text x="56" y="408" class="step-body" text-anchor="start">Lúc này ghế mới còn trỏ tới candidate cục bộ.</text>
+<text x="56" y="428" class="step-code" text-anchor="start">prepareSeats(newSeats, candidate)</text>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#f7e8e3" stroke="#bf4520"/>
+<text x="56" y="500" class="step-title" text-anchor="start">4. RoomStorage dựng stagedSeats với toàn bộ ghế</text>
+<text x="56" y="528" class="step-body" text-anchor="start">Copy ghế của các phòng khác, bỏ ghế cũ của phòng sửa.</text>
+<text x="56" y="552" class="step-body" text-anchor="start">Thêm ghế mới; mỗi insert tạo node và hash ID.</text>
+<text x="56" y="572" class="step-code" text-anchor="start">Repository&lt;Seat&gt; stagedSeats; stagedSeats.insert(seat)</text>
+<rect x="840" y="40" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="40" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="68" class="step-title" text-anchor="start">Có suất của phòng</text>
+<text x="856" y="96" class="step-body" text-anchor="start">Ném RoomReferenced.</text>
+<text x="856" y="120" class="step-body" text-anchor="start">Cả đổi tên đơn thuần cũng cấm.</text>
+<rect x="840" y="472" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="472" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="500" class="step-title" text-anchor="start">Lỗi cấp phát/trùng ID</text>
+<text x="856" y="528" class="step-body" text-anchor="start">Hủy kho stagedSeats.</text>
+<text x="856" y="552" class="step-body" text-anchor="start">Chưa sửa phòng hoặc con trỏ.</text>
+<line x1="40" y1="652" x2="1240" y2="652" stroke="#bfc0c0"/>
+<text x="40" y="682" class="step-code" text-anchor="start">Đổi phòng là thay cả kho ghế; xóa mềm phòng không chạy bất kỳ bước thay ghế/relink nào.</text>
+</svg>
+</div>
+<p class="explanation">Kho tạm không chỉ có ghế của phòng đang sửa. Nó còn chứa bản sao ghế của mọi phòng khác. Do đó, ghế phòng khác giữ ID nhưng có địa chỉ mới; vé của những phòng đó sẽ cần relink ở hình 2.</p>
+<p class="explanation">Phòng đang sửa không có suất, nên không thể có vé tham chiếu ghế bị thay của phòng đó trong dữ liệu hợp lệ. Đây là điều kiện giúp tạo toàn bộ ID ghế mới, không phải hàm relink tự cứu được một ghế đã bị xóa tùy ý.</p>
+<p class="source">Đối chiếu mã: <a href="../../src/services/CatalogService.cpp">CatalogService::updateRoom/prepareSeats</a> · <a href="../../src/repositories/RoomStorage.cpp">RoomStorage::save</a> · <a href="../../src/repositories/TicketRepository.cpp">TicketRepository::relinkSeats</a>
+</p>
+</section>
+<section id="commit">
+<h2>2. Lưu phòng, nối lại các con trỏ rồi mới thay kho</h2>
+<p>Bắt đầu khi stagedSeats đã dựng xong. Các bước có thể cấp phát cho kho ghế được hoàn tất trước khi đổi phòng và các liên kết đang dùng.</p>
+<div class="diagram-container">
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="room-change-flow-commit-title room-change-flow-commit-desc">
+<title id="room-change-flow-commit-title">2. Lưu phòng, nối lại các con trỏ rồi mới thay kho</title>
+<desc id="room-change-flow-commit-desc">Bắt đầu khi stagedSeats đã dựng xong. Các bước có thể cấp phát cho kho ghế được hoàn tất trước khi đổi phòng và các liên kết đang dùng.</desc>
+<defs>
+<marker id="room-change-flow-commit-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#4f5d75"/>
+</marker>
+<marker id="room-change-flow-commit-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#bf4520"/>
+</marker>
+<marker id="room-change-flow-commit-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+<polygon points="0 0,8 3,0 6" fill="#2e5aa8"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1280" height="720" fill="#f5f5f5"/>
+<path d="M 380 152 V 184" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#room-change-flow-commit-arrow)"/>
+<path d="M 380 296 V 328" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#room-change-flow-commit-arrow)"/>
+<path d="M 380 440 V 472" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#room-change-flow-commit-arrow)"/>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="68" class="step-title" text-anchor="start">1. Update phòng tại node đang tồn tại</text>
+<text x="56" y="96" class="step-body" text-anchor="start">Repository copy rồi swap candidate; địa chỉ phòng giữ nguyên.</text>
+<text x="56" y="120" class="step-body" text-anchor="start">Tra lại storedRoom để lấy đúng phòng trong kho.</text>
+<text x="56" y="140" class="step-code" text-anchor="start">rooms_.update(room.id(), room); rooms_.findById(room.id())</text>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="212" class="step-title" text-anchor="start">2. Nối ghế mới tới storedRoom, không tới candidate</text>
+<text x="56" y="240" class="step-body" text-anchor="start">Duyệt stagedSeats của phòng này, tạo Seat thay thế.</text>
+<text x="56" y="264" class="step-body" text-anchor="start">Update tại chỗ để auditorium_ giữ địa chỉ phòng bền vững.</text>
+<text x="56" y="284" class="step-code" text-anchor="start">Seat replacement(id, storedRoom, row, number)</text>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#f7e8e3" stroke="#bf4520"/>
+<text x="56" y="356" class="step-title" text-anchor="start">3. Với từng vé, đổi Seat* sang ghế staged cùng ID</text>
+<text x="56" y="384" class="step-body" text-anchor="start">Tìm vé mutable theo ID; tìm Seat mới theo seatId của vé.</text>
+<text x="56" y="408" class="step-body" text-anchor="start">setSeat chỉ đổi liên kết; giá và giờ bán không đổi.</text>
+<text x="56" y="428" class="step-code" text-anchor="start">findMutableById(ticket.id()); stagedSeats.findById(ticket.seatId())</text>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="500" class="step-title" text-anchor="start">4. Chuyển list và hash staged sang kho ghế chính</text>
+<text x="56" y="528" class="step-body" text-anchor="start">replaceWith swap quyền sở hữu, không copy lại các node.</text>
+<text x="56" y="552" class="step-body" text-anchor="start">Kho ghế cũ bị hủy khi biến stagedSeats kết thúc.</text>
+<text x="56" y="572" class="step-code" text-anchor="start">seats_.replaceWith(stagedSeats)</text>
+<rect x="840" y="328" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="328" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="356" class="step-title" text-anchor="start">Ví dụ vé của phòng khác</text>
+<text x="856" y="384" class="step-body" text-anchor="start">Ghế ID 50: địa chỉ cũ A.</text>
+<text x="856" y="408" class="step-body" text-anchor="start">Ghế ID 50: địa chỉ mới B.</text>
+<rect x="840" y="472" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="472" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="500" class="step-title" text-anchor="start">Sau khi thay kho</text>
+<text x="856" y="528" class="step-body" text-anchor="start">Ticket.seat_ đã trỏ B.</text>
+<text x="856" y="552" class="step-body" text-anchor="start">Không còn trỏ vào node A.</text>
+<line x1="40" y1="652" x2="1240" y2="652" stroke="#bfc0c0"/>
+<text x="40" y="682" class="step-code" text-anchor="start">Đổi phòng là thay cả kho ghế; xóa mềm phòng không chạy bất kỳ bước thay ghế/relink nào.</text>
+</svg>
+</div>
+<p class="explanation">Trong bước 3, TicketRepository range-for trên list Ticket của chính nó. <code>findMutableById(ticket.id())</code> lấy Ticket thật trong node qua hash ID vé; <code>stagedSeats.findById(ticket.seatId())</code> lấy Seat mới qua hash ID ghế. Nhờ friend, kho vé được gọi setSeat private để thay con trỏ.</p>
+<p class="explanation">relinkSeats là noexcept và giả định ID ghế của mọi vé còn tồn tại trong stagedSeats. Tiền đề này được bảo vệ bởi quy tắc cấm sửa phòng có suất và thao tác copy giữ nguyên ID ghế các phòng khác. Nó không kiểm nullptr để phục hồi dữ liệu hỏng.</p>
+<p class="explanation">Xóa mềm dùng softDeleteRoom chỉ update cờ ở node phòng. Không sinh ghế, không thay kho, không relink. Vì vậy lịch sử vé và liên kết vẫn nguyên.</p>
+<p class="source">Đối chiếu mã: <a href="../../src/services/CatalogService.cpp">CatalogService::updateRoom/prepareSeats</a> · <a href="../../src/repositories/RoomStorage.cpp">RoomStorage::save</a> · <a href="../../src/repositories/TicketRepository.cpp">TicketRepository::relinkSeats</a>
+</p>
+</section>
+<footer>
+<a href="../04-workflows.md">Chương giải thích và mã nguồn</a> · <a href="../README.md">Mục lục tài liệu</a>
+<br>Diagram Design · 1280×720 · hình chi tiết dùng chữ 16/12 px; kéo ngang từng hình trên màn hình nhỏ. Giữ phong cách đã duyệt, Google Fonts có font hệ thống dự phòng.</footer>
+</main>
+</body>
+</html>

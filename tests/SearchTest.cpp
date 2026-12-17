@@ -171,6 +171,10 @@ void testWordMatchingRules()
 
 int main()
 {
+    assert(!text_search::matches(U"bat", text_search::queryWords(U"cat")));
+    assert(!text_search::matches(U"cat", text_search::queryWords(U"bat")));
+    assert(text_search::matches(U"avatar", text_search::queryWords(U"avatr")));
+    assert(text_search::matches(U"avatar", text_search::queryWords(U"vat")));
     testIndependentColumns();
     testScanDifferentColumnsAndTypes();
     testWordMatchingRules();

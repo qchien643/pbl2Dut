@@ -379,6 +379,16 @@ public:
 
 bool loadCinemaDatabase(CinemaDatabase& data, QWidget* parent) {
     try {
+        if (data.canRecoverInterruptedSave()) {
+            if (!confirm(parent, QStringLiteral("Phục hồi lần lưu bị gián đoạn"),
+                         QStringLiteral("Đã xác minh đủ năm tệp của bản sao cũ.\n"
+                                        "Khôi phục bản trước lần lưu? Thay đổi của lần lưu dở sẽ bị bỏ.\n"
+                                        "Hủy sẽ không ghi đè tệp hoặc mở chỉnh sửa."),
+                         QStringLiteral("Khôi phục bản trước lần lưu"))) {
+                return false;
+            }
+            data.recoverInterruptedSave();
+        }
         if (data.load() == CinemaDatabase::LoadResult::NeedsEmptyConfirmation) {
             if (!confirm(parent, QStringLiteral("Khởi tạo dữ liệu"),
                          QStringLiteral("Thư mục chưa có bộ dữ liệu TXT:\n%1\n\n"
@@ -392,7 +402,7 @@ bool loadCinemaDatabase(CinemaDatabase& data, QWidget* parent) {
         return true;
     } catch (const std::exception& error) {
         QMessageBox box(QMessageBox::Critical, QStringLiteral("Không thể mở dữ liệu"),
-                        QStringLiteral("Chưa mở chế độ chỉnh sửa. Không có file nào bị ghi đè.\n\n")
+                        QStringLiteral("Chưa mở chế độ chỉnh sửa. Nếu phục hồi bị lỗi, hãy giữ nguyên bản sao và thử lại.\n\n")
                             + errorText(error, ErrorCode::StorageError), QMessageBox::Ok, parent);
         box.setTextFormat(Qt::PlainText);
         box.exec();

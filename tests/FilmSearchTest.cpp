@@ -254,6 +254,12 @@ void testBloomFalsePositiveAndDifferential()
 
 int main()
 {
+    FilmRepository shortNames;
+    shortNames.insert(Film(1, "bat", 90));
+    assert(search(shortNames, "cat").empty());
+    LinkedList<const Film*> scanned;
+    shortNames.searchTitleSequential("cat", scanned);
+    assert(scanned.empty());
     testRequirementsAndUnicode();
     testUtf8Boundaries();
     testCrud();

@@ -35,7 +35,7 @@ footer { margin-top:32px; border-top:1px solid #bfc0c0; padding:20px 0; font-siz
 </head>
 <body>
 <main class="frame">
-<p class="eyebrow">PBL2 · txt-lifecycle · 05/12/2026 · đọc theo mã nguồn</p>
+<p class="eyebrow">PBL2 · txt-lifecycle · 17/12/2026 · đọc theo mã nguồn</p>
 <h1>Đọc TXT, tạo kho RAM, nối FK và lưu trở lại</h1>
 <p>Đọc lần lượt sáu phần. Mỗi phần cho biết dữ liệu đang ở dạng nào, ai sở hữu nó, tra index nào và lỗi dừng ở đâu. Các đoạn code trong hình là điểm lần theo source, không thay cho phần giải thích.</p>
 <nav aria-label="Các phần trong trang">
@@ -45,6 +45,7 @@ footer { margin-top:32px; border-top:1px solid #bfc0c0; padding:20px 0; font-siz
 <a href="#insert-index">Repository tạo node và ghi hash ID</a>
 <a href="#save-write">Từ entity và con trỏ quay lại TXT</a>
 <a href="#save-install">Cài file mới, hoặc rollback và giữ phiên</a>
+<a href="#restart-recovery">Phục hồi sau khởi động lại</a>
 </nav>
 <section id="load-order">
 <h2>1. Tạo kho trước, nạp cha trước con</h2>
@@ -362,7 +363,7 @@ footer { margin-top:32px; border-top:1px solid #bfc0c0; padding:20px 0; font-siz
 <text x="56" y="500" class="step-title" text-anchor="start">4. Đóng đủ năm file và backup trọn bộ cũ</text>
 <text x="56" y="528" class="step-body" text-anchor="start">close có thể ném lỗi flush; không bỏ qua lỗi ghi.</text>
 <text x="56" y="552" class="step-body" text-anchor="start">Copy đủ file gốc vào old trước bước install.</text>
-<text x="56" y="572" class="step-code" text-anchor="start">output.close(); copy_file(originals[i], backups[i])</text>
+<text x="56" y="572" class="step-code" text-anchor="start">close new; copy originals → old; publish backup-ready</text>
 <rect x="840" y="184" width="400" height="112" rx="6" fill="#f5f5f5"/>
 <rect x="840" y="184" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
 <text x="856" y="212" class="step-title" text-anchor="start">Giữ cả phim/phòng đã xóa</text>
@@ -374,7 +375,7 @@ footer { margin-top:32px; border-top:1px solid #bfc0c0; padding:20px 0; font-siz
 <text x="856" y="528" class="step-body" text-anchor="start">Nếu lỗi, bộ gốc còn nguyên.</text>
 <text x="856" y="552" class="step-body" text-anchor="start">Phiên rỗng không có bộ old.</text>
 <line x1="40" y1="652" x2="1240" y2="652" stroke="#bfc0c0"/>
-<text x="40" y="682" class="step-code" text-anchor="start">Hình tiếp theo bắt đầu sau khi đã ghi/đóng đủ new và hoàn tất backup old.</text>
+<text x="40" y="682" class="step-code" text-anchor="start">Có bộ cũ: ghi/đóng backup-ready.tmp rồi rename backup-ready sau khi copy đủ old, trước install.</text>
 </svg>
 </div>
 <p class="explanation">Chỉ dữ liệu gốc được xuất: không ghi normalizedTitle, index/Bloom, SeatMap hay tổng doanh thu. Mở lại sẽ dựng lại các dữ liệu dẫn xuất từ TXT.</p>
@@ -451,9 +452,83 @@ footer { margin-top:32px; border-top:1px solid #bfc0c0; padding:20px 0; font-siz
 <p class="explanation">
 <strong>Trong cùng phiên:</strong> retryRecovery khôi phục đủ bộ old (hoặc bỏ file tạo mới của phiên rỗng), sau đó mới bỏ cờ phục hồi. Lần save tiếp dọn stage do chính phiên sở hữu rồi thử lại.</p>
 <p class="explanation">
-<strong>Sau khi khởi động lại:</strong> gặp .cms-save thì load chặn để kiểm tra/phục hồi cả bộ. Không tự xóa stage/backup. Cơ chế này không bảo đảm crash-atomic năm file, fsync hoặc nhiều tiến trình cùng sửa.</p>
+<strong>Sau khi khởi động lại:</strong> load vẫn chặn .cms-save. GUI kiểm marker và xác minh cả bộ old trước khi hỏi phục hồi; xem <a href="#restart-recovery">luồng phục hồi</a>. Không tự xóa stage/backup; không bảo đảm crash-atomic năm file, fsync hoặc nhiều tiến trình cùng sửa.</p>
 <p class="source">Đối chiếu mã: <a href="../../src/persistence/CinemaDatabase.cpp">save/retryRecovery</a> · <a href="../../src/gui/CinemaWindow.cpp">closeEvent</a>
 </p>
+</section>
+<section id="restart-recovery">
+<h2>7. Mở lại sau khi tiến trình lưu bị dừng</h2>
+<p>Đây là phiên mới, không còn ownsStage_/hadFiles_ trong RAM của phiên đã chết. Không load bộ gốc đang trộn. Chỉ phục hồi từ old khi marker chứng minh giai đoạn backup đã hoàn tất và cả bộ backup vượt kiểm tra hiện có.</p>
+<div class="diagram-container">
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="txt-lifecycle-restart-recovery-title txt-lifecycle-restart-recovery-desc">
+<title id="txt-lifecycle-restart-recovery-title">7. Mở lại sau khi tiến trình lưu bị dừng</title>
+<desc id="txt-lifecycle-restart-recovery-desc">Phục hồi tiến trình bị ngắt; chưa bảo đảm mất điện/fsync hoặc nhiều tiến trình ghi chung.</desc>
+<defs>
+<marker id="txt-lifecycle-restart-recovery-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#4f5d75"/></marker>
+<marker id="txt-lifecycle-restart-recovery-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#bf4520"/></marker>
+<marker id="txt-lifecycle-restart-recovery-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#2e5aa8"/></marker>
+</defs>
+<rect x="0" y="0" width="1280" height="720" fill="#f5f5f5"/>
+<path d="M 380 152 V 184" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-restart-recovery-arrow)"/>
+<path d="M 380 296 V 328" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-restart-recovery-arrow)"/>
+<path d="M 380 440 V 472" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-restart-recovery-arrow)"/>
+<path d="M 720 96 H 840" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-restart-recovery-arrow)"/>
+<rect x="736" y="68" width="88" height="20" rx="2" fill="#f5f5f5"/>
+<text x="780" y="84" class="edge-label" text-anchor="middle">KHÔNG ĐẠT</text>
+<path d="M 720 240 H 840" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-restart-recovery-arrow)"/>
+<rect x="736" y="212" width="88" height="20" rx="2" fill="#f5f5f5"/>
+<text x="780" y="228" class="edge-label" text-anchor="middle">HỦY</text>
+<path d="M 720 384 H 840" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-restart-recovery-arrow)"/>
+<rect x="736" y="356" width="88" height="20" rx="2" fill="#f5f5f5"/>
+<text x="780" y="372" class="edge-label" text-anchor="middle">LỖI / NGẮT</text>
+<path d="M 720 528 H 788 Q 796 528 796 520 V 424 Q 796 416 804 416 H 840" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#txt-lifecycle-restart-recovery-arrow)"/>
+<rect x="736" y="500" width="88" height="20" rx="2" fill="#f5f5f5"/>
+<text x="780" y="516" class="edge-label" text-anchor="middle">LỖI</text>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="40" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="68" class="step-title" text-anchor="start">1. Xác minh marker, năm file và liên kết của old</text>
+<text x="56" y="96" class="step-body" text-anchor="start">Kiểm backup-ready đúng phiên bản; old/new là thư mục thật.</text>
+<text x="56" y="120" class="step-body" text-anchor="start">Load old trong database tạm: parse, constructor, PK/FK, validate.</text>
+<text x="56" y="140" class="step-code" text-anchor="start">canRecoverInterruptedSave(); reject symlink destinations</text>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="184" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="212" class="step-title" text-anchor="start">2. GUI hỏi trước khi thay bất kỳ file gốc nào</text>
+<text x="56" y="240" class="step-body" text-anchor="start">Nêu rõ: quay về bản trước lần lưu, bỏ thay đổi lưu dở.</text>
+<text x="56" y="264" class="step-body" text-anchor="start">Đồng ý mới phục hồi; Hủy kết thúc mở, không ghi file.</text>
+<text x="56" y="284" class="step-code" text-anchor="start">loadCinemaDatabase(): confirm → recoverInterruptedSave()</text>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="328" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="56" y="356" class="step-title" text-anchor="start">3. Kiểm lại rồi thay lần lượt cả năm file</text>
+<text x="56" y="384" class="step-body" text-anchor="start">Copy old/file → new/file, rename new/file → file gốc.</text>
+<text x="56" y="408" class="step-body" text-anchor="start">Giữ old nguyên vẹn; bị ngắt có thể lặp lại từ đầu.</text>
+<text x="56" y="428" class="step-code" text-anchor="start">films → auditoriums → seats → screenings → tickets</text>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="40" y="472" width="680" height="112" rx="6" fill="#f7e8e3" stroke="#bf4520"/>
+<text x="56" y="500" class="step-title" text-anchor="start">4. So từng byte, archive stage rồi load phiên mới</text>
+<text x="56" y="528" class="step-body" text-anchor="start">Cả năm file gốc phải giống backup đã xác minh.</text>
+<text x="56" y="552" class="step-body" text-anchor="start">Rename .cms-save → .cms-backup-N chưa tồn tại; rồi load.</text>
+<text x="56" y="572" class="step-code" text-anchor="start">sameFileContents(...); rename(stage, archive); load()</text>
+<rect x="840" y="40" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="40" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="68" class="step-title" text-anchor="start">Chặn mở chỉnh sửa</text>
+<text x="856" y="96" class="step-body" text-anchor="start">Không ghi file gốc.</text>
+<text x="856" y="120" class="step-body" text-anchor="start">Giữ stage để xử lý thủ công.</text>
+<rect x="840" y="184" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="184" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="212" class="step-title" text-anchor="start">Không mở phiên dữ liệu</text>
+<text x="856" y="240" class="step-body" text-anchor="start">Không xóa stage/backup.</text>
+<text x="856" y="264" class="step-body" text-anchor="start">Không thay file gốc.</text>
+<rect x="840" y="328" width="400" height="112" rx="6" fill="#f5f5f5"/>
+<rect x="840" y="328" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="856" y="356" class="step-title" text-anchor="start">Giữ old và stage</text>
+<text x="856" y="384" class="step-body" text-anchor="start">Chưa cho mở chỉnh sửa.</text>
+<text x="856" y="408" class="step-body" text-anchor="start">Mở lại để xác minh và thử lại.</text>
+<line x1="40" y1="652" x2="1240" y2="652" stroke="#bfc0c0"/>
+<text x="40" y="682" class="step-code" text-anchor="start">Phục hồi tiến trình bị ngắt; chưa bảo đảm mất điện/fsync hoặc nhiều tiến trình ghi chung.</text>
+</svg>
+</div>
+<p class="explanation">Lỗi so byte hoặc archive ở bước 4 cũng giữ stage và chặn mở. Lưu lần đầu từ rỗng, stage cũ không marker hoặc backup thiếu/hỏng không được tự phục hồi. Marker là chuỗi <code>pbl2-backup-v1\n</code>, chỉ công bố sau khi copy đủ old; thấy đủ năm tên file chưa đủ chứng minh backup hoàn tất.</p>
+<p class="source">Đối chiếu mã: <a href="../../src/persistence/CinemaDatabase.cpp">canRecoverInterruptedSave/recoverInterruptedSave/save</a> · <a href="../../src/gui/CinemaWindow.cpp">Xác nhận UI</a> · <a href="../../tests/check_interrupted_save.py">Kill/restart test</a></p>
 </section>
 <footer>
 <a href="../02-data.md">Chương giải thích và mã nguồn</a> · <a href="../README.md">Mục lục tài liệu</a>

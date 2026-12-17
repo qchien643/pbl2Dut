@@ -15,8 +15,8 @@ python3 tests/check_docs.py
 git diff --check
 ```
 
-Có Qt/Python thì đăng ký 19 bộ CTest; tắt GUI bỏ CinemaWindow, thiếu Python
-bỏ SampleGenerator/BloomHashComparison. Đây là số bộ test, không số assert;
+Có Qt/Python thì đăng ký 22 bộ CTest; tắt GUI bỏ CinemaWindow, thiếu Python
+bỏ SampleGenerator/BloomHashComparison/InterruptedSave. Đây là số bộ test, không số assert;
 Release test vẫn bật assert. Qt test chạy offscreen, không thay thế thử chuột
 trực tiếp trên desktop.
 
@@ -30,8 +30,8 @@ không dùng số benchmark làm tiêu chí test đạt.
 | FR-01/02, BR-C/D01/D02/D06 | ServiceTest: trùng tên, khóa sửa, xóa mềm; CinemaWindowTest: dialog/checkbox/lỗi. |
 | Tìm tên FR-01 | FilmSearchTest/SearchTest: Unicode, lỗi gõ, matches; RepositoryTest: rollback index; SampleData: index=scan. |
 | FR-03, BR-S | ServiceTest: chồng lịch, nửa đêm/năm nhuận/tràn, cha đã xóa; RepositoryTest: ba index. |
-| FR-04/05, BR-T/D04/D05 | ServiceTest: bán/tra vé, trạng thái ghế theo suất/ngày bán; CinemaWindowTest: báo cáo, tra xuyên ngày. |
-| FR-06/07, NFR-03–05 | CinemaDatabaseTest: staged load/FK, round-trip, lỗi write/backup/install/archive/restore và retryRecovery. |
+| FR-04/05, BR-T/D04/D05 | TicketIndexTest: unique cặp và đồng bộ index; ServiceTest: bán/tra vé, trạng thái ghế theo suất/ngày bán; CinemaWindowTest: báo cáo, tra xuyên ngày. |
+| FR-06/07, NFR-03–05 | CinemaDatabaseTest: staged load/FK, round-trip, lỗi ghi và retryRecovery; InterruptedSave: kill/restart/recover; CinemaWindowTest: xác nhận phục hồi. |
 | DI/DIP | DependencyInjectionTest: kho thay thế, kho từ chối ghi, giữ ID/dirty, clock cố định. |
 | Contract lỗi | ErrorContractTest, CinemaWindowTest: đúng mã, không phụ thuộc what(), fallback theo ngữ cảnh. |
 | Nền tảng | LinkedListTest, HashTableTest, Matrix2DTest, EntityTest, BloomFilterTest. |
@@ -49,7 +49,7 @@ cmake -S . -B .build/sanitize -DBUILD_GUI=OFF -DCMAKE_BUILD_TYPE=Debug \
   -DCMAKE_CXX_FLAGS='-fsanitize=address,undefined -fno-omit-frame-pointer'
 cmake --build .build/sanitize --parallel 2
 ASAN_OPTIONS=detect_leaks=1 ctest --test-dir .build/sanitize \
-  -R '^(HashTable|BloomFilter|Repository|Service|DependencyInjection|CinemaDatabase|FilmSearch|Search|ErrorContract)$' \
+  -R '^(HashTable|BloomFilter|Repository|TicketIndex|Service|DependencyInjection|CinemaDatabase|FilmSearch|Search|ErrorContract)$' \
   --output-on-failure
 ```
 
@@ -74,6 +74,31 @@ ngay bên dưới từng hình.
 Index=scan dùng chung matcher nên chứng minh đường chọn ứng viên tương
 đương, không tự chứng minh matcher đúng; Unicode/typo có assert riêng.
 Không cam kết mọi OS/corpus, tốc độ tối thiểu hoặc crash-atomic năm file.
+
+Đợt code 17/12/2026: build Qt Release thành công, **22/22 CTest đạt**;
+ASan + UBSan + leak detection **4/4 đạt** cho TicketIndex, Service,
+DependencyInjection và CinemaDatabase. Docs checker/self_check đạt; geometry
+kiểm riêng 14 hình trong ba trang thay đổi. Render ở 1280×720, kiểm cuộn cục
+bộ 390px và chế độ in; preview dùng font hệ thống dự phòng. Tổng hiện có
+8 trang/26 hình, giữ sáu chương và không tạo tài liệu tính năng rời.
+Test phục hồi kill tiến trình chạy trong CTest Release; không đồng nghĩa
+đã kiểm thử mất điện.
+
+## Cải thiện ngày 17/12/2026
+
+| Thay đổi đã triển khai | Bằng chứng |
+|---|---|
+| Hash screeningId → vector vé sắp seatId; unique cặp suất–ghế tại repo | TicketIndexTest đối chiếu range-for sau insert/update/erase/replaceWith, rehash và lỗi cấp phát; CinemaDatabaseTest kiểm sau load. |
+| TicketService nhận ITicketRepository; không scan toàn vé để kiểm ghế/dựng bản đồ | DependencyInjectionTest dùng fake độc lập; ServiceTest giữ validation/giá/giờ và relink. |
+| Marker backup hoàn tất, xác minh cả bộ rồi hỏi phục hồi khi mở lại | InterruptedSave kill tiến trình tại 6 checkpoint lưu và 6 checkpoint phục hồi; so byte cả 5 file rồi load/validate. Backup thiếu/hỏng/symlink bị từ chối trước ghi. CinemaWindowTest kiểm Hủy/Đồng ý. |
+| Kiểm chồng lịch chỉ lấy posting phòng, trên mọi ngày | ServiceTest: cùng/khác phòng, bỏ chính ID khi sửa, mốc +15 phút, qua nửa đêm. ScreeningFilter đối chiếu index và scan. |
+| Benchmark thêm range-for trực tiếp, giữ baseline snapshot cũ | Ba tool kiểm kết quả bằng nhau trước đo, warm-up 5, median 5 batch, đảo thứ tự; đo riêng load/build/CRUD/query. [Số đo mới](appendix/README.md#đối-chứng-trực-tiếp-ngày-17122026). |
+| Ghi nhận giới hạn typo có trigram chung | SearchTest và FilmSearchTest: cat/bat không khớp ở cả index và scan; avatr/avatar và substring vẫn khớp. Không thêm fallback. |
+
+Phục hồi chỉ xử lý **tiến trình bị dừng**, không hứa fsync/mất điện hay
+multi-writer. Lần lưu đầu từ rỗng hoặc stage không có marker hợp lệ vẫn chặn
+để xử lý thủ công. Index vé không bổ sung tính năng hủy/sửa vé trên UI,
+không thay schema TXT. Benchmark không dùng ngưỡng tốc độ làm test đạt.
 
 ## Tự vấn đáp theo luồng đã học
 

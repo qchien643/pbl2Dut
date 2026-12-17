@@ -72,6 +72,10 @@ viên. `matches` mới loại tên không khớp thực sự. `nguyen trai`, `tr
 `nguy`, `nguyn trai` có thể tìm Nguyễn Trãi. `avatr` khớp avatar do thiếu một
 ký tự và còn trigram chung. Không phải tìm kiếm ngữ nghĩa.
 
+Không bảo đảm tìm được mọi lỗi gõ một ký tự: `cat` và `bat` khác một phép
+thay nhưng không chung trigram, nên không khớp. Điều kiện này có ngay trong
+matcher; bỏ index để scan với cùng matcher cũng không tìm ra cặp đó.
+
 ## Kiểm trùng: Bloom rồi xác nhận exact
 
 [Luồng kiểm trùng](diagrams/film-title-flow.html#duplicate) khác fuzzy search;
@@ -129,6 +133,30 @@ kiểm lại mọi điều kiện AND. Service áp futureOnly sau đó. Đây l�
 Chi phí gần O(tra hash + posting ngắn nhất + output). Posting gần toàn kho
 vẫn gần O(N); không có optimizer tự chuyển sang scan. Tìm tên cũng có thể
 chậm hơn scan nếu trigram quá phổ biến.
+
+## Vé theo suất: hash rồi tìm ghế trong posting
+
+[TicketRepository](../src/repositories/TicketRepository.cpp) giữ
+`byScreening_: HashTable<EntityId, vector<const Ticket*>>`:
+screeningId → vé cùng suất, sắp theo seatId. Pointer trỏ vào node Ticket
+thật, không clone vé. [Sơ đồ index vé](diagrams/ticket-sale-sequence.html#ticket-index)
+lần riêng đường truy vấn và ghi.
+
+- `isSeatSold`: tra hash suất; thiếu key trả false, có thì lower_bound
+  seatId và so bằng. Kỳ vọng O(1 + log V), với V vé trong suất.
+- `listByScreening`: copy V pointer vào list kết quả, swap output khi đủ;
+  lỗi giữ output cũ. SeatMap dựng bố trí S ghế rồi chỉ đánh dấu V vé:
+  O(S + V) sau bước lấy ghế phòng, không quét toàn bộ kho vé.
+- Insert/update từ chối cặp suất–ghế trùng, loại ID chính vé đang sửa.
+  Reserve posting trước CRUD; thành công mới gỡ pointer cũ và chèn pointer
+  thật đúng thứ tự. Erase gỡ pointer trước hủy node; dọn posting rỗng.
+  Vector phải dịch O(V) khi ghi; đánh đổi này phù hợp quy mô một phòng.
+- ReplaceWith swap index cùng kho; relinkSeats giữ seatId và địa chỉ Ticket
+  nên không cần xây lại index. Báo cáo ngày bán vẫn quét vé, không dùng index này.
+
+Kiểm lịch dùng index phòng của ScreeningRepository để lấy mọi suất cùng
+phòng, rồi service so khoảng phút tuyệt đối + 15 phút nghỉ. Không lọc
+riêng ngày bắt đầu vì suất hôm trước có thể kéo qua nửa đêm.
 
 ## Index đổi cùng dữ liệu như thế nào?
 

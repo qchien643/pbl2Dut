@@ -144,6 +144,48 @@ public:
     }
 };
 
+class TestTicketRepository : public TestRepository<Ticket, ITicketRepository>
+{
+public:
+    bool isSeatSold(EntityId screeningId, EntityId seatId) const override
+    {
+        field_validation::requirePositiveNumber(screeningId, "Screening ID");
+        field_validation::requirePositiveNumber(seatId, "Seat ID");
+        LinkedList<const Ticket*> records;
+        listByScreening(screeningId, records);
+        for (const Ticket* ticket : records)
+            if (ticket->seatId() == seatId) return true;
+        return false;
+    }
+
+    void listByScreening(EntityId screeningId, LinkedList<const Ticket*>& result) const override
+    {
+        field_validation::requirePositiveNumber(screeningId, "Screening ID");
+        LinkedList<const Ticket*> records, found;
+        list(records);
+        for (const Ticket* ticket : records)
+            if (ticket->screeningId() == screeningId) found.pushBack(ticket);
+        result.swap(found);
+    }
+
+    bool insert(const Ticket& value) override
+    {
+        if (isSeatSold(value.screeningId(), value.seatId())) return false;
+        return TestRepository<Ticket, ITicketRepository>::insert(value);
+    }
+
+    bool update(EntityId id, const Ticket& value) override
+    {
+        if (id != value.id()) throw std::invalid_argument("ID mismatch");
+        if (findById(id) == nullptr) return false;
+        LinkedList<const Ticket*> records;
+        listByScreening(value.screeningId(), records);
+        for (const Ticket* ticket : records)
+            if (ticket->id() != id && ticket->seatId() == value.seatId()) return false;
+        return TestRepository<Ticket, ITicketRepository>::update(id, value);
+    }
+};
+
 // This test seeds rooms directly; fail explicitly if a room write is requested.
 class UnusedRoomStorage : public IRoomStorage
 {
@@ -210,7 +252,7 @@ int main()
     TestRepository<Auditorium> rooms;
     TestRepository<Seat> seats;
     TestScreeningRepository screenings;
-    TestRepository<Ticket> tickets;
+    TestTicketRepository tickets;
     UnusedRoomStorage roomStorage;
     CatalogService catalog(films, rooms, seats, screenings, roomStorage);
     ScreeningService schedule(films, rooms, screenings, tickets, testClock);

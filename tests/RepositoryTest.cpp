@@ -468,7 +468,7 @@ int main() {
     static_assert(!std::is_move_constructible_v<FilmRepository>);
     static_assert(!std::is_move_assignable_v<FilmRepository>);
     static_assert(!std::is_copy_constructible_v<TicketRepository>);
-    static_assert(std::is_base_of_v<Repository<Ticket>, TicketRepository>);
+    static_assert(std::is_base_of_v<Repository<Ticket, ITicketRepository>, TicketRepository>);
     static_assert(std::is_base_of_v<IRepository<Ticket>, TicketRepository>);
     static_assert(std::is_base_of_v<IRepository<Film>, IFilmRepository>);
     static_assert(std::is_convertible_v<FilmRepository*, IFilmRepository*>);

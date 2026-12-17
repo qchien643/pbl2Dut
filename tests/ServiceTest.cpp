@@ -815,9 +815,9 @@ void testInvalidMapsAndReconfirmation() {
     expectThrow([&] { f.sales.seatMap(show); });
     expectThrow<ApplicationError>([&] { f.sales.sell(show, 16, true); });
     f.seats.erase(16);
-    f.tickets.insert(Ticket(2, f.schedule.find(show), *f.seats.findById(1),
-                            "2026-10-19 10:00", 90000));
-    expectThrow([&] { f.sales.seatMap(show); });
+    assert(!f.tickets.insert(Ticket(2, f.schedule.find(show), *f.seats.findById(1),
+                                   "2026-10-19 10:00", 90000)));
+    assert(f.sales.seatMap(show)->at(0, 0).sold);
 
     Fixture other;
     other.schedule.add(1, 1, "2026-11-01 18:00", 80000);

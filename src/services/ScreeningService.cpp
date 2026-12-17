@@ -133,7 +133,7 @@ void ScreeningService::validate(const Screening& candidate) const
         candidateStartMinute, candidate.film().durationMinutes());
     const std::int64_t candidateReservedUntil = date_time::addMinutes(candidateEndMinute, cleanupMinutes);
     LinkedList<const Screening*> records;
-    screenings_.list(records);
+    screenings_.filter("", 0, candidate.auditoriumId(), records);
     for (const Screening* record : records)
     {
         const Screening& existing = *record;

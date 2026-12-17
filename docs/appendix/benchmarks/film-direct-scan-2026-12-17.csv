@@ -1,0 +1,18 @@
+# films=1000,rooms=6,seats=664,screenings=2790,tickets=136463,repetitions=200
+# full_load_ms=327.403,film_load_with_title_index_ms=4.18128,film_load_id_only_ms=0.479268,sizeof_film=88
+# insert_with_index_us=7.78604,id_only_us=1.05311
+# update_with_index_us=6.85262,id_only_us=0.10617
+# erase_with_index_us=6.15953,id_only_us=4.04594
+query,matches,index_us,snapshot_scan_us,direct_scan_us,direct_speedup
+nguyen trai,1,1.067,120.041,38.311,35.895
+trai nguyen,1,1.107,121.106,37.403,33.801
+nguy,4,0.663,121.902,44.566,67.209
+guy,3,0.282,138.472,43.744,155.136
+nguyn trai,1,0.964,130.921,40.697,42.229
+mat biec,1,0.610,125.017,43.569,71.465
+Chuyến Tàu Hoàng Hôn,1,1.745,129.278,38.801,22.237
+chuong,1,1.303,119.622,38.253,29.366
+ngu,7,0.353,132.171,47.014,133.149
+000777,0,0.400,122.441,32.070,80.169
+000777 nguyen,0,1.029,115.045,34.079,33.130
+zzzzzz,0,0.262,121.888,34.701,132.515

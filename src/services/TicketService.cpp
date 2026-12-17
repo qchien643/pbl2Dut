@@ -9,7 +9,7 @@
 
 TicketService::TicketService(const IRepository<Seat>& seats,
                              const IScreeningRepository& screenings,
-                             IRepository<Ticket>& tickets, date_time::Clock clock)
+                             ITicketRepository& tickets, date_time::Clock clock)
     : seats_(seats), screenings_(screenings), tickets_(tickets), clock_(clock)
 {
     if (clock_ == nullptr)
@@ -75,7 +75,7 @@ std::unique_ptr<SeatMap> TicketService::seatMap(EntityId screeningId) const
     const Auditorium& room = screening->auditorium();
     std::unique_ptr<SeatMap> result = CatalogService::makeRoomSeatMap(room, seats_);
     LinkedList<const Ticket*> records;
-    tickets_.list(records);
+    tickets_.listByScreening(screeningId, records);
     for (const Ticket* record : records)
     {
         const Ticket& ticket = *record;
@@ -182,14 +182,8 @@ void TicketService::requireAvailable(const SaleDetails& sale, const std::string&
     {
         throw ApplicationError(ErrorCode::ScreeningStarted, "Screening has already started");
     }
-    LinkedList<const Ticket*> records;
-    tickets_.list(records);
-    for (const Ticket* record : records)
+    if (tickets_.isSeatSold(sale.screening.id(), sale.seat.id()))
     {
-        const Ticket& ticket = *record;
-        if (ticket.screeningId() == sale.screening.id() && ticket.seatId() == sale.seat.id())
-        {
-            throw ApplicationError(ErrorCode::SeatAlreadySold, "Seat is already sold");
-        }
+        throw ApplicationError(ErrorCode::SeatAlreadySold, "Seat is already sold");
     }
 }

@@ -1,7 +1,10 @@
 #include "persistence/CinemaDatabase.h"
 #include "shared/helpers/DateTimeHelper.h"
+#include "shared/helpers/TextSearch.h"
+#include "shared/helpers/TextNormalization.h"
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <iomanip>
 #include <iostream>
@@ -31,6 +34,58 @@ Ids scan(const FilmRepository& films, const std::string& query)
     for (const Film* film : matches) result.push_back(film->id());
     std::sort(result.begin(), result.end());
     return result;
+}
+
+Ids directScan(const FilmRepository& films, const std::string& query)
+{
+    const auto words = text_search::queryWords(text_normalization::normalize(query));
+    LinkedList<const Film*> matches;
+    for (const Film& film : films)
+        if (text_search::matches(film.normalizedTitle(), words)) matches.pushBack(&film);
+    Ids result;
+    for (const Film* film : matches) result.push_back(film->id());
+    std::sort(result.begin(), result.end());
+    return result;
+}
+
+double median(std::vector<double> values)
+{
+    std::sort(values.begin(), values.end());
+    return values[values.size() / 2];
+}
+
+template <typename Store>
+std::array<double, 3> writeCosts(const FilmRepository& source)
+{
+    Store store;
+    for (const Film& film : source) store.insert(film);
+    std::vector<Film> candidates, updates;
+    const EntityId firstId = store.nextId();
+    for (const Film& film : source)
+    {
+        if (candidates.size() == 100) break;
+        candidates.emplace_back(firstId + candidates.size(), film.title() + " benchmark",
+                                film.durationMinutes());
+        const Film& candidate = candidates.back();
+        updates.emplace_back(candidate.id(), candidate.title() + " updated", candidate.durationMinutes());
+    }
+    std::array<double, 3> elapsed;
+    for (int operation = 0; operation < 3; ++operation)
+    {
+        const auto start = Clock::now();
+        for (std::size_t i = 0; i < candidates.size(); ++i)
+        {
+            const Film& film = candidates[i];
+            bool saved;
+            if (operation == 0) saved = store.insert(film);
+            else if (operation == 1) saved = store.update(film.id(), updates[i]);
+            else saved = store.erase(film.id());
+            if (!saved) throw std::runtime_error("Benchmark write failed");
+        }
+        elapsed[operation] = std::chrono::duration<double, std::micro>(Clock::now() - start).count()
+            / candidates.size();
+    }
+    return elapsed; // Includes CRUD and index maintenance, not isolated index work.
 }
 
 template <typename Function>
@@ -103,7 +158,27 @@ int main(int argc, char** argv)
                   << ",tickets=" << data.tickets.size() << ",repetitions=" << repetitions << '\n'
                   << "# full_load_ms=" << loadMs << ",film_load_with_title_index_ms=" << buildMs
                   << ",film_load_id_only_ms=" << plainMs << ",sizeof_film=" << sizeof(Film) << '\n';
-        std::cout << "query,matches,index_us,seq_scan_us,speedup\n";
+        std::array<std::vector<double>, 3> indexedWrites, plainWrites;
+        for (int batch = 0; batch < 5; ++batch)
+        {
+            std::array<double, 3> withIndex, idOnly;
+            if (batch % 2 == 0) {
+                withIndex = writeCosts<FilmRepository>(data.films);
+                idOnly = writeCosts<Repository<Film>>(data.films);
+            } else {
+                idOnly = writeCosts<Repository<Film>>(data.films);
+                withIndex = writeCosts<FilmRepository>(data.films);
+            }
+            for (int operation = 0; operation < 3; ++operation) {
+                indexedWrites[operation].push_back(withIndex[operation]);
+                plainWrites[operation].push_back(idOnly[operation]);
+            }
+        }
+        const char* operations[] = {"insert", "update", "erase"};
+        for (int operation = 0; operation < 3; ++operation)
+            std::cout << "# " << operations[operation] << "_with_index_us=" << median(indexedWrites[operation])
+                      << ",id_only_us=" << median(plainWrites[operation]) << '\n';
+        std::cout << "query,matches,index_us,snapshot_scan_us,direct_scan_us,direct_speedup\n";
         std::cout << std::fixed << std::setprecision(3);
         for (const std::string query : {"nguyen trai", "trai nguyen", "nguy", "guy", "nguyn trai",
                                         "mat biec", u8"Chuyến Tàu Hoàng Hôn", "chuong", "ngu",
@@ -111,10 +186,22 @@ int main(int argc, char** argv)
         {
             const Ids found = indexed(data.films, query);
             require(found == scan(data.films, query), "Index and same-rules scan disagree");
-            const double indexUs = measure([&] { return indexed(data.films, query); }, repetitions);
-            const double scanUs = measure([&] { return scan(data.films, query); }, repetitions);
+            require(found == directScan(data.films, query), "Index and direct scan disagree");
+            std::vector<double> indexTimes, scanTimes, directTimes;
+            for (int batch = 0; batch < 5; ++batch) {
+                if (batch % 2 == 0) {
+                    indexTimes.push_back(measure([&] { return indexed(data.films, query); }, repetitions));
+                    directTimes.push_back(measure([&] { return directScan(data.films, query); }, repetitions));
+                } else {
+                    directTimes.push_back(measure([&] { return directScan(data.films, query); }, repetitions));
+                    indexTimes.push_back(measure([&] { return indexed(data.films, query); }, repetitions));
+                }
+                scanTimes.push_back(measure([&] { return scan(data.films, query); }, repetitions));
+            }
+            const double indexUs = median(indexTimes), scanUs = median(scanTimes);
+            const double directUs = median(directTimes);
             std::cout << query << ',' << found.size() << ',' << indexUs << ',' << scanUs << ','
-                      << scanUs / indexUs << '\n';
+                      << directUs << ',' << directUs / indexUs << '\n';
         }
         std::cerr << "Validated dataset, required examples and index/scan equality; checksum=" << consumed << '\n';
     }

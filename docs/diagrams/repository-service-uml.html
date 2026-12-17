@@ -35,7 +35,7 @@ footer { margin-top:32px; border-top:1px solid #bfc0c0; padding:20px 0; font-siz
 </head>
 <body>
 <main class="frame">
-<p class="eyebrow">PBL2 · repository-service-uml · 05/12/2026 · đọc theo mã nguồn</p>
+<p class="eyebrow">PBL2 · repository-service-uml · 17/12/2026 · đọc theo mã nguồn</p>
 <h1>Repository và service: kế thừa, DI, CRUD và index</h1>
 <p>UML giải thích cấu trúc; các phần sau giải thích lời gọi thực sự đổi dữ liệu, tra posting và kiểm lịch. Không dùng một mũi tên INJECT để thay cho việc mô tả dependency được truyền ở đâu.</p>
 <nav aria-label="Các phần trong trang">
@@ -152,7 +152,7 @@ footer { margin-top:32px; border-top:1px solid #bfc0c0; padding:20px 0; font-siz
 <p class="explanation">Đọc từ trên xuống theo lớp cha: IRepository&lt;Film&gt; định nghĩa CRUD và trạng thái kho; IFilmRepository kế thừa nó và thêm searchTitle/titleExistsExact. Repository&lt;Film,IFilmRepository&gt; kế thừa IFilmRepository, triển khai CRUD bằng list/hash. FilmRepository kế thừa lớp này và bổ sung trigram/Bloom.</p>
 <p class="explanation">Đường service → IFilmRepository thể hiện sử dụng dependency, không tạo một kho mới và không phải đường kế thừa. Main truyền FilmRepository thật vào constructor; virtual dispatch chọn implementation khi service gọi method.</p>
 <p class="explanation">Chỉ có một nhánh qua IRepository&lt;Film&gt;, không diamond và không có một nhóm hàm forwarding để bọc storage riêng. Đánh đổi: repository dùng LinkedList/HashTable cụ thể của lớp cha, không inject storage độc lập.</p>
-<p class="explanation">ScreeningRepository chọn IScreeningRepository theo cùng cách; AuditoriumRepository/SeatRepository dùng Contract mặc định IRepository&lt;T&gt;. TicketRepository thêm relinkSeats nội bộ, không có một interface nghiệp vụ vé riêng; nghiệp vụ bán nằm ở TicketService.</p>
+<p class="explanation">ScreeningRepository chọn IScreeningRepository theo cùng cách; AuditoriumRepository/SeatRepository dùng Contract mặc định IRepository&lt;T&gt;. TicketRepository chọn ITicketRepository (kế thừa IRepository&lt;Ticket&gt;), triển khai isSeatSold/listByScreening bằng index suất–ghế và thêm relinkSeats nội bộ. Nghiệp vụ bán vẫn nằm ở TicketService.</p>
 <p class="explanation">
 <table>
 <thead>
@@ -172,7 +172,7 @@ footer { margin-top:32px; border-top:1px solid #bfc0c0; padding:20px 0; font-siz
 </tr>
 <tr>
 <td>TicketService</td>
-<td>const IRepository&lt;Seat&gt;&amp;, const IScreeningRepository&amp;, IRepository&lt;Ticket&gt;&amp; và Clock.</td>
+<td>const IRepository&lt;Seat&gt;&amp;, const IScreeningRepository&amp;, ITicketRepository&amp; và Clock.</td>
 </tr>
 </tbody>
 </table>
@@ -326,7 +326,7 @@ footer { margin-top:32px; border-top:1px solid #bfc0c0; padding:20px 0; font-siz
 <section id="schedule-validation">
 <h2>4. Vì sao kiểm chồng lịch vẫn phải duyệt suất?</h2>
 <p>Index ngày trả các suất bắt đầu ngày đó; một suất tối hôm trước có thể vẫn giữ phòng qua nửa đêm. Vì thế ScreeningService::validate không dùng riêng posting ngày để chứng minh không chồng.</p>
-<p class="explanation">Service đổi candidate.startTime ra phút tuyệt đối, tính candidateUntil = start + thời lượng phim + 15 phút nghỉ. Duyệt list các suất, bỏ cùng ID đang sửa và suất khác địa chỉ phòng; với mỗi suất còn lại, tính existingStart/existingUntil.</p>
+<p class="explanation">Service đổi candidate.startTime ra phút tuyệt đối, tính candidateUntil = start + thời lượng phim + 15 phút nghỉ. Gọi filter(&quot;&quot;, 0, candidate.auditoriumId(), records) để lấy posting phòng trên mọi ngày; duyệt các suất này, bỏ cùng ID đang sửa và kiểm cùng địa chỉ phòng; với mỗi suất còn lại, tính existingStart/existingUntil.</p>
 <p class="explanation">Hai khoảng nửa mở chồng khi <code>candidateStart &lt; existingUntil &amp;&amp; existingStart &lt; candidateUntil</code>. Ví dụ 10:00 + 120 phút + 15 phút nghỉ giữ phòng đến 12:15; suất 12:15 hợp lệ, 12:14 bị chặn. Khác phòng được trùng giờ.</p>
 <p class="explanation">Chỉ sau kiểm chồng, validate mới kiểm candidateStart &gt; clock(). Giờ kết thúc hiển thị không gồm 15 phút nghỉ. Đây là quy tắc ở service, không phải trách nhiệm của hash index.</p>
 <p class="source">Đối chiếu mã: <a href="../../src/services/ScreeningService.cpp">ScreeningService::validate</a>

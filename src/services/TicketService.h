@@ -6,6 +6,7 @@
 #include "entities/Seat.h"
 #include "entities/Ticket.h"
 #include "repositories/IRepository.h"
+#include "repositories/ITicketRepository.h"
 #include "repositories/IScreeningRepository.h"
 #include "services/SeatMap.h"
 #include "shared/helpers/DateTimeHelper.h"
@@ -43,7 +44,7 @@ class TicketService
 {
 public:
     TicketService(const IRepository<Seat>& seats, const IScreeningRepository& screenings,
-                  IRepository<Ticket>& tickets, date_time::Clock clock = date_time::localMinuteNow);
+                  ITicketRepository& tickets, date_time::Clock clock = date_time::localMinuteNow);
 
     // Sold tickets cannot be edited/deleted through the application's service API.
 
@@ -61,6 +62,6 @@ private:
 
     const IRepository<Seat>& seats_;
     const IScreeningRepository& screenings_;
-    IRepository<Ticket>& tickets_;
+    ITicketRepository& tickets_;
     date_time::Clock clock_;
 };

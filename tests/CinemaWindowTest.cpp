@@ -753,12 +753,42 @@ void testErrorMessages() {
     }
 }
 
+void testRestartRecovery() {
+    QTemporaryDir directory;
+    assert(directory.isValid());
+    CinemaDatabase seed(path(directory));
+    seed.load(true);
+    seed.films.insert(Film(1, "Original", 90));
+    seed.save();
+    const auto stage = path(directory) / ".cms-save";
+    std::filesystem::create_directories(stage / "old");
+    std::filesystem::create_directory(stage / "new");
+    for (const char* name : {"films.txt", "auditoriums.txt", "seats.txt", "screenings.txt", "tickets.txt"})
+        std::filesystem::copy_file(path(directory) / name, stage / "old" / name);
+    std::ofstream(stage / "backup-ready") << "pbl2-backup-v1\n";
+    std::ofstream(path(directory) / "films.txt") << "broken\n";
+    CinemaDatabase cancelled(path(directory));
+    answerConfirmation(false);
+    assert(!loadCinemaDatabase(cancelled) && !cancelled.isReady());
+    assert(std::filesystem::exists(stage));
+    QFile unchanged(directory.filePath("films.txt"));
+    assert(unchanged.open(QIODevice::ReadOnly) && unchanged.readAll() == "broken\n");
+    unchanged.close();
+    CinemaDatabase restored(path(directory));
+    answerConfirmation(true);
+    assert(loadCinemaDatabase(restored));
+    assert(restored.isReady() && !restored.isDirty());
+    assert(restored.films.findById(1)->title() == "Original");
+    assert(!std::filesystem::exists(stage));
+}
+
 int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
     QApplication::setStyle("Fusion");
     app.setPalette(app.style()->standardPalette());
     app.setQuitOnLastWindowClosed(false);
     testErrorMessages();
+    testRestartRecovery();
     testSaveRecovery();
     testStartup();
     testFilmsAndClose();

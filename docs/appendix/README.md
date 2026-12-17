@@ -110,6 +110,52 @@ cmake --build .build/gui --target HashIndexBenchmark --parallel 2
 [CSV key](benchmarks/hash-index-prime.csv) · [CSV tìm đầy đủ](benchmarks/hash-search-prime.csv).
 Không pin CPU/tắt turbo, không đo peak RSS, không thử dữ liệu cố ý gây va chạm.
 
+## Đối chứng trực tiếp ngày 17/12/2026
+
+GCC 15.2, C++17 Release `-O3 -DNDEBUG`, i5-1135G7, Linux x86-64;
+snapshot reviewed v4 ở trên. Chạy lần lượt, không pin CPU/tắt turbo.
+Query/CRUD lấy median 5 batch, warm-up 5 query, đảo thứ tự index/direct.
+Film/suất 200 lần mỗi batch, vé 100; kiểm cùng kết quả ngoài thời gian đo.
+Không đặt ngưỡng hiệu năng trong CTest.
+
+| Đường truy vấn tiêu biểu | Index µs | Direct scan µs | Direct/index |
+|---|---:|---:|---:|
+| Tên `nguyen trai` | 1,067 | 38,311 | 35,9× |
+| Lọc suất theo phòng 1 (465/2.790 suất) | 36,353 | 40,614 | 1,12× |
+| Lọc suất không điều kiện (2.790 dòng) | 267,004 | 248,547 | 0,93× |
+| SeatMap suất 66 (45 vé) | 77,616 | 2.717,740 | 35,0× |
+
+Baseline mới range-for trực tiếp, **không tạo list toàn kho** trước lọc;
+vẫn tạo output/giải phóng như index. Baseline snapshot cũ giữ trong CSV,
+không dùng để tính speedup mới. Tên dùng cùng normalize/matcher và sort ID;
+suất dùng cùng điều kiện/output; SeatMap so từng cell, cùng bước dựng bố trí
+ghế phòng. Tra ghế dừng ở vé đầu tiên khớp nên phụ thuộc thứ tự vé; ca ghế
+không tồn tại phải scan hết. Các thời gian lookup index vài ns dễ nhiễu,
+không suy thành độ trễ GUI hay mức tăng tốc bán vé đầu-cuối.
+
+Ba tool ghi riêng load TXT + validate + toàn bộ index (khoảng 321–327 ms,
+một lượt), xây kho và CRUD có/không index. Film build là một lượt; build
+suất/vé và CRUD là median 5 lượt. Ứng viên CRUD chuẩn bị trước timing:
+100 phim, 100 suất; vé dùng các ghế của một suất mới. Update phim đổi tên,
+update suất đổi ngày, update vé đổi giá/giờ nhưng giữ cặp suất–ghế.
+Chi phí gồm cả CRUD/index, không phải index thuần. Erase vẫn tìm node trong
+LinkedList nên còn phụ thuộc toàn kho; chưa tối ưu phần này.
+
+Ví dụ kho vé: build 67,183 ms so 49,527 ms chỉ ID; insert 0,107 so 0,072 µs,
+update 0,190 so 0,025 µs. Index vé có 1.091.704 byte pointer logical;
+**không** gồm vector capacity, bucket, node hay tổng RSS. Lọc ít chọn lọc
+có thể không nhanh hơn scan; không kết luận index luôn thắng.
+
+```bash
+./.build/gui/FilmSearchBenchmark data/sample-reviewed 200
+./.build/gui/ScreeningFilterBenchmark data/sample-reviewed 200
+./.build/gui/TicketIndexBenchmark data/sample-reviewed 100
+```
+
+Kết quả đầy đủ: [tên](benchmarks/film-direct-scan-2026-12-17.csv) ·
+[suất](benchmarks/screening-direct-scan-2026-12-17.csv) ·
+[vé](benchmarks/ticket-index-2026-12-17.csv). CSV lịch sử bên dưới không sửa.
+
 ## Tìm tên và lọc suất: số đo lịch sử v1
 
 Hai benchmark này đo **28/11/2026**, GCC 15.2 Release, i5-1135G7, trước

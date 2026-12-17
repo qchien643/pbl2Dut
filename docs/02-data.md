@@ -22,8 +22,8 @@ phải dương; tiền là VND nguyên, tính toán phải kiểm tràn. Ngày g
 Ghế duy nhất theo `(auditorium_id,row_number,seat_number)`, nằm trong phòng
 và đủ hình chữ nhật. Vé duy nhất theo `(screening_id,seat_id)`; ghế phải cùng
 phòng với suất và `sold_at < start_time`. TXT không tự thực thi PK/FK/UNIQUE:
-constructor kiểm giá trị nội tại, service kiểm nghiệp vụ, database kiểm bộ
-dữ liệu và liên kết khi nạp/lưu.
+constructor kiểm giá trị nội tại, repository chặn ID/cặp suất–ghế trùng,
+service kiểm nghiệp vụ, database kiểm bộ dữ liệu và liên kết khi nạp/lưu.
 
 Không chép tên phim/phòng vào vé; mỗi PK xác định các thuộc tính còn lại.
 Lược đồ hướng tới 3NF trong phạm vi đồ án. `unit_price` là giá lịch sử cần
@@ -93,8 +93,9 @@ Thêm/sửa/bán chỉ đổi RAM. `save` kiểm phiên sẵn sàng, trạng th�
 validate RAM và số file bên ngoài trước khi tạo `.cms-save/{new,old}`.
 
 1. Ghi và đóng đủ năm file mới trong `new`, gồm cả bản ghi xóa mềm.
-2. Sao lưu đủ năm file cũ vào `old` trước khi cài; phiên khởi tạo rỗng không
-   có bộ cũ.
+2. Sao lưu đủ năm file cũ vào `old`, ghi/đóng `backup-ready.tmp`, rồi rename
+   thành `backup-ready` trước khi cài. Marker chứa `pbl2-backup-v1\n`;
+   phiên khởi tạo rỗng không có bộ cũ nên không tạo marker.
 3. Rename lần lượt file mới sang file gốc, đếm số file đã cài.
 4. Rename stage thành `.cms-backup-N`, sau đó `markSaved`.
 
@@ -104,8 +105,18 @@ lưu. Nếu rollback thất bại, phiên bật yêu cầu phục hồi.
 
 Trong cùng phiên, `retryRecovery` khôi phục đủ bộ `old` (hoặc bỏ file mới của
 phiên rỗng). Thành công mới bỏ cờ; lần save sau dọn stage thuộc phiên rồi thử
-lại. Khởi động lại thấy `.cms-save` thì chặn để kiểm tra/phục hồi trọn bộ,
-không tự xóa. `.cms-backup-N` là dữ liệu phục hồi, không phải cache.
+lại. `.cms-backup-N` là dữ liệu phục hồi, không phải cache.
+
+Khi mở lại, `canRecoverInterruptedSave` chỉ cho phục hồi nếu marker đúng,
+`old` đủ năm file thường, parser/constructor/FK/validate đều đạt và các đích
+không phải symlink. GUI hỏi **Khôi phục bản trước lần lưu / Hủy mở**; hủy
+không ghi. `recoverInterruptedSave` kiểm lại rồi copy từng old → new → file
+gốc, giữ old nguyên vẹn để có thể lặp lại nếu bị ngắt lần nữa. So từng byte
+cả năm file với old, archive stage rồi mới load phiên sử dụng. Lỗi giữ stage
+và chặn mở. Không chọn đại một `.cms-backup-N` hoặc nạp bộ gốc đang trộn.
+
+Lần lưu đầu từ rỗng bị ngắt, stage cũ không marker, backup hỏng/thiếu cần xử lý
+thủ công; không suy đoán trạng thái từ việc chỉ thấy đủ năm tên file.
 
 Cách này có staging/rollback nhưng **không cam kết** crash-atomic năm file,
 fsync hay nhiều tiến trình cùng sửa. Kiểm tra số file cũng không phát hiện

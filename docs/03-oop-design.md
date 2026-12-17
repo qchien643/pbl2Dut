@@ -61,14 +61,15 @@ class ScreeningRepository
 `IFilmRepository` kế thừa `IRepository<Film>`; `IScreeningRepository` tương tự.
 Repository triển khai CRUD qua Contract được chọn, không kế thừa thêm một
 interface song song, nên không có diamond. Phòng/ghế dùng Contract mặc định;
-TicketRepository kế thừa kho vé và thêm relink nội bộ. Đây là tham số template,
+TicketRepository dùng `Repository<Ticket, ITicketRepository>`, thêm index
+suất–ghế và relink nội bộ; ITicketRepository kế thừa IRepository<Ticket>. Đây là tham số template,
 không phải explicit specialization Repository cho từng model.
 
 | Service | Dependency nhận qua constructor |
 |---|---|
 | CatalogService | `IFilmRepository&`, `IRepository<Auditorium>&`, `IRepository<Seat>&`, `const IScreeningRepository&`, `IRoomStorage&` |
 | ScreeningService | `const IFilmRepository&`, `const IRepository<Auditorium>&`, `IScreeningRepository&`, `const IRepository<Ticket>&`, Clock |
-| TicketService | `const IRepository<Seat>&`, `const IScreeningRepository&`, `IRepository<Ticket>&`, Clock |
+| TicketService | `const IRepository<Seat>&`, `const IScreeningRepository&`, `ITicketRepository&`, Clock |
 
 **DI** là truyền các dependency từ ngoài; **DIP** ở đây là service phụ thuộc
 interface, implementation thực hiện interface đó. Virtual/override cho phép

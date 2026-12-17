@@ -120,6 +120,7 @@ void assertOriginal(const CinemaDatabase& data) {
     assert(data.seats.findById(4)->rowNumber() == 2);
     assert(data.tickets.findById(1)->unitPrice() == 80000);
     assert(data.tickets.nextId() == 2);
+    assert(data.tickets.isSeatSold(1, 1) && !data.tickets.isSeatSold(2, 1));
     const Seat* seat = data.seats.findById(1);
     const Screening* screening = data.screenings.findById(1);
     const Ticket* ticket = data.tickets.findById(1);
@@ -665,7 +666,62 @@ void testTextFieldSplitting() {
     assert(fileio::splitFields("A|B") == (std::vector<std::string>{"A", "B"}));
 }
 
-int main() {
+std::string checkpointPhase;
+std::size_t checkpointIndex;
+fs::path checkpointPath;
+void pauseAtCheckpoint(const char* phase, std::size_t index) {
+    if (checkpointPhase == phase && checkpointIndex == index) {
+        write(checkpointPath, "ready");
+        std::cin.get(); // Parent kills this process here: no exception/destructor rollback.
+        std::abort();
+    }
+}
+
+int recoveryChild(int argc, char** argv) {
+    const std::string mode = argv[1];
+    CinemaDatabase data(argv[2]);
+    if (mode == "--prepare") {
+        populate(data);
+        data.save();
+        return 0;
+    }
+    if (mode == "--verify") {
+        data.load();
+        assertOriginal(data);
+        data.validate();
+        return 0;
+    }
+    if (argc == 5) {
+        checkpointPhase = argv[3];
+        checkpointIndex = std::stoul(argv[4]);
+        checkpointPath = data.directory() / "checkpoint";
+        CinemaDatabaseTestAccess::hook(data, pauseAtCheckpoint);
+    }
+    if (mode == "--recover") {
+        assert(data.canRecoverInterruptedSave());
+        data.recoverInterruptedSave();
+        data.load();
+        assertOriginal(data);
+        return 0;
+    }
+    assert(mode == "--save");
+    data.load();
+    data.films.update(1, Film(1, "Interrupted title", 120));
+    data.rooms.update(1, Auditorium(1, "Interrupted room", 2, 2));
+    data.seats.update(1, Seat(1, *data.rooms.findById(1), 1, 2));
+    data.seats.update(2, Seat(2, *data.rooms.findById(1), 1, 1));
+    data.screenings.update(1, Screening(1, *data.films.findById(1), *data.rooms.findById(1),
+                                       "2020-01-02 23:00", 95000));
+    data.tickets.update(1, Ticket(1, *data.screenings.findById(1), *data.seats.findById(1),
+                                 "2020-01-01 10:00", 95000));
+    data.save();
+    return 0;
+}
+
+int main(int argc, char** argv) {
+    if (argc == 3 || argc == 5) {
+        return recoveryChild(argc, argv);
+    }
     static_assert(!std::is_copy_constructible_v<CinemaDatabase>);
     static_assert(!std::is_move_constructible_v<CinemaDatabase>);
     testTextFieldSplitting();

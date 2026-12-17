@@ -3,6 +3,9 @@
 #include "persistence/TextFile.h"
 
 #include <exception>
+#include <algorithm>
+#include <fstream>
+#include <iterator>
 #include <new>
 #include <stdexcept>
 
@@ -12,6 +15,7 @@ namespace {
 const char* const files[] = {
     "films.txt", "auditoriums.txt", "seats.txt", "screenings.txt", "tickets.txt"
 };
+const std::string backupMarker = "pbl2-backup-v1\n";
 
 fs::file_status inspectPath(const fs::path& path) {
     std::error_code error;
@@ -67,7 +71,41 @@ void cleanOwnedStage(const fs::path& stage) {
         }
         fs::remove(folder); // Fails rather than deleting any unexpected contents.
     }
+    for (const char* name : {"backup-ready", "backup-ready.tmp"}) {
+        const fs::path marker = stage / name;
+        if (fs::exists(inspectPath(marker))) {
+            if (!fs::is_regular_file(inspectPath(marker))) {
+                throw std::runtime_error("Unexpected backup marker; refusing to remove it");
+            }
+            fs::remove(marker);
+        }
+    }
     fs::remove(stage);
+}
+
+fs::path nextArchive(const fs::path& directory) {
+    for (std::uint64_t suffix = 1;; ++suffix) {
+        const fs::path archive = directory / (".cms-backup-" + std::to_string(suffix));
+        if (!fs::exists(inspectPath(archive))) {
+            return archive;
+        }
+        if (suffix == std::numeric_limits<std::uint64_t>::max()) {
+            throw std::overflow_error("Backup names exhausted");
+        }
+    }
+}
+
+bool sameFileContents(const fs::path& first, const fs::path& second) {
+    std::ifstream a(first, std::ios::binary), b(second, std::ios::binary);
+    if (!a || !b) {
+        throw std::runtime_error("Cannot verify restored files");
+    }
+    const bool equal = std::equal(std::istreambuf_iterator<char>(a), {},
+                                 std::istreambuf_iterator<char>(b), {});
+    if (a.bad() || b.bad()) {
+        throw std::runtime_error("Cannot read restored files");
+    }
+    return equal;
 }
 }
 
@@ -210,7 +248,7 @@ CinemaDatabase::LoadResult CinemaDatabase::load(bool confirmEmpty) {
                 ++line;
                 const Ticket ticket = fileio::readTicket(row, staged.screenings, staged.seats);
                 if (!staged.tickets.insert(ticket)) {
-                    throw std::invalid_argument("Duplicate primary key");
+                    throw std::invalid_argument("Duplicate screening-seat ticket or primary key");
                 }
             }
         } catch (const std::bad_alloc&) {
@@ -356,6 +394,76 @@ void CinemaDatabase::retryRecovery() {
     recoveryRequired_ = false;
 }
 
+bool CinemaDatabase::canRecoverInterruptedSave() const {
+    if (ready_ || isDirty() || !films.empty() || !rooms.empty() || !seats.empty()
+        || !screenings.empty() || !tickets.empty()) {
+        throw std::logic_error("Restart recovery requires a fresh CinemaDatabase instance");
+    }
+    const fs::path stage = directory_ / ".cms-save";
+    if (!fs::exists(inspectPath(stage))) {
+        return false;
+    }
+    if (!fs::is_directory(inspectPath(stage))) {
+        throw std::runtime_error("Recovery stage must be a directory, not a symlink");
+    }
+    const fs::path marker = stage / "backup-ready";
+    if (!fs::exists(inspectPath(marker))) {
+        return false; // Legacy/first-save/incomplete backup: never guess the previous state.
+    }
+    if (!fs::is_regular_file(inspectPath(marker)) || fs::file_size(marker) != backupMarker.size()) {
+        throw std::runtime_error("Invalid backup-ready marker");
+    }
+    std::ifstream input(marker, std::ios::binary);
+    const std::string contents{std::istreambuf_iterator<char>(input), {}};
+    if (!input || contents != backupMarker) {
+        throw std::runtime_error("Invalid backup-ready version");
+    }
+    if (!fs::is_directory(inspectPath(stage / "old"))
+        || !fs::is_directory(inspectPath(stage / "new"))) {
+        throw std::runtime_error("Recovery folders are missing or replaced");
+    }
+    if (fileCount(stage / "old") != 5) {
+        throw std::runtime_error("Recovery requires a complete backup");
+    }
+    // Validate all tables/FKs in an isolated database before overwriting anything.
+    CinemaDatabase backup(stage / "old");
+    if (backup.load() != LoadResult::Loaded) {
+        throw std::runtime_error("Recovery backup cannot be loaded");
+    }
+    for (const char* name : files) {
+        for (const fs::path& path : {directory_ / name, stage / "new" / name}) {
+            const fs::file_status entry = inspectPath(path);
+            if (fs::exists(entry) && !fs::is_regular_file(entry)) {
+                throw std::runtime_error("Recovery destination is not a regular file");
+            }
+        }
+    }
+    return true;
+}
+
+void CinemaDatabase::recoverInterruptedSave() {
+    if (!canRecoverInterruptedSave()) {
+        throw std::runtime_error("No verified backup for interrupted save recovery");
+    }
+    const fs::path stage = directory_ / ".cms-save";
+    const fs::path archive = nextArchive(directory_);
+    // ponytail: process-interruption recovery, not power-loss durability or multi-writer locking.
+    // Keep old immutable; repeating all five replacements is safe after another interruption.
+    for (std::size_t i = 0; i < 5; ++i) {
+        fileStep("recover", i);
+        const fs::path temporary = stage / "new" / files[i];
+        fs::copy_file(stage / "old" / files[i], temporary, fs::copy_options::overwrite_existing);
+        fs::rename(temporary, directory_ / files[i]);
+    }
+    for (const char* name : files) {
+        if (!sameFileContents(stage / "old" / name, directory_ / name)) {
+            throw std::runtime_error("Restored data differs from the verified backup");
+        }
+    }
+    fileStep("recovery-archive", 0);
+    fs::rename(stage, archive); // Preserve evidence; load() remains a separate, explicit step.
+}
+
 void CinemaDatabase::save() {
     if (!ready_) {
         throw std::logic_error("Load and validate data before saving");
@@ -381,16 +489,7 @@ void CinemaDatabase::save() {
         temporary[i] = stage / "new" / files[i];
         backups[i] = stage / "old" / files[i];
     }
-    fs::path archive;
-    for (std::uint64_t suffix = 1;; ++suffix) {
-        archive = directory_ / (".cms-backup-" + std::to_string(suffix));
-        if (!fs::exists(inspectPath(archive))) {
-            break;
-        }
-        if (suffix == std::numeric_limits<std::uint64_t>::max()) {
-            throw std::overflow_error("Backup names exhausted");
-        }
-    }
+    const fs::path archive = nextArchive(directory_);
     if (!fs::create_directory(stage)) {
         throw std::runtime_error("Existing .cms-save must be inspected before saving");
     }
@@ -440,6 +539,12 @@ void CinemaDatabase::save() {
                 fileStep("backup", i);
                 fs::copy_file(originals[i], backups[i]);
             }
+            fileStep("backup-ready", 0);
+            std::ofstream marker(stage / "backup-ready.tmp", std::ios::binary);
+            marker.exceptions(std::ios::failbit | std::ios::badbit);
+            marker << backupMarker;
+            marker.close();
+            fs::rename(stage / "backup-ready.tmp", stage / "backup-ready");
         }
         for (std::size_t i = 0; i < 5; ++i) {
             fileStep("install", i);

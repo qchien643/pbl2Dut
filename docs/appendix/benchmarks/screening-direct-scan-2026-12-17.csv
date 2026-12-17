@@ -1,0 +1,19 @@
+# full_load_validate_index_ms=321.523
+# screenings=2790,repetitions=200
+# date=2026-08-30,film=5,room=1
+# load_id_and_secondary_ms=1.082,load_id_only_ms=0.676,secondary_logical_pointer_bytes=66960
+# insert_with_index_us=0.191,id_only_us=0.108
+# update_with_index_us=0.094,id_only_us=0.025
+# erase_with_index_us=10.618,id_only_us=10.162
+query,matches,index_candidates,scan_records,index_us,snapshot_scan_us,direct_scan_us,direct_speedup
+date,30,30,2790,2.806,270.649,12.563,4.477
+film,7,7,2790,0.345,264.790,10.398,30.177
+room,465,465,2790,36.353,298.316,40.614,1.117
+date_film,2,7,2790,0.184,262.652,10.539,57.157
+date_room,5,30,2790,0.378,263.719,10.338,27.324
+film_room,2,7,2790,0.051,260.881,10.139,198.566
+date_film_room,2,7,2790,0.168,266.992,10.586,62.899
+missing_date,0,0,2790,0.115,257.738,10.979,95.371
+missing_film,0,0,2790,0.125,271.252,10.822,86.466
+missing_room,0,0,2790,0.108,248.860,9.727,89.817
+all,2790,2790,2790,267.004,280.588,248.547,0.931

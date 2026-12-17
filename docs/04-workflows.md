@@ -71,8 +71,10 @@ candidate với nextId, validate rồi insert. `update` kiểm chưa có vé tr�
 cho giữ cha cũ đã xóa nhưng không đổi sang cha khác đã xóa, sau đó validate
 và update. `deleteScreening` gọi erase sau xác nhận; có vé thì chặn xóa thật.
 
-`validate` đổi ngày giờ ra **phút tuyệt đối**, duyệt các suất cùng địa chỉ
-phòng và bỏ qua ID đang sửa. Với `until = start + duration + 15`, hai suất
+`validate` gọi `filter("", 0, candidate.auditoriumId(), records)`: hash
+roomId → các suất của phòng đó trên **mọi ngày**, không hash khoảng giờ.
+Service đổi ngày giờ ra **phút tuyệt đối**, kiểm cùng địa chỉ phòng và bỏ qua
+ID đang sửa. Với `until = start + duration + 15`, hai suất
 chồng khi `candidateStart < existingUntil && existingStart < candidateUntil`.
 Ví dụ phim 120 phút bắt đầu 10:00 giữ phòng đến 12:15: suất 12:15 được, 12:14
 bị chặn. Cách so phút xử lý qua nửa đêm; không chỉ tra index ngày bắt đầu.
@@ -105,7 +107,10 @@ Xem [sequence bán vé](diagrams/ticket-sale-sequence.html):
 4. Insert thành công trả ID. UI gọi refreshSaleSeats, lookupTicket và cập
    nhật trạng thái chưa lưu. Chưa có thao tác ghi TXT ở bước bán.
 
-`requireAvailable` hiện scan vé, không có index cặp suất–ghế. Bước kiểm lại
+`requireAvailable` gọi `ITicketRepository::isSeatSold`: hash screeningId rồi
+binary search seatId trong posting vé đã sắp. Repo cũng chặn cặp trùng khi
+insert/update; dựng SeatMap lấy `listByScreening`, không lấy toàn bộ vé.
+Bước kiểm lại
 bảo vệ tính hợp lệ tại lúc bán trong ứng dụng một phiên; không phải cơ chế
 đồng bộ cho nhiều tiến trình.
 

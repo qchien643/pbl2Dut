@@ -1,0 +1,15 @@
+# full_load_validate_index_ms=322.606,tickets=136463,logical_index_pointer_bytes=1091704
+# build_ms_indexed=67.183,id_only=49.527
+# insert_us_indexed=0.107,id_only=0.072
+# update_us_indexed=0.190,id_only=0.025
+# erase_us_indexed=2910.838,id_only=2481.134
+operation,screening_id,sold_seats,index_us,direct_scan_us,speedup
+seat_lookup,2481,0,0.006,2609.418,427773.431
+missing_seat,2481,0,0.006,2648.844,429310.199
+seat_map,2481,0,71.080,2689.602,37.839
+seat_lookup,66,45,0.016,18.608,1194.326
+missing_seat,66,45,0.020,2604.586,128178.424
+seat_map,66,45,77.616,2717.740,35.015
+seat_lookup,2044,160,0.020,2134.915,106003.720
+missing_seat,2044,160,0.017,2593.453,151752.636
+seat_map,2044,160,85.194,2720.570,31.934

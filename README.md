@@ -39,7 +39,7 @@ ctest --test-dir .build/gui --output-on-failure
 ```
 
 Riêng MSYS2, thêm `-G Ninja` vào lệnh cấu hình `cmake -S ...`.
-Có Qt và Python 3 thì đăng ký **19 bộ test**; thiếu Python thì bớt hai test.
+Có Qt và Python 3 thì đăng ký **22 bộ test**; thiếu Python thì bớt ba test.
 `SampleGenerator` kiểm tra snapshot gốc, không so thư mục backup do ứng dụng
 tạo ra. Không xóa backup chỉ để test đạt; xem [kiểm chứng](docs/06-verification.md).
 
@@ -88,6 +88,9 @@ Thư mục dữ liệu phải tồn tại, chứa đủ `films.txt`, `auditorium
 `screenings.txt`, `tickets.txt`; hoặc rỗng để tạo phiên mới sau khi xác nhận.
 **Lưu và thoát sẽ ghi lại bộ dữ liệu đang mở.** Các thư mục `.cms-backup-N`
 nằm cạnh TXT là bản phục hồi, không phải build/cache; không tự ý dọn chúng.
+Nếu lần lưu trước bị dừng, app xác minh marker và đủ 5 file backup rồi hỏi
+khôi phục bản cũ; Hủy không ghi dữ liệu. Nếu bị ngắt ở lần lưu đầu từ rỗng,
+hoặc backup thiếu/hỏng, app vẫn chặn mở để xử lý thủ công. Xem [quy trình](docs/02-data.md#ghi-đĩa-và-xử-lý-lỗi).
 
 Tab Bán vé chỉ hiện suất tương lai; bỏ lọc ngày để xem hết suất chưa bắt đầu.
 Vé và doanh thu mặc định ngày hôm nay; chọn **28/11/2026** để xem ngày cuối có
@@ -123,7 +126,7 @@ cmake --build .build/core --parallel 2
 ctest --test-dir .build/core --output-on-failure
 ```
 
-Bản này có 18 test khi có Python và **không tạo file `cinema`**. Cách chạy
+Bản này có 21 test khi có Python và **không tạo file `cinema`**. Cách chạy
 sanitizer nằm trong [chương kiểm chứng](docs/06-verification.md).
 
 ## 6. Cấu trúc và tài liệu

@@ -1,7 +1,7 @@
 # Tài liệu PBL2
 
 Đọc từ câu hỏi **sản phẩm làm gì** đến **code thực hiện và kiểm chứng ra sao**.
-Đối chiếu mã nguồn và rà soát sơ đồ ngày 05/12/2026. Cài đặt/build/chạy nằm ở
+Đối chiếu mã nguồn và cập nhật các luồng thay đổi ngày 17/12/2026. Cài đặt/build/chạy nằm ở
 [README dự án](../README.md); không lặp lại trong từng chương.
 
 ## Luồng đọc chính
@@ -21,6 +21,10 @@ bằng trình duyệt. Không cần đọc riêng một mục lục sơ đồ r�
 
 [Phụ lục số liệu](appendix/README.md) giữ phương pháp đo, snapshot dữ liệu và
 CSV/JSON lịch sử; không dùng số đo cũ làm cam kết hiệu năng bản hiện tại.
+
+[Đợt cải thiện 17/12](06-verification.md#cải-thiện-ngày-17122026) đã triển khai
+index vé theo suất, phục hồi sau lưu dở, kiểm lịch theo phòng và benchmark
+đối chứng trực tiếp; giữ giới hạn typo có trigram chung.
 
 ## Quy tắc duy trì tài liệu
 

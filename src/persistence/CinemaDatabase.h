@@ -30,6 +30,9 @@ public:
     void validate() const;
     void save();
     void retryRecovery();
+    // Fresh instances only; verifies the complete old snapshot before offering recovery.
+    bool canRecoverInterruptedSave() const;
+    void recoverInterruptedSave();
     bool isReady() const;
     bool isDirty() const;
     bool needsManualRecovery() const;

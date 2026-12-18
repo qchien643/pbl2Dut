@@ -313,7 +313,7 @@ footer { margin-top:32px; border-top:1px solid #bfc0c0; padding:20px 0; font-siz
 </svg>
 </div>
 <p class="explanation">Dòng <code>const Seat* storedSeat = &record</code> trong hình chỉ đặt tên cho địa chỉ để giải thích; code thực tế truyền <code>&record</code> trực tiếp vào index_.insert. LinkedList cấp phát Node bằng new; không cấp phát một Seat riêng rồi giữ Seat* làm dữ liệu chính.</p>
-<p class="explanation">FilmRepository còn bật Bloom và chuẩn bị trigram posting trước CRUD; sau khi có địa chỉ entity thật mới commit posting. ScreeningRepository chuẩn bị ba posting ngày/phim/phòng trước CRUD. Các kho khác không có những index phụ này; xem <a href="film-title-flow.html">luồng tên phim</a> và <a href="repository-service-uml.html">kho chuyên biệt</a>.</p>
+<p class="explanation">Hình trên mô tả CRUD của lớp cha. SeatRepository chuẩn bị chỗ trong nhóm roomId trước khi gọi CRUD; sau khi ghi thành công, nhóm nhận địa chỉ của Seat trong node. FilmRepository thêm Bloom/trigram, ScreeningRepository thêm nhóm ngày/phim/phòng và TicketRepository thêm nhóm vé theo suất.</p>
 <p class="explanation">Khi nạp xong năm bảng, validate kiểm con trỏ trỏ đúng entity trong kho, đủ vị trí ghế, cặp suất–ghế duy nhất và soldAt trước startTime. replaceWith swap cả list/hash/index phụ; không copy từng entity nên association không đổi địa chỉ.</p>
 <p class="source">Đối chiếu mã: <a href="../../src/repositories/Repository.h">Repository::insert/replaceWith</a> · <a href="../../src/shared/data_structures/LinkedList.h">LinkedList::pushBack</a>
 </p>

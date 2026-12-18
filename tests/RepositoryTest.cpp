@@ -158,6 +158,77 @@ void testAllEntityRepositories() {
     assert(snapshot.size() == 1 && *snapshot.begin() == original);
 }
 
+void testSeatRoomIndex() {
+    const Auditorium first(1, "First", 1, 2);
+    const Auditorium second(9, "Second", 1, 2); // Same initial hash bucket.
+    const Auditorium replacementRoom(9, "Stored second", 1, 2);
+    SeatRepository seats;
+    assert(seats.insert(Seat(1, first, 1, 1)));
+    assert(seats.insert(Seat(2, second, 1, 2)));
+    const Seat* original = seats.findById(1);
+    LinkedList<const Seat*> found;
+    seats.listByRoom(1, found);
+    assert(found.size() == 1 && *found.begin() == original);
+    seats.markSaved();
+    assert(!seats.insert(Seat(1, second, 1, 1)) && !seats.isDirty());
+    expectThrow<std::invalid_argument>([&] { seats.listByRoom(0, found); });
+    expectThrow<std::bad_alloc>([&] {
+        allocationsBeforeFailure = 0;
+        seats.listByRoom(9, found);
+    });
+    allocationsBeforeFailure = -1;
+    assert(found.size() == 1 && *found.begin() == original);
+
+    assert(seats.update(1, Seat(1, second, 1, 1)));
+    seats.listByRoom(1, found);
+    assert(found.empty());
+    seats.listByRoom(9, found);
+    assert(found.size() == 2 && seats.findById(1) == original);
+    assert(seats.update(1, Seat(1, replacementRoom, 1, 1)));
+    assert(&original->auditorium() == &replacementRoom);
+    assert(seats.erase(2));
+
+    SeatRepository staged;
+    assert(staged.insert(Seat(3, first, 1, 2)));
+    seats.replaceWith(staged);
+    seats.listByRoom(1, found);
+    assert(found.size() == 1 && *found.begin() == seats.findById(3));
+    seats.listByRoom(9, found);
+    assert(found.empty());
+    staged.listByRoom(9, found);
+    assert(found.size() == 1 && *found.begin() == original);
+    assert(staged.erase(1));
+    staged.listByRoom(9, found);
+    assert(found.empty());
+
+    // Fail each allocating step before insert/update; neither lookup may change.
+    for (bool updating : {false, true}) {
+        bool succeeded = false;
+        for (int budget = 0; budget < 20 && !succeeded; ++budget) {
+            SeatRepository store;
+            assert(store.insert(Seat(1, first, 1, 1)));
+            store.markSaved();
+            const Seat* before = store.findById(1);
+            const Seat candidate(updating ? 1 : 2, second, 1, 1);
+            allocationsBeforeFailure = budget;
+            try {
+                succeeded = updating ? store.update(1, candidate) : store.insert(candidate);
+            } catch (const std::bad_alloc&) {
+            }
+            allocationsBeforeFailure = -1;
+            store.listByRoom(9, found);
+            if (succeeded) {
+                assert(found.size() == 1 && *found.begin() == store.findById(candidate.id()));
+                continue;
+            }
+            assert(found.empty() && !store.isDirty() && store.nextId() == 2);
+            store.listByRoom(1, found);
+            assert(found.size() == 1 && *found.begin() == before && before->auditoriumId() == 1);
+        }
+        assert(succeeded);
+    }
+}
+
 void testIdExhaustion() {
     FilmRepository films;
     const EntityId maximum = std::numeric_limits<EntityId>::max();
@@ -452,6 +523,7 @@ void testScreeningIndexRollback() {
 }
 
 int main() {
+    testSeatRoomIndex();
     static_assert(std::is_base_of_v<Repository<Film, IFilmRepository>, FilmRepository>);
     static_assert(std::is_base_of_v<Repository<Screening, IScreeningRepository>, ScreeningRepository>);
     static_assert(std::is_same_v<decltype(&FilmRepository::findById),

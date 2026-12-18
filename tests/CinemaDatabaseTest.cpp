@@ -118,6 +118,14 @@ void assertOriginal(const CinemaDatabase& data) {
     assert(data.rooms.size() == 2 && data.seats.size() == 5);
     assert(data.screenings.size() == 2 && data.tickets.size() == 1);
     assert(data.seats.findById(4)->rowNumber() == 2);
+    LinkedList<const Seat*> indexedSeats;
+    data.seats.listByRoom(1, indexedSeats);
+    assert(indexedSeats.size() == 4);
+    for (const Seat* seat : indexedSeats) {
+        assert(seat == data.seats.findById(seat->id()) && seat->auditoriumId() == 1);
+    }
+    data.seats.listByRoom(2, indexedSeats);
+    assert(indexedSeats.size() == 1 && *indexedSeats.begin() == data.seats.findById(5));
     assert(data.tickets.findById(1)->unitPrice() == 80000);
     assert(data.tickets.nextId() == 2);
     assert(data.tickets.isSeatSold(1, 1) && !data.tickets.isSeatSold(2, 1));

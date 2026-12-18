@@ -26,6 +26,7 @@ public:
     void erase(EntityId id);
     const Screening& find(EntityId id) const;
     std::string endTime(EntityId id) const;
+    static std::string endTime(const Screening& screening);
 
     // Empty date and zero IDs mean no filter. Replace result with matching records.
     void list(const std::string& date, EntityId filmId, EntityId roomId,

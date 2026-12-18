@@ -166,7 +166,7 @@ bool TicketRepository::writeIndexed(const Ticket& value, bool updating)
     return true;
 }
 
-void TicketRepository::relinkSeats(const Repository<Seat>& seats) noexcept
+void TicketRepository::relinkSeats(const IRepository<Seat>& seats) noexcept
 {
     // ponytail: services preserve seat IDs; add checked relinking if direct repository edits become supported.
     for (const Ticket& ticket : *this)

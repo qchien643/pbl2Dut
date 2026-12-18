@@ -54,7 +54,9 @@ cả khi kích thước không đổi; kiểm miền ID trước khi chuyển ch
 2. Insert/update phòng; nối ghế mới tới `storedRoom`, không giữ địa chỉ
    candidate cục bộ.
 3. `tickets.relinkSeats(stagedSeats)` tìm ghế mới **cùng ID** cho từng vé.
-4. `seats.replaceWith(stagedSeats)` chuyển kho; ghế cũ được hủy cùng kho tạm.
+4. `seats.replaceWith(stagedSeats)` chuyển list, hash ID và hash phòng cùng
+   nhau; ghế cũ được hủy cùng kho tạm. Nối lại ghế tới phòng cùng mã không
+   đổi khóa phòng hoặc địa chỉ node Seat trong kho mới.
 
 Phải relink vì **toàn kho ghế** được thay: ghế phòng khác vẫn cùng ID nhưng
 đổi địa chỉ. Phòng đang sửa không có suất/vé, nên ghế của phòng đó được thay
@@ -88,7 +90,11 @@ Không loại suất có cha đã xóa. `endTime` cộng thời lượng, không
 ## Bán vé và tạo sơ đồ ghế theo suất
 
 `refreshSaleSeats` gọi `tickets.seatMap(screeningId)`. Hàm
-`makeRoomSeatMap` lấy đủ ghế phòng, `makeSeatMap` đặt
+`makeRoomSeatMap` gọi `ISeatRepository::listByRoom` để tra hash roomId →
+danh sách con trỏ ghế gốc, không quét toàn kho. Mã phòng phải dương; khóa
+không tồn tại trả danh sách rỗng. Service vẫn kiểm đúng đối tượng phòng và
+đủ sức chứa. Cả màn Bán vé và màn Phòng & ghế dùng chung đường này.
+`makeSeatMap` đặt
 `SeatStatus{seatId,false}` ở `[rowNumber-1,seatNumber-1]` trong Matrix2D.
 TicketService duyệt vé của **đúng suất đang chọn** rồi đánh dấu sold; phát
 hiện ghế sai phòng/trùng vé thay vì coi đó là dữ liệu bình thường.
@@ -98,12 +104,16 @@ Vì một ghế bán được ở nhiều suất, Seat không có thuộc tính 
 
 Xem [sequence bán vé](diagrams/ticket-sale-sequence.html):
 
-1. `selectSaleSeat` gọi preview. `details` tra suất/ghế, kiểm phòng/vị trí,
-   tính giờ kết thúc; `requireAvailable` kiểm chưa bắt đầu và chưa có cặp
-   suất–ghế trong kho vé. Chưa tạo vé hoặc giữ chỗ.
-2. `sellTicket` preview lại trước hộp xác nhận đã nhận tiền mặt.
-3. `sell(...,true)` kiểm cashConfirmed, gọi details, lấy clock **một lần**,
-   kiểm khả dụng lại rồi tạo Ticket với nextId, giá suất và giờ bán đó.
+1. Khi bảng suất đổi hoặc bỏ chọn, B1/B2 xóa `SaleTabState`. B2 tra suất gốc
+   bằng ID, dựng sơ đồ, rồi lưu con trỏ tới suất và phần tóm tắt. Không lưu
+   con trỏ tới bản sao trong bảng hoặc con trỏ tới ghế. Xóa suất đang chọn
+   phải bỏ state trước; bộ dữ liệu được nạp trước khi mở cửa sổ.
+2. `selectSaleSeat` dùng hàng/cột Qt để hiện tên ghế, kiểm giờ trên suất
+   đã lưu và nhớ mã ghế từ ô. Không tra lại suất, ghế hoặc vé; chưa giữ chỗ.
+3. `sellTicket` mở hộp xác nhận bằng chi tiết đã hiện, không gọi `preview`.
+   Sau khi đồng ý, nếu lựa chọn còn đúng, UI gọi `sell(suất, seatId, true)`.
+   Service tra ghế, kiểm phòng/vị trí, lấy clock **một lần**, kiểm suất chưa
+   bắt đầu và ghế chưa bán, rồi tạo Ticket với nextId, giá suất và giờ bán đó.
 4. Insert thành công trả ID. UI gọi refreshSaleSeats, lookupTicket và cập
    nhật trạng thái chưa lưu. Chưa có thao tác ghi TXT ở bước bán.
 

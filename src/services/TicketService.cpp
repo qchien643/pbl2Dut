@@ -1,5 +1,6 @@
 #include "services/TicketService.h"
 #include "services/CatalogService.h"
+#include "services/ScreeningService.h"
 #include "shared/errors/ApplicationError.h"
 
 #include "shared/helpers/DateTimeHelper.h"
@@ -7,7 +8,26 @@
 #include <limits>
 #include <stdexcept>
 
-TicketService::TicketService(const IRepository<Seat>& seats,
+namespace {
+void requireNotStarted(const Screening& screening, const std::string& now)
+{
+    date_time::validateDateTime(now);
+    if (now >= screening.startTime())
+    {
+        throw ApplicationError(ErrorCode::ScreeningStarted, "Screening has already started");
+    }
+}
+
+void requireCashConfirmed(bool cashConfirmed)
+{
+    if (!cashConfirmed)
+    {
+        throw ApplicationError(ErrorCode::CashConfirmationRequired, "Cash confirmation is required");
+    }
+}
+}
+
+TicketService::TicketService(const ISeatRepository& seats,
                              const IScreeningRepository& screenings,
                              ITicketRepository& tickets, date_time::Clock clock)
     : seats_(seats), screenings_(screenings), tickets_(tickets), clock_(clock)
@@ -18,9 +38,14 @@ TicketService::TicketService(const IRepository<Seat>& seats,
     }
 }
 
+void TicketService::checkSaleTime(const Screening& screening) const
+{
+    requireNotStarted(screening, clock_());
+}
+
 SaleDetails TicketService::preview(EntityId screeningId, EntityId seatId) const
 {
-    SaleDetails sale = details(screeningId, seatId);
+    SaleDetails sale = details(findScreening(screeningId), seatId);
     const std::string now = clock_();
     requireAvailable(sale, now);
     return sale;
@@ -28,11 +53,19 @@ SaleDetails TicketService::preview(EntityId screeningId, EntityId seatId) const
 
 EntityId TicketService::sell(EntityId screeningId, EntityId seatId, bool cashConfirmed)
 {
-    if (!cashConfirmed)
-    {
-        throw ApplicationError(ErrorCode::CashConfirmationRequired, "Cash confirmation is required");
-    }
-    const SaleDetails sale = details(screeningId, seatId);
+    requireCashConfirmed(cashConfirmed);
+    return sellConfirmed(findScreening(screeningId), seatId);
+}
+
+EntityId TicketService::sell(const Screening& screening, EntityId seatId, bool cashConfirmed)
+{
+    requireCashConfirmed(cashConfirmed);
+    return sellConfirmed(screening, seatId);
+}
+
+EntityId TicketService::sellConfirmed(const Screening& screening, EntityId seatId)
+{
+    const SaleDetails sale = details(screening, seatId);
     const std::string now = clock_();
     requireAvailable(sale, now);
     const EntityId id = tickets_.nextId();
@@ -56,30 +89,26 @@ TicketDetails TicketService::find(EntityId ticketId) const
     {
         throw ApplicationError(ErrorCode::NotFound, "Record not found");
     }
-    SaleDetails sale = details(ticket->screeningId(), ticket->seatId());
+    SaleDetails sale = details(findScreening(ticket->screeningId()), ticket->seatId());
     TicketDetails result{*ticket, sale};
     return result;
 }
 
 std::unique_ptr<SeatMap> TicketService::seatMap(EntityId screeningId) const
 {
-    if (screeningId <= 0)
-    {
-        throw std::invalid_argument("ID must be positive");
-    }
-    const Screening* screening = screenings_.findById(screeningId);
-    if (screening == nullptr)
-    {
-        throw ApplicationError(ErrorCode::NotFound, "Record not found");
-    }
-    const Auditorium& room = screening->auditorium();
+    return seatMap(findScreening(screeningId));
+}
+
+std::unique_ptr<SeatMap> TicketService::seatMap(const Screening& screening) const
+{
+    const Auditorium& room = screening.auditorium();
     std::unique_ptr<SeatMap> result = CatalogService::makeRoomSeatMap(room, seats_);
     LinkedList<const Ticket*> records;
-    tickets_.listByScreening(screeningId, records);
+    tickets_.listByScreening(screening.id(), records);
     for (const Ticket* record : records)
     {
         const Ticket& ticket = *record;
-        if (&ticket.screening() != screening)
+        if (&ticket.screening() != &screening)
         {
             continue;
         }
@@ -141,17 +170,22 @@ void TicketService::listBySaleDate(const std::string& saleDate,
     result.swap(matches);
 }
 
-SaleDetails TicketService::details(EntityId screeningId, EntityId seatId) const
+const Screening& TicketService::findScreening(EntityId id) const
 {
-    if (screeningId <= 0)
+    if (id <= 0)
     {
         throw std::invalid_argument("ID must be positive");
     }
-    const Screening* screening = screenings_.findById(screeningId);
+    const Screening* screening = screenings_.findById(id);
     if (screening == nullptr)
     {
         throw ApplicationError(ErrorCode::NotFound, "Record not found");
     }
+    return *screening;
+}
+
+SaleDetails TicketService::details(const Screening& screening, EntityId seatId) const
+{
     if (seatId <= 0)
     {
         throw std::invalid_argument("ID must be positive");
@@ -161,27 +195,21 @@ SaleDetails TicketService::details(EntityId screeningId, EntityId seatId) const
     {
         throw ApplicationError(ErrorCode::NotFound, "Record not found");
     }
-    const Auditorium& room = screening->auditorium();
+    const Auditorium& room = screening.auditorium();
     if (&seat->auditorium() != &room
         || seat->rowNumber() > room.rowCount() || seat->seatNumber() > room.seatsPerRow())
     {
         throw ApplicationError(ErrorCode::InvalidScreeningSeat, "Seat does not belong to screening room");
     }
 
-    const std::int64_t start = date_time::toMinutes(screening->startTime());
-    const std::int64_t endMinute = date_time::addMinutes(start, screening->film().durationMinutes());
-    const std::string endTime = date_time::fromMinutes(endMinute);
-    SaleDetails result{screening->film(), room, *screening, *seat, endTime};
+    const std::string endTime = ScreeningService::endTime(screening);
+    SaleDetails result{screening.film(), room, screening, *seat, endTime};
     return result;
 }
 
 void TicketService::requireAvailable(const SaleDetails& sale, const std::string& now) const
 {
-    date_time::validateDateTime(now);
-    if (now >= sale.screening.startTime())
-    {
-        throw ApplicationError(ErrorCode::ScreeningStarted, "Screening has already started");
-    }
+    requireNotStarted(sale.screening, now);
     if (tickets_.isSeatSold(sale.screening.id(), sale.seat.id()))
     {
         throw ApplicationError(ErrorCode::SeatAlreadySold, "Seat is already sold");

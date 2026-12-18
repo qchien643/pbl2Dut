@@ -3,9 +3,11 @@
 #include "entities/EntityId.h"
 
 #include <QMainWindow>
+#include <QString>
 
 class CinemaDatabase;
 class CatalogService;
+class Screening;
 class ScreeningService;
 class TicketService;
 class QCloseEvent;
@@ -29,6 +31,13 @@ protected:
     void closeEvent(QCloseEvent* event) override;
 
 private:
+    struct SaleTabState {
+        // Borrowed from the live repository, never from the copies shown in the table.
+        const Screening* screening = nullptr;
+        EntityId seatId = 0;
+        QString summary;
+    };
+
     void setupSaleTab();
     void setupFilmTab();
     void setupRoomTab();
@@ -99,7 +108,7 @@ private:
     QLabel* saleDetails_;
     QLabel* saleResults_;
     QPushButton* sellButton_;
-    EntityId selectedSaleSeat_ = 0;
+    SaleTabState saleState_;
 
     QLineEdit* ticketId_;
     QLabel* ticketResult_;

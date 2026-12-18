@@ -134,6 +134,18 @@ Chi phí gần O(tra hash + posting ngắn nhất + output). Posting gần toàn
 vẫn gần O(N); không có optimizer tự chuyển sang scan. Tìm tên cũng có thể
 chậm hơn scan nếu trigram quá phổ biến.
 
+## Ghế theo phòng: một khóa, nhiều ghế
+
+[SeatRepository](../src/repositories/SeatRepository.cpp) giữ hash
+`seatId → Seat*` để tra một ghế và `roomId → vector<const Seat*>` để
+tra cả phòng. `listByRoom` chỉ duyệt nhóm vừa tra và trả list con trỏ
+mượn; không nhân bản Seat. Không cần sort vì hàng/cột của Seat quyết định
+vị trí trên ma trận. Chi phí tra kỳ vọng O(1 + S), với S ghế của phòng.
+
+Insert/update khác phòng cấp chỗ trong nhóm trước CRUD, lỗi thì bỏ chỗ đã
+chuẩn bị. Update cùng mã phòng giữ khóa và địa chỉ node. Erase gỡ con trỏ
+trước khi hủy ghế; `replaceWith` đổi hash phòng cùng list và hash ID.
+
 ## Vé theo suất: hash rồi tìm ghế trong posting
 
 [TicketRepository](../src/repositories/TicketRepository.cpp) giữ
@@ -146,7 +158,7 @@ lần riêng đường truy vấn và ghi.
   seatId và so bằng. Kỳ vọng O(1 + log V), với V vé trong suất.
 - `listByScreening`: copy V pointer vào list kết quả, swap output khi đủ;
   lỗi giữ output cũ. SeatMap dựng bố trí S ghế rồi chỉ đánh dấu V vé:
-  O(S + V) sau bước lấy ghế phòng, không quét toàn bộ kho vé.
+  kỳ vọng O(S + V) cho phần dựng map, không quét toàn bộ kho ghế hay vé.
 - Insert/update từ chối cặp suất–ghế trùng, loại ID chính vé đang sửa.
   Reserve posting trước CRUD; thành công mới gỡ pointer cũ và chèn pointer
   thật đúng thứ tự. Erase gỡ pointer trước hủy node; dọn posting rỗng.

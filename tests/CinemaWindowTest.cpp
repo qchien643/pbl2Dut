@@ -538,6 +538,77 @@ void testCompleteWorkflow() {
     assert(reopened.seats.size() == 5 && reopened.screenings.size() == 1 && reopened.tickets.size() == 1);
 }
 
+void testSaleTabState() {
+    static const char* now = "2099-01-01 17:59";
+    const auto clock = [] { return std::string(now); };
+    QTemporaryDir directory;
+    assert(directory.isValid());
+    CinemaDatabase data(path(directory));
+    data.load(true);
+    CatalogService catalog(data.films, data.rooms, data.seats, data.screenings, data.roomStorage);
+    ScreeningService screenings(data.films, data.rooms, data.screenings, data.tickets, clock);
+    TicketService tickets(data.seats, data.screenings, data.tickets, clock);
+    catalog.addFilm("Film", 90);
+    catalog.addRoom("Room", 1, 3);
+    const auto show = screenings.add(1, 1, "2099-01-01 18:00", 90000);
+    const auto nextShow = screenings.add(1, 1, "2099-01-01 20:00", 110000);
+    tickets.sell(show, 1, true);
+
+    CinemaWindow window(data, catalog, screenings, tickets);
+    child<QCheckBox>(window, "saleUseDate")->setChecked(false);
+    auto* shows = child<QTableWidget>(window, "saleScreeningTable");
+    shows->selectRow(rowForId(shows, show));
+    auto* seats = child<QTableWidget>(window, "saleSeatTable");
+    auto* sell = child<QPushButton>(window, "sellTicket");
+    auto* details = child<QLabel>(window, "saleDetails");
+    const QString summary = details->text().section("\n\n", 0, 0);
+    assert(!(seats->item(0, 0)->flags() & Qt::ItemIsEnabled));
+    seats->cellClicked(0, 0);
+    assert(!sell->isEnabled());
+    seats->cellClicked(0, 1);
+    assert(sell->isEnabled() && details->text() == summary + QStringLiteral("\nGhế: H1-G2"));
+
+    now = "2099-01-01 18:00";
+    seats->item(0, 2)->setData(Qt::UserRole + 2, "original layout");
+    seats->cellClicked(0, 2);
+    assert(!sell->isEnabled() && details->text() == summary);
+    assert(seats->item(0, 2)->data(Qt::UserRole + 2).toString() == "original layout");
+    assert(child<QLabel>(window, "saleResults")->text().contains(QStringLiteral("đã bắt đầu")));
+    assert(data.tickets.size() == 1);
+
+    shows->selectRow(rowForId(shows, nextShow));
+    assert(!sell->isEnabled() && details->text().contains("20:00"));
+    assert(seats->item(0, 0)->flags() & Qt::ItemIsEnabled);
+    seats->cellClicked(0, 0);
+    assert(sell->isEnabled());
+    QTimer::singleShot(0, [&] {
+        auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        assert(box && box->text().contains(QStringLiteral("Ghế: H1-G1")));
+        shows->selectRow(rowForId(shows, show));
+        child<QPushButton>(*box, "confirmYes")->click();
+    });
+    sell->click();
+    assert(!sell->isEnabled() && data.tickets.size() == 1);
+
+    shows->selectRow(rowForId(shows, nextShow));
+    seats->cellClicked(0, 0);
+    answerConfirmation(true);
+    sell->click();
+    assert(data.tickets.size() == 2 && data.tickets.isSeatSold(nextShow, 1));
+
+    seats->cellClicked(0, 1);
+    assert(sell->isEnabled());
+    QTimer::singleShot(0, [&] {
+        now = "2099-01-01 20:00";
+        auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        assert(box);
+        child<QPushButton>(*box, "confirmYes")->click();
+    });
+    sell->click();
+    assert(!sell->isEnabled() && data.tickets.size() == 2);
+    assert(child<QLabel>(window, "saleResults")->text().contains(QStringLiteral("đã bắt đầu")));
+}
+
 void testDeletedChoices() {
     QTemporaryDir directory;
     assert(directory.isValid());
@@ -794,6 +865,7 @@ int main(int argc, char* argv[]) {
     testFilmsAndClose();
     testShortTitleDuplicates();
     testCompleteWorkflow();
+    testSaleTabState();
     testDeletedChoices();
     testLargeSampleSearch();
     std::cout << "CinemaWindow checks passed\n";

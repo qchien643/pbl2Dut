@@ -152,7 +152,7 @@ footer { margin-top:32px; border-top:1px solid #bfc0c0; padding:20px 0; font-siz
 <p class="explanation">Đọc từ trên xuống theo lớp cha: IRepository&lt;Film&gt; định nghĩa CRUD và trạng thái kho; IFilmRepository kế thừa nó và thêm searchTitle/titleExistsExact. Repository&lt;Film,IFilmRepository&gt; kế thừa IFilmRepository, triển khai CRUD bằng list/hash. FilmRepository kế thừa lớp này và bổ sung trigram/Bloom.</p>
 <p class="explanation">Đường service → IFilmRepository thể hiện sử dụng dependency, không tạo một kho mới và không phải đường kế thừa. Main truyền FilmRepository thật vào constructor; virtual dispatch chọn implementation khi service gọi method.</p>
 <p class="explanation">Chỉ có một nhánh qua IRepository&lt;Film&gt;, không diamond và không có một nhóm hàm forwarding để bọc storage riêng. Đánh đổi: repository dùng LinkedList/HashTable cụ thể của lớp cha, không inject storage độc lập.</p>
-<p class="explanation">ScreeningRepository chọn IScreeningRepository theo cùng cách; AuditoriumRepository/SeatRepository dùng Contract mặc định IRepository&lt;T&gt;. TicketRepository chọn ITicketRepository (kế thừa IRepository&lt;Ticket&gt;), triển khai isSeatSold/listByScreening bằng index suất–ghế và thêm relinkSeats nội bộ. Nghiệp vụ bán vẫn nằm ở TicketService.</p>
+<p class="explanation">ScreeningRepository chọn IScreeningRepository theo cùng cách; AuditoriumRepository dùng Contract mặc định. SeatRepository chọn ISeatRepository và thêm listByRoom bằng index phòng. TicketRepository chọn ITicketRepository và thêm isSeatSold/listByScreening bằng index suất–ghế. Nghiệp vụ bán vẫn nằm ở TicketService.</p>
 <p class="explanation">
 <table>
 <thead>
@@ -164,7 +164,7 @@ footer { margin-top:32px; border-top:1px solid #bfc0c0; padding:20px 0; font-siz
 <tbody>
 <tr>
 <td>CatalogService</td>
-<td>IFilmRepository&amp;, IRepository&lt;Auditorium&gt;&amp;, IRepository&lt;Seat&gt;&amp;, const IScreeningRepository&amp;, IRoomStorage&amp;.</td>
+<td>IFilmRepository&amp;, IRepository&lt;Auditorium&gt;&amp;, ISeatRepository&amp;, const IScreeningRepository&amp;, IRoomStorage&amp;.</td>
 </tr>
 <tr>
 <td>ScreeningService</td>
@@ -172,7 +172,7 @@ footer { margin-top:32px; border-top:1px solid #bfc0c0; padding:20px 0; font-siz
 </tr>
 <tr>
 <td>TicketService</td>
-<td>const IRepository&lt;Seat&gt;&amp;, const IScreeningRepository&amp;, ITicketRepository&amp; và Clock.</td>
+<td>const ISeatRepository&amp;, const IScreeningRepository&amp;, ITicketRepository&amp; và Clock.</td>
 </tr>
 </tbody>
 </table>

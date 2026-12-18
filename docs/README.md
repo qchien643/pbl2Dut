@@ -22,6 +22,9 @@ bằng trình duyệt. Không cần đọc riêng một mục lục sơ đồ r�
 [Phụ lục số liệu](appendix/README.md) giữ phương pháp đo, snapshot dữ liệu và
 CSV/JSON lịch sử; không dùng số đo cũ làm cam kết hiệu năng bản hiện tại.
 
+[Feature map UI để luyện vấn đáp](appendix/ui-feature-map.md) nối từng thao tác
+trên năm tab với hàm UI/service; dùng mã B/P/R/S/V/C khi cùng thảo luận.
+
 [Đợt cải thiện 17/12](06-verification.md#cải-thiện-ngày-17122026) đã triển khai
 index vé theo suất, phục hồi sau lưu dở, kiểm lịch theo phòng và benchmark
 đối chứng trực tiếp; giữ giới hạn typo có trigram chung.

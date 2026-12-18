@@ -5,7 +5,7 @@
 #include "entities/Screening.h"
 #include "entities/Seat.h"
 #include "entities/Ticket.h"
-#include "repositories/IRepository.h"
+#include "repositories/ISeatRepository.h"
 #include "repositories/ITicketRepository.h"
 #include "repositories/IScreeningRepository.h"
 #include "services/SeatMap.h"
@@ -43,24 +43,30 @@ struct DailyRevenue
 class TicketService
 {
 public:
-    TicketService(const IRepository<Seat>& seats, const IScreeningRepository& screenings,
+    TicketService(const ISeatRepository& seats, const IScreeningRepository& screenings,
                   ITicketRepository& tickets, date_time::Clock clock = date_time::localMinuteNow);
 
     // Sold tickets cannot be edited/deleted through the application's service API.
 
+    void checkSaleTime(const Screening& screening) const;
     SaleDetails preview(EntityId screeningId, EntityId seatId) const;
     EntityId sell(EntityId screeningId, EntityId seatId, bool cashConfirmed);
+    // screening must be a live record borrowed from this service's screening repository.
+    EntityId sell(const Screening& screening, EntityId seatId, bool cashConfirmed);
     TicketDetails find(EntityId ticketId) const;
     std::unique_ptr<SeatMap> seatMap(EntityId screeningId) const;
+    std::unique_ptr<SeatMap> seatMap(const Screening& screening) const;
     DailyRevenue revenue(const std::string& saleDate) const;
 
     void listBySaleDate(const std::string& saleDate, LinkedList<TicketDetails>& result) const;
 
 private:
-    SaleDetails details(EntityId screeningId, EntityId seatId) const;
+    const Screening& findScreening(EntityId id) const;
+    SaleDetails details(const Screening& screening, EntityId seatId) const;
+    EntityId sellConfirmed(const Screening& screening, EntityId seatId);
     void requireAvailable(const SaleDetails& sale, const std::string& now) const;
 
-    const IRepository<Seat>& seats_;
+    const ISeatRepository& seats_;
     const IScreeningRepository& screenings_;
     ITicketRepository& tickets_;
     date_time::Clock clock_;

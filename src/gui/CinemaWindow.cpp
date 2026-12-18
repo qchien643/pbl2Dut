@@ -1205,6 +1205,9 @@ void CinemaWindow::deleteScreening() {
                      QStringLiteral("Xóa vĩnh viễn suất chiếu #%1?\nChỉ xóa suất chưa bán vé; phim, phòng và ghế vẫn được giữ.").arg(id), QStringLiteral("Xóa suất"))) {
             return;
         }
+        if (saleState_.screening && saleState_.screening->id() == id) {
+            saleScreeningTable_->clearSelection(); // Clears the borrowed selection before erasing it.
+        }
         screenings_.erase(id);
         refreshScreenings();
         refreshSaleScreenings();
@@ -1216,9 +1219,9 @@ void CinemaWindow::deleteScreening() {
 
 void CinemaWindow::refreshSaleScreenings(EntityId selectId) {
     const QSignalBlocker block(saleScreeningTable_);
+    saleState_ = {};
     saleScreeningTable_->setSortingEnabled(false);
     saleScreeningTable_->setRowCount(0);
-    selectedSaleSeat_ = 0;
     sellButton_->setEnabled(false);
     saleSeatTable_->clear();
     saleSeatTable_->setRowCount(0);
@@ -1237,7 +1240,7 @@ void CinemaWindow::refreshSaleScreenings(EntityId selectId) {
             saleScreeningTable_->setItem(row, 1, new QTableWidgetItem(fromUtf8(screening.film().title())));
             saleScreeningTable_->setItem(row, 2, new QTableWidgetItem(fromUtf8(screening.auditorium().name())));
             saleScreeningTable_->setItem(row, 3, new QTableWidgetItem(fromUtf8(screening.startTime())));
-            saleScreeningTable_->setItem(row, 4, new QTableWidgetItem(fromUtf8(screenings_.endTime(screening.id()))));
+            saleScreeningTable_->setItem(row, 4, new QTableWidgetItem(fromUtf8(ScreeningService::endTime(screening))));
             saleScreeningTable_->setItem(row, 5, new MoneyItem(screening.ticketPrice()));
         }
         saleScreeningTable_->setSortingEnabled(true);
@@ -1258,24 +1261,28 @@ void CinemaWindow::refreshSaleScreenings(EntityId selectId) {
 }
 
 void CinemaWindow::refreshSaleSeats() {
-    selectedSaleSeat_ = 0;
+    const EntityId screeningId = selectedSaleScreening();
+    const Screening* cached = saleState_.screening;
+    if (cached != nullptr && cached->id() != screeningId) {
+        cached = nullptr;
+    }
+    saleState_ = {};
     sellButton_->setEnabled(false);
     saleSeatTable_->clear();
     saleSeatTable_->setRowCount(0);
     saleSeatTable_->setColumnCount(0);
-    const EntityId screeningId = selectedSaleScreening();
+    saleDetails_->setText(QStringLiteral("Chọn một suất chiếu và một ghế trống."));
     if (screeningId == 0) {
-        saleDetails_->setText(QStringLiteral("Chọn một suất chiếu và một ghế trống."));
         return;
     }
     try {
-        const Screening& screening = screenings_.find(screeningId);
+        const Screening& screening = cached != nullptr ? *cached : screenings_.find(screeningId);
         const Film& film = screening.film();
         const Auditorium& room = screening.auditorium();
-        saleDetails_->setText(QStringLiteral("Phim: %1\nPhòng: %2\nChiếu: %3 — %4\nGiá: %5\n\nChọn một ghế trống.")
+        const QString summary = QStringLiteral("Phim: %1\nPhòng: %2\nChiếu: %3 — %4\nGiá: %5")
             .arg(fromUtf8(film.title()), fromUtf8(room.name()), fromUtf8(screening.startTime()),
-                 fromUtf8(screenings_.endTime(screeningId)), money(screening.ticketPrice())));
-        std::unique_ptr<SeatMap> map = tickets_.seatMap(screeningId);
+                 fromUtf8(ScreeningService::endTime(screening)), money(screening.ticketPrice()));
+        std::unique_ptr<SeatMap> map = tickets_.seatMap(screening);
         saleSeatTable_->setRowCount(static_cast<int>(map->rows()));
         saleSeatTable_->setColumnCount(static_cast<int>(map->columns()));
         QStringList columns;
@@ -1303,6 +1310,8 @@ void CinemaWindow::refreshSaleSeats() {
         saleSeatTable_->setVerticalHeaderLabels(rows);
         saleSeatTable_->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
         saleSeatTable_->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+        saleDetails_->setText(summary + QStringLiteral("\n\nChọn một ghế trống."));
+        saleState_ = {&screening, 0, summary};
         saleResults_->clear();
     } catch (const std::exception& error) {
         saleResults_->setText(errorText(error));
@@ -1311,7 +1320,7 @@ void CinemaWindow::refreshSaleSeats() {
 
 void CinemaWindow::selectSaleSeat(int row, int column) {
     QTableWidgetItem* selected = saleSeatTable_->item(row, column);
-    if (selected == nullptr || selected->data(Qt::UserRole + 1).toBool()) {
+    if (!saleState_.screening || selected == nullptr || selected->data(Qt::UserRole + 1).toBool()) {
         return;
     }
     try {
@@ -1323,43 +1332,42 @@ void CinemaWindow::selectSaleSeat(int row, int column) {
                 }
             }
         }
-        selectedSaleSeat_ = selected->data(Qt::UserRole).toLongLong();
-        const SaleDetails preview = tickets_.preview(selectedSaleScreening(), selectedSaleSeat_);
-        selected->setText(QStringLiteral("✓ ") + seatName(row, column));
-        saleDetails_->setText(QStringLiteral("Phim: %1\nPhòng: %2\nChiếu: %3 — %4\nGhế: %5\nGiá: %6")
-            .arg(fromUtf8(preview.film.title()), fromUtf8(preview.room.name()),
-                 fromUtf8(preview.screening.startTime()), fromUtf8(preview.endTime),
-                 seatName(static_cast<std::size_t>(preview.seat.rowNumber() - 1),
-                          static_cast<std::size_t>(preview.seat.seatNumber() - 1)),
-                 money(preview.screening.ticketPrice())));
+        tickets_.checkSaleTime(*saleState_.screening);
+        const QString name = seatName(row, column);
+        saleState_.seatId = selected->data(Qt::UserRole).toLongLong();
+        selected->setText(QStringLiteral("✓ ") + name);
+        saleDetails_->setText(saleState_.summary + QStringLiteral("\nGhế: ") + name);
         saleResults_->clear();
         sellButton_->setEnabled(true);
     } catch (const std::exception& error) {
-        selectedSaleSeat_ = 0;
+        saleState_.seatId = 0;
         sellButton_->setEnabled(false);
-        const QString message = errorText(error);
-        refreshSaleSeats();
-        saleResults_->setText(message);
+        saleSeatTable_->clearSelection();
+        saleDetails_->setText(saleState_.summary);
+        saleResults_->setText(errorText(error));
     }
 }
 
 void CinemaWindow::sellTicket() {
-    const EntityId screeningId = selectedSaleScreening();
-    if (screeningId == 0 || selectedSaleSeat_ == 0) {
+    if (!saleState_.screening || saleState_.seatId == 0) {
         return;
     }
+    const EntityId screeningId = saleState_.screening->id();
+    const EntityId seatId = saleState_.seatId;
+    const QString shownSale = saleDetails_->text();
     try {
-        const SaleDetails preview = tickets_.preview(screeningId, selectedSaleSeat_);
-        const QString name = seatName(static_cast<std::size_t>(preview.seat.rowNumber() - 1),
-                                   static_cast<std::size_t>(preview.seat.seatNumber() - 1));
         if (!confirm(this, QStringLiteral("Xác nhận bán vé"),
-                     QStringLiteral("Đã nhận %1 tiền mặt cho %2 — %3, ghế %4?")
-                         .arg(money(preview.screening.ticketPrice()), fromUtf8(preview.film.title()),
-                              fromUtf8(preview.room.name()), name),
+                     QStringLiteral("Đã nhận đủ tiền mặt cho vé sau?\n\n") + shownSale,
                      QStringLiteral("Đã nhận tiền"))) {
             return;
         }
-        const EntityId ticketId = tickets_.sell(screeningId, selectedSaleSeat_, true);
+        // Modal exec processes events; use only the selection that was confirmed.
+        if (!saleState_.screening || saleState_.screening->id() != screeningId
+            || saleState_.seatId != seatId || saleDetails_->text() != shownSale) {
+            saleResults_->setText(QStringLiteral("Lựa chọn đã thay đổi. Hãy xác nhận lại vé."));
+            return;
+        }
+        const EntityId ticketId = tickets_.sell(*saleState_.screening, seatId, true);
         refreshSaleSeats();
         saleResults_->setText(QStringLiteral("Đã bán vé #%1. Chưa lưu vào tệp; có thể xem lại trong tab Vé và doanh thu.").arg(ticketId));
         ticketId_->setText(QString::number(ticketId));

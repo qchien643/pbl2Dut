@@ -6,7 +6,7 @@
 
 CatalogService::CatalogService(IFilmRepository& films,
                                IRepository<Auditorium>& rooms,
-                               IRepository<Seat>& seats, const IScreeningRepository& screenings,
+                               ISeatRepository& seats, const IScreeningRepository& screenings,
                                IRoomStorage& roomStorage)
     : films_(films), rooms_(rooms), seats_(seats),
       screenings_(screenings), roomStorage_(roomStorage)
@@ -191,21 +191,20 @@ std::unique_ptr<SeatMap> CatalogService::seatMap(EntityId roomId) const
 }
 
 std::unique_ptr<SeatMap> CatalogService::makeRoomSeatMap(const Auditorium& room,
-                                                       const IRepository<Seat>& seats)
+                                                       const ISeatRepository& seats)
 {
-    LinkedList<const Seat*> records;
-    seats.list(records);
     LinkedList<const Seat*> roomSeats;
-    for (const Seat* seat : records)
-    {
-        if (&seat->auditorium() == &room)
-        {
-            roomSeats.pushBack(seat);
-        }
-    }
+    seats.listByRoom(room.id(), roomSeats);
     if (roomSeats.size() != static_cast<std::uint64_t>(room.capacity()))
     {
         throw std::invalid_argument("Incomplete room seats");
+    }
+    for (const Seat* seat : roomSeats)
+    {
+        if (seat == nullptr || &seat->auditorium() != &room)
+        {
+            throw std::invalid_argument("Seat references a different room object");
+        }
     }
     return makeSeatMap(room.rowCount(), room.seatsPerRow(), roomSeats);
 }

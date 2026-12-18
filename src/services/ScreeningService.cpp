@@ -94,7 +94,11 @@ const Screening& ScreeningService::find(EntityId id) const
 
 std::string ScreeningService::endTime(EntityId id) const
 {
-    const Screening& screening = find(id);
+    return endTime(find(id));
+}
+
+std::string ScreeningService::endTime(const Screening& screening)
+{
     const std::int64_t start = date_time::toMinutes(screening.startTime());
     const std::int64_t end = date_time::addMinutes(start, screening.film().durationMinutes());
     return date_time::fromMinutes(end);

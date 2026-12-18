@@ -6,6 +6,7 @@
 #include "entities/Seat.h"
 #include "repositories/IRepository.h"
 #include "repositories/IFilmRepository.h"
+#include "repositories/ISeatRepository.h"
 #include "repositories/IScreeningRepository.h"
 #include "repositories/IRoomStorage.h"
 #include "services/SeatMap.h"
@@ -19,7 +20,7 @@ class CatalogService
 public:
     CatalogService(IFilmRepository& films,
                    IRepository<Auditorium>& rooms,
-                   IRepository<Seat>& seats, const IScreeningRepository& screenings,
+                   ISeatRepository& seats, const IScreeningRepository& screenings,
                    IRoomStorage& roomStorage);
 
     EntityId addFilm(std::string title, std::int64_t duration);
@@ -45,7 +46,7 @@ public:
     std::unique_ptr<SeatMap> seatMap(EntityId roomId) const;
     // Shared room-layout rule; TicketService adds screening-specific sold status.
     static std::unique_ptr<SeatMap> makeRoomSeatMap(const Auditorium& room,
-                                                  const IRepository<Seat>& seats);
+                                                  const ISeatRepository& seats);
 
 private:
     void requireUniqueFilmTitle(const Film& candidate) const;
@@ -56,7 +57,7 @@ private:
 
     IFilmRepository& films_;
     IRepository<Auditorium>& rooms_;
-    IRepository<Seat>& seats_;
+    ISeatRepository& seats_;
     const IScreeningRepository& screenings_;
     IRoomStorage& roomStorage_;
 };

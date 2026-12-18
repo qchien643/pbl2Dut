@@ -21,6 +21,7 @@ add_library(cinema_services
     src/shared/helpers/TextSearch.cpp
     src/repositories/FilmRepository.cpp
     src/repositories/ScreeningRepository.cpp
+    src/repositories/SeatRepository.cpp
     src/repositories/TicketRepository.cpp
     src/repositories/RoomStorage.cpp
     src/persistence/TextFile.cpp

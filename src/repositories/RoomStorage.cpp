@@ -3,7 +3,7 @@
 
 #include <stdexcept>
 
-RoomStorage::RoomStorage(Repository<Auditorium>& rooms, Repository<Seat>& seats,
+RoomStorage::RoomStorage(Repository<Auditorium>& rooms, SeatRepository& seats,
                          TicketRepository& tickets)
     : rooms_(rooms), seats_(seats), tickets_(tickets)
 {
@@ -22,7 +22,7 @@ void RoomStorage::update(const Auditorium& room, const LinkedList<Seat>& seats)
 void RoomStorage::save(const Auditorium& room, const LinkedList<Seat>& newSeats, bool creating)
 {
     // ponytail: stage the whole seat store for atomic writes; use per-room batches if data outgrows RAM.
-    Repository<Seat> stagedSeats;
+    SeatRepository stagedSeats;
     for (const Seat& seat : seats_)
     {
         if (seat.auditoriumId() != room.id())

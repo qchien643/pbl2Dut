@@ -23,7 +23,7 @@ private:
     // Each posting borrows stored tickets and is sorted by unique seatId.
     HashTable<EntityId, std::vector<const Ticket*>> byScreening_;
     friend class RoomStorage;
-    void relinkSeats(const Repository<Seat>& seats) noexcept;
+    void relinkSeats(const IRepository<Seat>& seats) noexcept;
 };
 
 // Repository cung cấp CRUD chung; TicketService không cung cấp sửa/xóa vé đã bán.

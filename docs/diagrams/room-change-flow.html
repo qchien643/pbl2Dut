@@ -92,8 +92,8 @@ footer { margin-top:32px; border-top:1px solid #bfc0c0; padding:20px 0; font-siz
 <rect x="40" y="472" width="680" height="112" rx="6" fill="#f7e8e3" stroke="#bf4520"/>
 <text x="56" y="500" class="step-title" text-anchor="start">4. RoomStorage dựng stagedSeats với toàn bộ ghế</text>
 <text x="56" y="528" class="step-body" text-anchor="start">Copy ghế của các phòng khác, bỏ ghế cũ của phòng sửa.</text>
-<text x="56" y="552" class="step-body" text-anchor="start">Thêm ghế mới; mỗi insert tạo node và hash ID.</text>
-<text x="56" y="572" class="step-code" text-anchor="start">Repository&lt;Seat&gt; stagedSeats; stagedSeats.insert(seat)</text>
+<text x="56" y="552" class="step-body" text-anchor="start">Mỗi insert thêm node, index ID và index theo phòng.</text>
+<text x="56" y="572" class="step-code" text-anchor="start">SeatRepository stagedSeats; stagedSeats.insert(seat)</text>
 <rect x="840" y="40" width="400" height="112" rx="6" fill="#f5f5f5"/>
 <rect x="840" y="40" width="400" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
 <text x="856" y="68" class="step-title" text-anchor="start">Có suất của phòng</text>
@@ -156,7 +156,7 @@ footer { margin-top:32px; border-top:1px solid #bfc0c0; padding:20px 0; font-siz
 <rect x="40" y="472" width="680" height="112" rx="6" fill="#f5f5f5"/>
 <rect x="40" y="472" width="680" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
 <text x="56" y="500" class="step-title" text-anchor="start">4. Chuyển list và hash staged sang kho ghế chính</text>
-<text x="56" y="528" class="step-body" text-anchor="start">replaceWith swap quyền sở hữu, không copy lại các node.</text>
+<text x="56" y="528" class="step-body" text-anchor="start">Swap list, hash ID và hash phòng; không copy lại node.</text>
 <text x="56" y="552" class="step-body" text-anchor="start">Kho ghế cũ bị hủy khi biến stagedSeats kết thúc.</text>
 <text x="56" y="572" class="step-code" text-anchor="start">seats_.replaceWith(stagedSeats)</text>
 <rect x="840" y="328" width="400" height="112" rx="6" fill="#f5f5f5"/>

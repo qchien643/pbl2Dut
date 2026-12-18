@@ -144,6 +144,27 @@ public:
     }
 };
 
+class TestSeatRepository : public TestRepository<Seat, ISeatRepository>
+{
+public:
+    void list(LinkedList<const Seat*>&) const override
+    {
+        assert(false && "Seat maps must query by room, not list the entire store");
+    }
+
+    void listByRoom(EntityId roomId, LinkedList<const Seat*>& result) const override
+    {
+        field_validation::requirePositiveNumber(roomId, "Room ID");
+        LinkedList<const Seat*> records, found;
+        TestRepository<Seat, ISeatRepository>::list(records);
+        for (const Seat* seat : records)
+        {
+            if (seat->auditoriumId() == roomId) found.pushBack(seat);
+        }
+        result.swap(found);
+    }
+};
+
 class TestTicketRepository : public TestRepository<Ticket, ITicketRepository>
 {
 public:
@@ -250,7 +271,7 @@ int main()
     testIndexedReplacement();
     TestFilmRepository films;
     TestRepository<Auditorium> rooms;
-    TestRepository<Seat> seats;
+    TestSeatRepository seats;
     TestScreeningRepository screenings;
     TestTicketRepository tickets;
     UnusedRoomStorage roomStorage;
@@ -279,6 +300,7 @@ int main()
     assert(found.size() == 1 && (*found.begin()).id() == filmId);
     assert(rooms.insert(Auditorium(1, "Room", 1, 1)));
     assert(seats.insert(Seat(1, *rooms.findById(1), 1, 1)));
+    assert(catalog.seatMap(1)->at(0, 0).seatId == 1);
 
     screenings.rejectWrites = true;
     rejectedWrite = false;
@@ -289,6 +311,7 @@ int main()
     screenings.rejectWrites = false;
     const EntityId screeningId = schedule.add(filmId, 1, "2026-11-18 10:00", 50000);
     assert(screeningId == 1 && screenings.isDirty());
+    assert(!sales.seatMap(screeningId)->at(0, 0).sold);
 
     screenings.markSaved();
     const Screening* originalScreening = screenings.findById(screeningId);
